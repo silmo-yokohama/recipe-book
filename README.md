@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# recipe-book
 
-## Getting Started
+自分用のレシピのノート。
 
-First, run the development server:
+- 入れる: AI（Muse、Claude）との会話。URL を渡すと、AI が読んで決まった形のファイルに書き写す
+- 貯める: このリポジトリ。1 レシピ 1 ファイルの JSON
+- 見せる: Next.js の画面を Vercel に載せる。画面は見るだけ
+
+今は置き場所を作っただけの段階で、画面は確認用の 1 ページしかない。
+
+## 動かし方
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`http://localhost:3000` を開く。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 確認用の置き場所
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 置くもの | 場所 |
+|---|---|
+| 文字のファイル（`.txt`、`.md`、`.json`） | `verification/` |
+| 画像（`.jpg`、`.png`、`.webp`） | `public/verification/` |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+main に push すると Vercel が自動で作り直し、確認用の画面に出る。
