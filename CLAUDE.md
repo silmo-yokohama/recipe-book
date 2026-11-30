@@ -22,8 +22,11 @@
   - Muse の作業用マシンからは git が使えない（SSH は中継サーバーで切られ、HTTPS の git は Secure Vault の代理値と形が合わない）。保存は GitHub の API で行う。認証は、このリポジトリだけに効くアクセストークン（fine-grained、Contents の読み書きだけ、期限なし）を Muse の Secure Vault に入れてある
   - API で作ったコミットの作者は、自動で自分の GitHub アカウント（noreply のアドレス）になる
   - 頼んだ内容と違っていた点が 2 つあった（文の言葉が違う、画像に頼んでいないねぎとごまが載った）。本番の決まりに、保存の前の見直しを入れる
-  - 残り: 複数のファイルを 1 つのコミットで保存する、リポジトリを読んで手元でスクリプトを動かす、動画 5 本の読み取り
-- Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-05_single-commit-and-read.md`
+  - 複数のファイル（文字と画像）を 1 つのコミットで保存できた（blob → tree → commit → 参照を進める API）。約 51 秒
+  - Muse はリポジトリの中身を API でまとめて取ってきて読める。Muse のマシンには Node.js 24、npm、Python 3.12 がある。外からパッケージを取ってこられるかは未確認なので、検証スクリプトは外のパッケージに頼らない Node.js の 1 本にする
+  - 画像 1 枚の利用枠は、無料の週間枠の 1% 以内
+  - 残り: 動画 5 本の読み取り（Instagram 3、YouTube 2）。YouTube には Gemini API のキーが要る
+- Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-06_read-videos.md`
 - この PC の Git Bash では `TZ=Asia/Tokyo` が効かず、世界標準時が返る。日本時間の日付は `TZ=JST-9 date +%F` で取る
 
 - 画面は確認用の 1 ページだけ（`src/app/page.tsx`）。`verification/` の文字のファイルと、`public/verification/` の画像を表示する
