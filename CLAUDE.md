@@ -17,7 +17,9 @@
 - 済み: リポジトリの作成、確認用の画面、検索に出さない設定、Vercel とのつながり
 - 画面の URL: https://recipe-book-seven-orcin.vercel.app/
 - Vercel のプロジェクトは自分が画面から Import した（Claude の Vercel コネクタにはプロジェクトを作る権限がない。読むことはできる）
-- 次: 段階 2。Muse への依頼文は `docs/muse/2026-11-30_request-01_verification.md`
+- 段階 2 の途中経過: Muse の作業用マシンからは SSH が通らない（22 番も 443 番も中継サーバーで切られる）。HTTPS は通る。保存は「HTTPS と、このリポジトリだけに効くアクセストークン」に切り替えた。計画（`plan.md`）の「デプロイキー」の記述は、この点だけ古い
+- Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-03_https-token.md`
+- この PC の Git Bash では `TZ=Asia/Tokyo` が効かず、世界標準時が返る。日本時間の日付は `TZ=JST-9 date +%F` で取る
 
 - 画面は確認用の 1 ページだけ（`src/app/page.tsx`）。`verification/` の文字のファイルと、`public/verification/` の画像を表示する
 - 確認が済んだら、テスト用の中身は一覧を見せて OK をもらってから消し、画面を本物に置き換える
