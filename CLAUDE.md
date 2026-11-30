@@ -17,8 +17,13 @@
 - 済み: リポジトリの作成、確認用の画面、検索に出さない設定、Vercel とのつながり
 - 画面の URL: https://recipe-book-seven-orcin.vercel.app/
 - Vercel のプロジェクトは自分が画面から Import した（Claude の Vercel コネクタにはプロジェクトを作る権限がない。読むことはできる）
-- 段階 2 の途中経過: Muse の作業用マシンからは SSH が通らない（22 番も 443 番も中継サーバーで切られる）。HTTPS は通る。保存は「HTTPS と、このリポジトリだけに効くアクセストークン」に切り替えた。計画（`plan.md`）の「デプロイキー」の記述は、この点だけ古い
-- Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-03_https-token.md`
+- 段階 2 の途中経過（5 項目のうち 4 つが済み）:
+  - 保存、作者の名義、Vercel への反映、画像の保存と表示は合格
+  - Muse の作業用マシンからは git が使えない（SSH は中継サーバーで切られ、HTTPS の git は Secure Vault の代理値と形が合わない）。保存は GitHub の API で行う。認証は、このリポジトリだけに効くアクセストークン（fine-grained、Contents の読み書きだけ、期限なし）を Muse の Secure Vault に入れてある
+  - API で作ったコミットの作者は、自動で自分の GitHub アカウント（noreply のアドレス）になる
+  - 頼んだ内容と違っていた点が 2 つあった（文の言葉が違う、画像に頼んでいないねぎとごまが載った）。本番の決まりに、保存の前の見直しを入れる
+  - 残り: 複数のファイルを 1 つのコミットで保存する、リポジトリを読んで手元でスクリプトを動かす、動画 5 本の読み取り
+- Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-05_single-commit-and-read.md`
 - この PC の Git Bash では `TZ=Asia/Tokyo` が効かず、世界標準時が返る。日本時間の日付は `TZ=JST-9 date +%F` で取る
 
 - 画面は確認用の 1 ページだけ（`src/app/page.tsx`）。`verification/` の文字のファイルと、`public/verification/` の画像を表示する
