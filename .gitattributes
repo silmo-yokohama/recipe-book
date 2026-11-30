@@ -1,0 +1,7 @@
+# 改行は LF にそろえる（PC は Windows、Muse の作業用マシンは別の OS のため）
+* text=auto eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
