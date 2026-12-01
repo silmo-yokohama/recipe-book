@@ -25,7 +25,8 @@
   - 複数のファイル（文字と画像）を 1 つのコミットで保存できた（blob → tree → commit → 参照を進める API）。約 51 秒
   - Muse はリポジトリの中身を API でまとめて取ってきて読める。Muse のマシンには Node.js 24、npm、Python 3.12 がある。外からパッケージを取ってこられるかは未確認なので、検証スクリプトは外のパッケージに頼らない Node.js の 1 本にする
   - 画像 1 枚の利用枠は、無料の週間枠の 1% 以内
-  - 残り: 動画 5 本の読み取り（Instagram 3、YouTube 2）。YouTube には Gemini API のキーが要る
+  - 動画の読み取りは 5 本中 3 本まで（`docs/muse/2026-12-01_report-07_reading-progress.md`）。YouTube は Gemini API で読める（音声の部分は逐語ではなく、聞いてまとめた文）。Instagram はキャプションにレシピがあれば読めるが、画面の文字や音声だけのリールはログインなしでは読めない。この扱いが未決
+  - 残り: Instagram 3 本目、YouTube 2 本目、キャプションにレシピがないリールの扱いの決定
 - Muse とのやり取りは `docs/muse/` に日付順で置いてある。最新の依頼文は `2026-12-01_request-06_read-videos.md`
 - この PC の Git Bash では `TZ=Asia/Tokyo` が効かず、世界標準時が返る。日本時間の日付は `TZ=JST-9 date +%F` で取る
 
