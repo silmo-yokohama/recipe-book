@@ -1,0 +1,31 @@
+# Supabase の無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。
+# 画面は静的なので、毎日 1 回だけ公開用の鍵でレシピを 1 件読み、止まらないようにする。
+# リポジトリの変数（Settings > Secrets and variables > Actions > Variables）に
+# SUPABASE_URL と SUPABASE_PUBLISHABLE_KEY を入れると動く。入っていなければ何もしない。
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # 毎日 6:17（日本時間）
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read one recipe
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL か SUPABASE_PUBLISHABLE_KEY が未設定なので、何もしない"
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/recipes?select=id&limit=1" > /dev/null
+          echo "ok"
