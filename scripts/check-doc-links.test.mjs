@@ -166,6 +166,15 @@ describe("git の中で動かしたとき", () => {
     write("docs/new.md", "[まだ足していない](gone.md)");
     expect(checkRepository(root)).toEqual(["docs/new.md:1 指す先がない: gone.md"]);
   });
+
+  it("git に足したあとで消したファイルは見ない", () => {
+    mkdirSync(path.join(root, "docs"));
+    writeFileSync(path.join(root, "docs/a.md"), "# A");
+    writeFileSync(path.join(root, "docs/b.md"), "[a](a.md)");
+    spawnSync("git", ["-C", root, "add", "."]);
+    rmSync(path.join(root, "docs/a.md"));
+    expect(checkRepository(root)).toEqual(["docs/b.md:1 指す先がない: a.md"]);
+  });
 });
 
 describe("コマンドとして動かしたとき", () => {
