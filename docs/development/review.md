@@ -28,9 +28,9 @@ Claude のサブスクのトークンは、GitHub の秘密には置かず、AWS
 ## 権限
 
 - Action は、Claude の GitHub アプリではなく、このジョブだけの GitHub のトークンで動く。ジョブの権限は、コードを読む、PR に書き込む、検査の結果を読む、AWS にログインする、の 4 つだけで、push はできない
-- 使ってよい道具は、ファイルを読む道具、`gh api`、読むための `git`、`npm ci` と `npm run test:coverage` に絞っている
+- 使ってよい道具は、ファイルを読む道具、結果の `review.json` を書く `Write`、担当を回す `Agent` と `Task`、`gh api`、読むための `git`、`npm ci` と `npm run test:coverage` に絞っている
 - PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
-- `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）と Claude のトークンが見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）、Claude のトークン、AWS の一時的な鍵（1 時間で切れ、トークンのパラメータを読むことしかできない）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
 - PR の中で `ai-review.yml` 自体を書き換えると、その PR のレビューは書き換えた設定で動く。GitHub の無料プランの非公開リポジトリではこれを止められないので、`.github/` の変更はセキュリティの担当が見る
 
 ## 最初に一度だけする設定
