@@ -18,6 +18,7 @@
 
 ## 確かめること
 
+- Dependabot の PR で AI レビューが動くか。`id-token: write` で AWS にログインできるか、Action が `npm` を止めたうえでレビューを出せるか。確かめたらこの項目を消す
 - Gemini の画像生成が無料枠で使えるか。2026 年 8 月の Google の開発者フォーラムでは、gemini-2.5-flash-image は無料枠の対象外と答えられている。ほかのモデルは AI Studio の利用枠の画面で確かめる。使えなければ、写真なしで始める
 - Claude Duet から Gemini API を呼ぶ方法と、API の鍵の置き場所。鍵は会話に貼らない
 - YouTube のコメント欄を読む方法と、それが無料で使えるか。Gemini API は動画の映像と音声を読むもので、コメント欄は読まない
