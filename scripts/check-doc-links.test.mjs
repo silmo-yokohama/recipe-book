@@ -18,6 +18,12 @@ describe("slugify", () => {
     expect(slugify("`ai-review` の印")).toBe("ai-review-の印");
     expect(slugify("[仕様](a.md)の決まり")).toBe("仕様の決まり");
   });
+
+  it("_ と __ の強調は記号を外し、語の中の _ は残す", () => {
+    expect(slugify("_強調_ の節")).toBe("強調-の節");
+    expect(slugify("__太字__ と *斜体*")).toBe("太字-と-斜体");
+    expect(slugify("snake_case_name の説明")).toBe("snake_case_name-の説明");
+  });
 });
 
 describe("anchorsOf", () => {
