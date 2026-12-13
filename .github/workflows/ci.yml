@@ -27,6 +27,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # next build のキャッシュを次の実行に引き継ぐ（Next.js の CI の案内どおり）
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない
       - name: 検査
         run: npm run check
