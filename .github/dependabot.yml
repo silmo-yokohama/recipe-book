@@ -13,7 +13,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # 大きい版上げ（メジャー）を止めている部品。止めた理由と戻す条件は workflow.md の「部品の更新」にある
+    # 大きい版上げ（メジャー）を止めている部品。止めた理由と戻す条件は workflow.md の「大きい版上げを止めている部品」の表にある
     ignore:
       - dependency-name: typescript
         update-types: [version-update:semver-major]
