@@ -52,6 +52,18 @@
 
 Dependabot が毎週、npm の部品と GitHub Actions の更新を PR で出す。出たばかりの版は 7 日待ってから出す。`app-change` ラベルが付いて出るので、ふつうの PR と同じ流れで検査とレビューを通す。レビューが始まっていなければ、ラベルを外して付け直す。
 
+マージしない更新の PR は、理由をコメントに書いてから閉じる。
+
+### 大きい版上げを止めている部品
+
+次の部品は、大きい版上げ（メジャー）の PR が出ないように [Dependabot の設定](../../.github/dependabot.yml) で止めている。小さい版上げは今までどおり出る。戻す条件がそろったら、設定から外し、この表からも消す。理由は [決定記録 0009](../decisions/0009-hold-major-updates.md) にある。
+
+| 部品          | 止めている理由                                                                    | 戻す条件                                       |
+| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `typescript`  | lint で使う typescript-eslint が TypeScript 7 に対応しておらず、lint が止まる     | typescript-eslint が TypeScript 7 に対応する   |
+| `eslint`      | eslint-config-next が使う plugin の 3 つ（react、import、jsx-a11y）が 10 に未対応 | その 3 つが ESLint 10 に対応する               |
+| `@types/node` | 型は動かす Node の版（`.nvmrc`）に合わせる                                        | アプリを新しい Node に上げるとき、一緒に上げる |
+
 ## 戻し方
 
 - 画面がおかしくなったら、Vercel で 1 つ前のデプロイに戻す（Instant Rollback）

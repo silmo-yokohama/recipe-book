@@ -47,3 +47,4 @@
 | [0006](0006-kitchen-log-is-reference-only.md)  | kitchen-log は参考にとどめる                          | 決定                               |
 | [0007](0007-how-ai-handles-review-findings.md) | AI レビューの指摘には、作業する AI が判断して対応する | 決定                               |
 | [0008](0008-ai-review-on-github-actions.md)    | AI レビューを GitHub Actions で動かす                 | 決定                               |
+| [0009](0009-hold-major-updates.md)             | 対応が追いつかない部品の大きい版上げは止める          | 決定                               |
