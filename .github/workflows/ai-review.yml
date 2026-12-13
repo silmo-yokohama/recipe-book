@@ -23,13 +23,16 @@ permissions: {}
 concurrency:
   # 同じ PR で新しく動いたら、前のレビューを止めて新しいほうだけを回す。
   # app-change 以外のラベル（Dependabot の dependencies など）が付いたときと、Dependabot が自分で push したときの
-  # 実行は別のグループにする。同じグループに入れると、ジョブの if を見る前に、動いているレビューを止めてしまう
-  group: ai-review-${{ github.event.pull_request.number || inputs.pr_number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'app-change' && format('other-{0}', github.event.label.name) || github.event.action == 'synchronize' && github.actor == 'dependabot[bot]' && 'other-dependabot-push' || 'review' }}
+  # 実行と、main 以外から手で流した実行は別のグループにする。同じグループに入れると、ジョブの if を見る前に、
+  # 動いているレビューを止めてしまう
+  group: ai-review-${{ github.event.pull_request.number || inputs.pr_number }}-${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && 'other-dispatch' || github.event.action == 'labeled' && github.event.label.name != 'app-change' && format('other-{0}', github.event.label.name) || github.event.action == 'synchronize' && github.actor == 'dependabot[bot]' && 'other-dependabot-push' || 'review' }}
   cancel-in-progress: true
 
 jobs:
   review:
-    # 手で流すのは main からだけにする。ほかのブランチの手順書でレビューさせないため
+    # 手で流すのは main からだけにする。間違えてほかのブランチから流したときの止め。
+    # 手で流すと、選んだブランチの ai-review.yml がそのまま動くので、この if は守りの境目ではない。
+    # トークンを main 以外で読めないようにしているのは、infra の役割の条件（sub）のほう
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
       || (github.event_name == 'pull_request'
@@ -46,12 +49,23 @@ jobs:
       checks: read
       id-token: write # AWS へのログインに使う
     steps:
-      # 手で流したときも、app-change ラベルの付いた PR だけをレビューする。下書きと閉じた PR は、手順の「1. 対象を確かめる」で止まる
+      # 手で流したときも、このリポジトリから出た、開いていて下書きでない、app-change ラベルの付いた PR だけをレビューする。
+      # PR のイベントと違い、フォークからの PR を AWS へのログインで止める守りを通らないので、ここで止める
       - name: 手で流した PR を確かめる
         if: github.event_name == 'workflow_dispatch'
         run: |
-          if [ "$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '[.labels[].name] | index("app-change") != null')" != "true" ]; then
-            echo "::error::PR #${PR_NUMBER} に app-change ラベルが付いていない"
+          if ! pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"; then
+            echo "::error::PR #${PR_NUMBER} を読めなかった。番号を確かめる"
+            exit 1
+          fi
+          reason="$(jq -r --arg repo "${GITHUB_REPOSITORY}" '
+            if .head.repo.full_name != $repo then "このリポジトリから出た PR ではない"
+            elif .state != "open" then "閉じている"
+            elif .draft then "下書き"
+            elif ([.labels[].name] | index("app-change")) == null then "app-change ラベルが付いていない"
+            else "" end' <<< "${pr}")"
+          if [ -n "${reason}" ]; then
+            echo "::error::PR #${PR_NUMBER} は${reason}ので、レビューしない"
             exit 1
           fi
         env:
