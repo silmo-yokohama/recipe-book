@@ -7,6 +7,9 @@ updates:
       interval: weekly
       timezone: Asia/Tokyo
     labels: [app-change, dependencies]
+    # 出たばかりの版は乗っ取りに気づかれていないことがあるので、7 日待ってから PR を出す
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -17,3 +20,5 @@ updates:
       interval: weekly
       timezone: Asia/Tokyo
     labels: [app-change, dependencies]
+    cooldown:
+      default-days: 7
