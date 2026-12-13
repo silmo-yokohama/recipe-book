@@ -9,5 +9,11 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
     environment: "node",
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+      exclude: ["**/*.test.*"],
+      reporter: ["text", "json-summary"],
+    },
   },
 });

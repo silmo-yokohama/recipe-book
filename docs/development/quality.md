@@ -4,15 +4,15 @@
 
 PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が次を回す。全部が合格しないとマージしない。
 
-| 検査           | コマンド               | 確かめること                                                 |
-| -------------- | ---------------------- | ------------------------------------------------------------ |
-| フォーマット   | `npm run format:check` | Prettier の書式にそろっているか。直すときは `npm run format` |
-| Lint           | `npm run lint`         | ESLint（Next.js の推奨設定）の決まりを守っているか           |
-| 型             | `npm run typecheck`    | TypeScript の型が合っているか                                |
-| 単体テスト     | `npm test`             | Vitest のテストが通るか                                      |
-| 文書のつながり | `npm run check:docs`   | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか    |
-| 組み立て       | `npm run build`        | 画面を組み立てられるか                                       |
-| 秘密の鍵       | （CI だけ）            | gitleaks で、鍵やトークンがコミットに混ざっていないか        |
+| 検査           | コマンド                | 確かめること                                                        |
+| -------------- | ----------------------- | ------------------------------------------------------------------- |
+| フォーマット   | `npm run format:check`  | Prettier の書式にそろっているか。直すときは `npm run format`        |
+| Lint           | `npm run lint`          | ESLint（Next.js の推奨設定）の決まりを守っているか                  |
+| 型             | `npm run typecheck`     | TypeScript の型が合っているか                                       |
+| 単体テスト     | `npm run test:coverage` | Vitest のテストが通るか。カバレッジ（テストが通った行の割合）を出す |
+| 文書のつながり | `npm run check:docs`    | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか           |
+| 組み立て       | `npm run build`         | 画面を組み立てられるか                                              |
+| 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか               |
 
 手元では `npm run check` で、秘密の鍵の検査以外をまとめて回せる。
 
@@ -21,6 +21,8 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 - 決まりの層（`src/domain/`）と読み出しの層（`src/data/`）の関数には、必ず単体テストを付ける（[層の分け方](../specs/architecture.md#層の分け方)）
 - テストのファイルは、対象のファイルの隣に `*.test.ts` として置く
 - バグを直すときは、先にそのバグを再現するテストを足してから直す
+- カバレッジは CI の記録と AI レビューのテストの担当が見る。下限の数字は、決まりの層ができたら決める（[roadmap.md](../roadmap.md#未決のこと)）
+- 手元で速く回すときは `npm test`（カバレッジなし）
 - E2E テストを入れるかは未決（[roadmap.md](../roadmap.md#未決のこと)）
 
 ## 書き方
@@ -45,4 +47,4 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## レビュー
 
-AI レビューの観点と合否の付け方は [review.md](review.md) にある。
+AI レビューの担当、観点、指摘のレベル、合否の付け方は [review.md](review.md)、レビューの前に読む資料は [review-context.md](review-context.md) にある。
