@@ -110,14 +110,17 @@ export function linksOf(markdown) {
 
 /**
  * コードの中の「仕様:」の行が指す先を取り出す。コメントだけの行を見る。指す先はリポジトリの根からの道筋。
+ * 行コメント、ブロックコメント、JSX の中のコメント、#、-- と、全角のコロン（仕様：）も受ける。
  * @param {string} source
  * @returns {{ target: string, line: number }[]}
  */
 export function specRefsOf(source) {
   const refs = [];
   source.split("\n").forEach((line, index) => {
-    const match = line.match(/^\s*(?:\/\/|\/\*|#|--)\s*仕様:\s*(\S+)/);
-    if (match) refs.push({ target: match[1], line: index + 1 });
+    const match = line.match(/^\s*(?:\/\/|\{?\/\*|#|--)\s*仕様[:：]\s*(\S+)/);
+    if (!match) return;
+    const target = match[1].replace(/\*\/\}?$/, "");
+    if (target !== "") refs.push({ target, line: index + 1 });
   });
   return refs;
 }

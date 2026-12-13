@@ -43,6 +43,20 @@ describe("specRefsOf", () => {
       { target: "docs/c.md", line: 3 },
     ]);
   });
+
+  it("/* */ と JSX のコメント、-- と全角のコロンも拾い、閉じる記号は含めない", () => {
+    const source = [
+      "/* 仕様: docs/a.md*/",
+      "{/* 仕様: docs/b.md */}",
+      "-- 仕様：docs/c.md",
+      'const s = "仕様: docs/d.md";',
+    ].join("\n");
+    expect(specRefsOf(source)).toEqual([
+      { target: "docs/a.md", line: 1 },
+      { target: "docs/b.md", line: 2 },
+      { target: "docs/c.md", line: 3 },
+    ]);
+  });
 });
 
 describe("checkRepository", () => {
