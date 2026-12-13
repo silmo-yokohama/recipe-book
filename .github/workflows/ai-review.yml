@@ -77,7 +77,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す
           allowed_bots: dependabot[bot]
-          show_full_output: true # 一時的: 失敗の理由を見るため。原因が分かったら消す
           prompt: ${{ steps.prompt.outputs.text }}
           # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
           claude_args: |
