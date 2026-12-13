@@ -93,6 +93,9 @@
 - テーブルは画面から書き込めないままにし、回数を 1 足す関数 `count_recipe_view(p_recipe_id, p_device_id)` だけを画面から呼べるようにする
 - 同じ端末からは日本時間で 1 日 1 回まで数える。端末の ID は画面が `crypto.randomUUID()` で作り、端末に覚えておく
 - 一覧の「よく見る順」は `recipe_view_counts` を読んで並べる
+- 閲覧数を記録できなかったときも、料理の詳細はそのまま出す
+
+実装: [src/data/views.ts](../../src/data/views.ts)、[記録する部品](../../src/components/ViewCounter.tsx)
 
 ## 型の定義
 
