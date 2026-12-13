@@ -11,8 +11,10 @@ on:
 permissions: {}
 
 concurrency:
-  # 同じ PR でラベルを付け直したら、前のレビューを止めて新しいほうだけを回す
-  group: ai-review-${{ github.event.pull_request.number }}
+  # 同じ PR でラベルを付け直したら、前のレビューを止めて新しいほうだけを回す。
+  # ラベルの名前もグループに入れる。入れないと、ほかのラベル（Dependabot の dependencies など）が
+  # 付いたときの実行が、ジョブの if を見る前にこのグループに入り、動いているレビューを止めてしまう
+  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 jobs:
