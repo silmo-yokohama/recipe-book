@@ -3,7 +3,7 @@
 Supabase のプロジェクト recipe-book（東京）のテーブルのつながり。正本は `migrations/` の SQL で、テーブルを変えたらこの図も直す。
 
 - 画面から読めるのは `recipes`、`recipe_changes`、`recipe_pairs`、`tags`、`recipe_tags`、`units`、`recipe_view_counts`
-- 画面から読めないのは `recipe_sources`、`recipe_revisions`、`recipe_view_log`
+- 画面から読めないのは `recipe_sources`、`recipe_revisions`
 - `units` と `recipes` は外部キーでつながっていない。`phases` の中の材料の `unit` を、保存の前にトリガーが `units` と照らし合わせる（点線）
 
 ```mermaid
@@ -77,11 +77,6 @@ erDiagram
         bigint view_count
         date last_viewed_on
     }
-    recipe_view_log {
-        text recipe_id PK, FK
-        uuid device_id PK
-        date viewed_on PK
-    }
 
     recipes ||--o| recipe_sources : "原文"
     recipes ||--o{ recipe_revisions : "前の版"
@@ -92,7 +87,6 @@ erDiagram
     recipes ||--o{ recipe_tags : "付いたタグ"
     tags ||--o{ recipe_tags : "付け先"
     recipes ||--o| recipe_view_counts : "閲覧数"
-    recipes ||--o{ recipe_view_log : "閲覧の記録"
     recipes }o..o{ units : "phases の単位"
 ```
 

@@ -209,33 +209,6 @@ export type Database = {
           },
         ];
       };
-      recipe_view_log: {
-        Row: {
-          device_id: string;
-          recipe_id: string;
-          viewed_on: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          device_id: string;
-          recipe_id: string;
-          viewed_on: string;
-        };
-        Update: {
-          device_id?: string;
-          recipe_id?: string;
-          viewed_on?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "recipe_view_log_recipe_id_fkey";
-            columns: ["recipe_id"];
-            isOneToOne: false;
-            referencedRelation: "recipes";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       recipes: {
         Row: {
           ai_notes: NonNullable<Json>;
@@ -355,12 +328,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      count_recipe_view:
-        | { Args: { p_recipe_id: string }; Returns: number }
-        | {
-            Args: { p_device_id: string; p_recipe_id: string };
-            Returns: number;
-          };
+      count_recipe_view: { Args: { p_recipe_id: string }; Returns: number };
       new_recipe_id: { Args: Record<PropertyKey, never>; Returns: string };
     };
     Enums: {
