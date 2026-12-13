@@ -139,6 +139,29 @@ describe("checkRepository", () => {
   });
 });
 
+describe("git の中で動かしたとき", () => {
+  let root;
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+    spawnSync("git", ["init", "-q", root]);
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it(".gitignore にあるファイルは見ず、まだ足していないファイルは見る", () => {
+    const write = (file, text) => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    write(".gitignore", "/build\n.vercel\n");
+    write("build/notes.md", "[壊れた](gone.md)");
+    write(".vercel/output/x.js", "// 仕様: docs/old.md\n");
+    write("docs/muse/old.md", "[消えた](gone.md)");
+    write("docs/new.md", "[まだ足していない](gone.md)");
+    expect(checkRepository(root)).toEqual(["docs/new.md:1 指す先がない: gone.md"]);
+  });
+});
+
 describe("コマンドとして動かしたとき", () => {
   const script = fileURLToPath(new URL("./check-doc-links.mjs", import.meta.url));
   let root;

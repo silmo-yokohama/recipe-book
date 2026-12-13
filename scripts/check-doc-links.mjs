@@ -1,13 +1,14 @@
 // 仕様: docs/README.md#コードと文書の行き来
 // 文書の中のリンクと、コードの「仕様:」の行が指す先が実在するかを確かめる。
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** 見ないフォルダ（根からの道筋）。muse は記録として残すだけで、中のリンクは当時のままにする */
-const IGNORED_PATHS = new Set([".git", ".next", "node_modules", "coverage", "out", "docs/muse"]);
-/** どの深さでも見ないフォルダ */
-const IGNORED_NAMES = new Set(["node_modules"]);
+const IGNORED_PATHS = ["docs/muse"];
+/** git の外でたどるときに、どの深さでも見ないフォルダ。git の中では .gitignore が決める */
+const IGNORED_NAMES_OUTSIDE_GIT = new Set([".git", "node_modules"]);
 
 /** 「仕様:」の行を探すファイル */
 const SPEC_REF_EXTENSIONS = new Set([
@@ -208,21 +209,47 @@ export function checkRepository(root) {
   return problems;
 }
 
-/** @param {string} root */
+/**
+ * 確かめるファイルの一覧（根からの道筋）。git の中では、git が管理するファイルとまだ足していないファイルを
+ * .gitignore に従って集める。git の外（テストの一時フォルダなど）では、フォルダをたどる。
+ * @param {string} root
+ */
 function listFiles(root) {
+  const files = gitFiles(root) ?? walkFiles(root);
+  return files
+    .filter((file) => !IGNORED_PATHS.some((ignored) => file.startsWith(`${ignored}/`)))
+    .sort();
+}
+
+/** @param {string} root @returns {string[] | null} git の中でなければ null */
+function gitFiles(root) {
+  const result = spawnSync(
+    "git",
+    ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    { encoding: "utf8" },
+  );
+  if (result.status !== 0) return null;
+  // 消したがまだコミットしていないファイルは --cached に残るので外す
+  return result.stdout
+    .split("\0")
+    .filter((file) => file !== "" && existsSync(path.join(root, file)));
+}
+
+/** @param {string} root */
+function walkFiles(root) {
   const result = [];
   const walk = (dir) => {
     for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const rel = dir === "" ? entry.name : `${dir}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (!IGNORED_NAMES.has(entry.name) && !IGNORED_PATHS.has(rel)) walk(rel);
+        if (!IGNORED_NAMES_OUTSIDE_GIT.has(entry.name)) walk(rel);
       } else if (entry.isFile()) {
         result.push(rel);
       }
     }
   };
   walk("");
-  return result.sort();
+  return result;
 }
 
 function splitOnce(text, separator) {
