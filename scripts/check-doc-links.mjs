@@ -4,9 +4,10 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** 見ないフォルダ。muse は記録として残すだけで、中のリンクは当時のままにする */
-const IGNORED_DIRS = new Set([".git", ".next", "node_modules", "coverage", "out"]);
-const IGNORED_PATHS = new Set(["docs/muse"]);
+/** 見ないフォルダ（根からの道筋）。muse は記録として残すだけで、中のリンクは当時のままにする */
+const IGNORED_PATHS = new Set([".git", ".next", "node_modules", "coverage", "out", "docs/muse"]);
+/** どの深さでも見ないフォルダ */
+const IGNORED_NAMES = new Set(["node_modules"]);
 
 /** 「仕様:」の行を探すファイル */
 const SPEC_REF_EXTENSIONS = new Set([
@@ -184,14 +185,15 @@ export function checkRepository(root) {
   const problems = [];
   for (const file of files) {
     const extension = path.posix.extname(file);
-    const text = readFileSync(path.join(root, file), "utf8");
     if (extension === ".md") {
+      const text = readFileSync(path.join(root, file), "utf8");
+      anchorCache.set(file, anchorsOf(text));
       for (const { target, line } of linksOf(text)) {
         const problem = problemOf(root, file, target, "relative", getAnchors);
         if (problem) problems.push(`${file}:${line} ${problem}`);
       }
-    }
-    if (SPEC_REF_EXTENSIONS.has(extension)) {
+    } else if (SPEC_REF_EXTENSIONS.has(extension)) {
+      const text = readFileSync(path.join(root, file), "utf8");
       for (const { target, line } of specRefsOf(text)) {
         const problem = problemOf(root, file, target, "root", getAnchors);
         if (problem) problems.push(`${file}:${line} 仕様: の${problem}`);
@@ -208,7 +210,7 @@ function listFiles(root) {
     for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const rel = dir === "" ? entry.name : `${dir}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (!IGNORED_DIRS.has(entry.name) && !IGNORED_PATHS.has(rel)) walk(rel);
+        if (!IGNORED_NAMES.has(entry.name) && !IGNORED_PATHS.has(rel)) walk(rel);
       } else if (entry.isFile()) {
         result.push(rel);
       }

@@ -98,11 +98,13 @@ describe("checkRepository", () => {
     root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
     write("docs/a.md", "# A\n[b](b.md)\n[節](#ない節)");
     write("docs/muse/old.md", "[消えた](gone.md)");
+    write("docs/specs/out/deep.md", "[深い場所](gone.md)");
     write("src/x.ts", "// 仕様: docs/a.md#ない節\n");
     write("vitest.config.mts", "// 仕様: docs/gone.md\n");
     expect(checkRepository(root)).toEqual([
       "docs/a.md:2 指す先がない: b.md",
       "docs/a.md:3 節がない: #ない節",
+      "docs/specs/out/deep.md:1 指す先がない: gone.md",
       "src/x.ts:1 仕様: の節がない: docs/a.md#ない節",
       "vitest.config.mts:1 仕様: の指す先がない: docs/gone.md",
     ]);
