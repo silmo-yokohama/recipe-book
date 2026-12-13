@@ -1,6 +1,7 @@
 // 仕様: docs/specs/screens.md#レシピ
 import { describe, expect, it } from "vitest";
-import { groupByStage, numberSteps, showsPhaseName, stageColor } from "./phases";
+import { groupByStage, ingredientGroups, numberSteps, showsPhaseName, stageColor } from "./phases";
+import { makeIngredient } from "./testing";
 
 describe("stageColor", () => {
   it("大きな区切りの順に色を使い、足りなければ最初に戻る", () => {
@@ -51,6 +52,30 @@ describe("groupByStage", () => {
 
   it("フェーズがなければ空", () => {
     expect(groupByStage([])).toEqual([]);
+  });
+});
+
+describe("ingredientGroups", () => {
+  const ingredient = makeIngredient();
+
+  it("材料のない区切りを除き、色は除く前の区切りの順のまま", () => {
+    const groups = ingredientGroups([
+      { stage: "下ごしらえ", name: "下味を付ける", ingredients: [ingredient] },
+      { stage: "下ごしらえ", name: "具を切る", ingredients: [] },
+      { stage: "調理", name: "揚げる", ingredients: [] },
+      { stage: "盛り付け", name: "添える", ingredients: [ingredient] },
+    ]);
+    expect(groups.map((group) => [group.name, group.phases.map((phase) => phase.name)])).toEqual([
+      ["下ごしらえ", ["下味を付ける"]],
+      ["盛り付け", ["添える"]],
+    ]);
+    expect(groups.map((group) => group.color)).toEqual([stageColor(0), stageColor(2)]);
+  });
+
+  it("どの区切りにも材料がなければ空", () => {
+    expect(ingredientGroups([{ stage: "盛り付け", name: "盛り付け", ingredients: [] }])).toEqual(
+      [],
+    );
   });
 });
 

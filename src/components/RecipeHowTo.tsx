@@ -1,10 +1,16 @@
 "use client";
 // 仕様: docs/specs/screens.md#レシピ
-// 人前の切り替えと、それに合わせた材料と作り方。手順の済みの印もここで持つ。
+// 人前の切り替えと、それに合わせた材料と作り方。人前と手順の済みの印は、ここで持って 2 つの欄に渡す。
 import { useState } from "react";
 import { BASE_SERVINGS, formatAmount, SERVING_OPTIONS } from "@/domain/amount";
-import { groupByStage, numberSteps, showsPhaseName } from "@/domain/phases";
-import type { Phase } from "@/domain/recipe";
+import {
+  groupByStage,
+  ingredientGroups,
+  numberSteps,
+  showsPhaseName,
+  type NumberedPhase,
+} from "@/domain/phases";
+import type { Ingredient, Phase } from "@/domain/recipe";
 import { ingredientsByNumber, renderStep } from "@/domain/steps";
 import { HappyPotIcon } from "./icons";
 import { NumberDot } from "./NumberDot";
@@ -27,6 +33,101 @@ function PhaseHeading({ color, children }: { color: string; children: string }) 
   );
 }
 
+/** 材料の欄。人前に合わせた分量を、区切りごとに出す */
+function IngredientsSection({ phases, servings }: { phases: readonly Phase[]; servings: number }) {
+  return (
+    <section
+      className={`mx-4 mt-6.5 rounded-[26px] bg-white px-4 pt-5 pb-4 shadow-pop-4 ${BORDER}`}
+    >
+      <h2 className={`m-0 text-xl ${HEADING}`}>
+        材料 <span className="font-sans text-sm font-bold text-muted">{servings}人分</span>
+      </h2>
+      {ingredientGroups(phases).map((stage) => (
+        <div key={stage.name} className="mt-4">
+          <Pill as="h3" color={stage.color}>
+            {stage.name}
+          </Pill>
+          {stage.phases.map((phase, phaseIndex) => (
+            <div key={phaseIndex}>
+              {showsPhaseName(stage, phase) && (
+                <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
+              )}
+              <ul className="m-0 list-none p-0">
+                {phase.ingredients.map((ingredient) => (
+                  <li
+                    key={ingredient.no}
+                    className="flex min-h-10 items-center gap-2.5 border-b-2 border-dotted border-crumb"
+                  >
+                    <NumberDot color={stage.color} size="sm">
+                      {ingredient.no}
+                    </NumberDot>
+                    <span className="min-w-0 flex-1 leading-[1.4]">{ingredient.name}</span>
+                    <span className={`shrink-0 tabular-nums ${HEADING}`}>
+                      {formatAmount(ingredient, servings)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** 作り方の欄。手順をタップすると済みの印が付く */
+function StepsSection({
+  phases,
+  ingredients,
+  servings,
+  doneSteps,
+  onToggleStep,
+}: {
+  phases: readonly NumberedPhase[];
+  ingredients: ReadonlyMap<number, Ingredient>;
+  servings: number;
+  doneSteps: ReadonlySet<number>;
+  onToggleStep: (number: number) => void;
+}) {
+  return (
+    <section className="mx-4 mt-8">
+      <h2 className={`mx-1 my-0 text-xl ${HEADING}`}>作り方</h2>
+      {groupByStage(phases).map((stage) => (
+        <div key={stage.name} className="mt-4.5">
+          <Pill as="h3" color={stage.color}>
+            {stage.name}
+          </Pill>
+          {stage.phases.map((phase, phaseIndex) => (
+            <div key={phaseIndex}>
+              {showsPhaseName(stage, phase) && (
+                <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
+              )}
+              <ol className="mt-2.5 mb-0 flex list-none flex-col gap-3 p-0">
+                {phase.steps.map((step) => (
+                  <StepCard
+                    key={step.number}
+                    number={step.number}
+                    color={stage.color}
+                    segments={renderStep(step.text, ingredients, servings)}
+                    tip={step.tip}
+                    done={doneSteps.has(step.number)}
+                    onToggle={() => onToggleStep(step.number)}
+                  />
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      ))}
+      <div className="mt-4.5 flex items-center justify-center gap-2.5">
+        <HappyPotIcon />
+        <span className={`-rotate-3 text-[22px] ${HEADING}`}>できあがり！</span>
+      </div>
+    </section>
+  );
+}
+
 export function RecipeHowTo({ title, phases }: { title: string; phases: readonly Phase[] }) {
   const [servings, setServings] = useState<number>(BASE_SERVINGS);
   // 済みにした手順の番号。保存せず、ページを開き直すと消える
@@ -37,8 +138,6 @@ export function RecipeHowTo({ title, phases }: { title: string; phases: readonly
       if (!next.delete(number)) next.add(number);
       return next;
     });
-  const ingredients = ingredientsByNumber(phases);
-  const numbered = numberSteps(phases);
 
   return (
     <>
@@ -68,83 +167,14 @@ export function RecipeHowTo({ title, phases }: { title: string; phases: readonly
         </div>
       </header>
 
-      <section
-        className={`mx-4 mt-6.5 rounded-[26px] bg-white px-4 pt-5 pb-4 shadow-pop-4 ${BORDER}`}
-      >
-        <h2 className={`m-0 text-xl ${HEADING}`}>
-          材料 <span className="font-sans text-sm font-bold text-muted">{servings}人分</span>
-        </h2>
-        {groupByStage(phases).map((stage, stageIndex) =>
-          // 材料のない区切り（盛り付けだけ など）は、材料の欄では見出しも出さない
-          stage.phases.every((phase) => phase.ingredients.length === 0) ? null : (
-            <div key={stageIndex} className="mt-4">
-              <Pill as="h3" color={stage.color}>
-                {stage.name}
-              </Pill>
-              {stage.phases.map((phase, phaseIndex) =>
-                phase.ingredients.length === 0 ? null : (
-                  <div key={phaseIndex}>
-                    {showsPhaseName(stage, phase) && (
-                      <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
-                    )}
-                    <ul className="m-0 list-none p-0">
-                      {phase.ingredients.map((ingredient) => (
-                        <li
-                          key={ingredient.no}
-                          className="flex min-h-10 items-center gap-2.5 border-b-2 border-dotted border-crumb"
-                        >
-                          <NumberDot color={stage.color} size="sm">
-                            {ingredient.no}
-                          </NumberDot>
-                          <span className="min-w-0 flex-1 leading-[1.4]">{ingredient.name}</span>
-                          <span className={`shrink-0 tabular-nums ${HEADING}`}>
-                            {formatAmount(ingredient, servings)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ),
-              )}
-            </div>
-          ),
-        )}
-      </section>
-
-      <section className="mx-4 mt-8">
-        <h2 className={`mx-1 my-0 text-xl ${HEADING}`}>作り方</h2>
-        {groupByStage(numbered).map((stage, stageIndex) => (
-          <div key={stageIndex} className="mt-4.5">
-            <Pill as="h3" color={stage.color}>
-              {stage.name}
-            </Pill>
-            {stage.phases.map((phase, phaseIndex) => (
-              <div key={phaseIndex}>
-                {showsPhaseName(stage, phase) && (
-                  <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
-                )}
-                <ol className="mt-2.5 mb-0 flex list-none flex-col gap-3 p-0">
-                  {phase.steps.map((step) => (
-                    <StepCard
-                      key={step.number}
-                      number={step.number}
-                      color={stage.color}
-                      segments={renderStep(step.text, ingredients, servings)}
-                      tip={step.tip}
-                      done={doneSteps.has(step.number)}
-                      onToggle={() => toggleStep(step.number)}
-                    />
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        ))}
-        <div className="mt-4.5 flex items-center justify-center gap-2.5">
-          <HappyPotIcon />
-          <span className={`-rotate-3 text-[22px] ${HEADING}`}>できあがり！</span>
-        </div>
-      </section>
+      <IngredientsSection phases={phases} servings={servings} />
+      <StepsSection
+        phases={numberSteps(phases)}
+        ingredients={ingredientsByNumber(phases)}
+        servings={servings}
+        doneSteps={doneSteps}
+        onToggleStep={toggleStep}
+      />
     </>
   );
 }

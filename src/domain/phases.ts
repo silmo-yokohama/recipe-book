@@ -49,6 +49,21 @@ export function groupByStage<T extends Pick<Phase, "stage">>(
   return groups;
 }
 
+/**
+ * 材料の欄に出す区切り。材料のない小さな区切りと、材料が 1 つもない大きな区切り（盛り付けだけ など）は除く。
+ * 色は作り方の欄とそろえるため、除く前の区切りの順で決める
+ */
+export function ingredientGroups<T extends Pick<Phase, "stage" | "ingredients">>(
+  phases: readonly T[],
+): StageGroup<T>[] {
+  return groupByStage(phases)
+    .map((stage) => ({
+      ...stage,
+      phases: stage.phases.filter((phase) => phase.ingredients.length > 0),
+    }))
+    .filter((stage) => stage.phases.length > 0);
+}
+
 /** 小さな区切りの見出しを出すか。大きな区切りと同じ名前（盛り付け の中の 盛り付け など）なら出さない */
 export function showsPhaseName(stage: StageGroup<unknown>, phase: Pick<Phase, "name">): boolean {
   return phase.name !== stage.name;
