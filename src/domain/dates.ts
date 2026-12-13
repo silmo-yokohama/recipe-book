@@ -3,7 +3,7 @@
 import { wasEdited } from "./badges";
 import type { Recipe } from "./recipe";
 
-/** 日付を決める時間帯。閲覧数の「1 日 1 回」と同じく日本時間にそろえる */
+/** 日付を決める時間帯。日本で使うので、データベースの日付と同じく日本時間にそろえる */
 const TIME_ZONE = "Asia/Tokyo";
 
 const MONTH_DAY = new Intl.DateTimeFormat("ja-JP", {
