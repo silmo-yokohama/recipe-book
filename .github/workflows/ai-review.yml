@@ -1,7 +1,7 @@
 # 仕様: docs/development/review.md
 # app-change ラベルが付いた下書きでない PR を、Claude Code の公式の Action でレビューする。
 # PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに動く。
-# Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき）は動かない。
+# Dependabot が自分で push したとき（作り直し、まとめた PR への版の追加）は動かない。マージの前にラベルを付け直す。
 # 認証は SilMo さんのサブスクの OAuth トークン。トークンは AWS のパラメータストアに 1 つだけ置き、
 # 動くたびに OIDC で AWS にログインして読む（置き方と入れ替え方は silmo-yokohama/infra の手順書）。
 name: AI review
