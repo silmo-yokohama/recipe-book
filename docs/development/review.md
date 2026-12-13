@@ -14,6 +14,7 @@
 
 - 共通の手順を変えるときは、まず PR で [review-prompt.md](review-prompt.md) を直し、マージしたあとで、その中身を Routine の指示の欄に貼り直す。指示の欄は画面で書き換えるだけで履歴が残らないので、履歴はこのファイルで持つ
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
+- レビューは、`app-change` ラベルが付いたときに始まる。push だけでは始まらないので、やり直すときはラベルを外して付け直す（[PR の流れ](workflow.md#pr-の流れ)）
 - AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは SilMo さんのアカウントから出たように見える
 
 ## Routine の設定
@@ -25,13 +26,13 @@ SilMo さんが一度だけ行う。Claude の GitHub アプリは、すべて�
 3. **指示:** [review-prompt.md](review-prompt.md) の中身を、全部そのまま貼る
 4. **Repository:** silmo-yokohama/recipe-book
 5. **Trigger:** 「GitHub event」で recipe-book の Pull request を選ぶ
-   - 動作は opened、synchronize、labeled、ready_for_review。1 つのトリガーで 1 つしか選べなければ、「+」で 4 つ足す
-   - 絞り込みは「Labels に `app-change` を含む」と「Is draft が false」
+   - イベントは「ラベル付き」（labeled）だけにする。GitHub のトリガーは 1 つのタスクに 1 つで、イベントも 1 つしか選べない
+   - 絞り込みは「ラベルが `app-change` のいずれかに一致」と「ドラフトかどうかが false」
 6. **Cloud environment:** Default のまま（パッケージの取り込みができる）
 7. **モデル:** 選べるうちでいちばん強いもの。Effort は高め
 8. **Connectors:** Advanced settings の Connectors タブで、すべて外す
 
-ほかのリポジトリで使うときは、Routine の Repository にそのリポジトリを足し、同じ形のトリガーを足して、そのリポジトリに `.github/ai-review.md` を置く。
+ほかのリポジトリで使うときは、同じ形の GitHub イベントのトリガーを付けた別のタスクを作り（トリガーは 1 つのタスクに 1 つのため）、そのリポジトリに `.github/ai-review.md` を置く。
 
 ## 使用量
 
