@@ -40,6 +40,10 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # gitleaks は PR のコミットの一覧を読むので、PR を読む権限が要る
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v5
         with:
