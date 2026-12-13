@@ -25,7 +25,7 @@
 
 Claude のサブスクのトークンは、GitHub の秘密には置かず、AWS の Systems Manager のパラメータストアに 1 つだけ置く。ワークフローは、動くたびに合言葉なしで AWS にログインし（OIDC）、そのパラメータを読む。すべてのリポジトリで同じトークンを使い、入れ替えるときも AWS の 1 か所を直すだけで済む。
 
-ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割は、`silmo-yokohama` のリポジトリの PR のイベントで動く実行と、このリポジトリの main のブランチで動く実行（手で流したレビュー）からだけ使え、そのパラメータを読むことしかできない。main で動く実行は、手で流したとき以外（schedule、コメントのイベントなど）も役割の条件では区別できないので、`id-token: write` を持つワークフローを足すときは、トークンを読めるようになることを確かめる。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
+ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割はそのパラメータを読むことしかできない。どのリポジトリのどの実行から使えるかは infra で決める。このリポジトリからは、PR のイベントで動く実行と、main のブランチで動く実行（手で流したレビュー）から使えることが要る。main で動く実行は、手で流したとき以外（schedule、コメントのイベントなど）も役割の条件では区別できないので、このリポジトリに `id-token: write` を持つワークフローを足すときは、トークンを読めるようになることを確かめる。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
 
 ## 権限
 
