@@ -16,27 +16,32 @@
 - 共通の手順は、PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。手順を変える PR は、マージしたあとのレビューから効く
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
 - レビューは、`app-change` ラベルが付いたときに始まる。push だけでは始まらないので、やり直すときはラベルを外して付け直す（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で付け直すと、前のレビューは止まり、新しいほうだけが動く
-- Dependabot の PR も、Dependabot が付けたラベルで動く。Dependabot が始めた実行では、リポジトリの秘密は読めず Dependabot の秘密だけが読めるので、同じトークンを両方に入れる
+- Dependabot の PR も、Dependabot が付けたラベルで動く
 - AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは `github-actions[bot]` から出たように見える
+
+## トークンの置き場所
+
+Claude のサブスクのトークンは、GitHub の秘密には置かず、AWS の Systems Manager のパラメータストアに 1 つだけ置く。ワークフローは、動くたびに合言葉なしで AWS にログインし（OIDC）、そのパラメータを読む。すべてのリポジトリで同じトークンを使い、入れ替えるときも AWS の 1 か所を直すだけで済む。
+
+ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割は、`silmo-yokohama` のリポジトリの PR のイベントで動く実行からだけ使え、そのパラメータを読むことしかできない。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
 
 ## 権限
 
-- Action は、Claude の GitHub アプリではなく、このジョブだけの GitHub のトークンで動く。ジョブの権限は、コードを読む、PR に書き込む、検査の結果を読む、の 3 つだけで、push はできない
+- Action は、Claude の GitHub アプリではなく、このジョブだけの GitHub のトークンで動く。ジョブの権限は、コードを読む、PR に書き込む、検査の結果を読む、AWS にログインする、の 4 つだけで、push はできない
 - 使ってよい道具は、ファイルを読む道具、`gh api`、読むための `git`、`npm ci` と `npm run test:coverage` に絞っている
 - PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
-- `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブのトークン（PR に書き込める）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）と Claude のトークンが見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
 - PR の中で `ai-review.yml` 自体を書き換えると、その PR のレビューは書き換えた設定で動く。GitHub の無料プランの非公開リポジトリではこれを止められないので、`.github/` の変更はセキュリティの担当が見る
 
 ## 最初に一度だけする設定
 
 SilMo さんが行う。
 
-1. 手元のパソコンで、Claude Code に SilMo さんのアカウントでログインしたまま `claude setup-token` を実行し、出てきたトークンを写す。トークンは会話や PR に貼らない
-2. GitHub の recipe-book の Settings > Secrets and variables > Actions > Repository secrets で、`CLAUDE_CODE_OAUTH_TOKEN` という名前で入れる
-3. 同じトークンを、Settings > Secrets and variables > Dependabot にも同じ名前で入れる。Dependabot の PR のレビューに要る
-4. GitHub に支払い方法を登録しているときは、Settings > Billing and licensing > Budgets and alerts で、Actions の予算を $0 にし、超えたら止める設定にする。登録していなければ、無料の枠を使い切ると止まるだけで請求はない
+1. infra の Terraform を apply し、AWS にログインの入口と役割を作る
+2. infra の手順書どおりに、`claude setup-token` で出したトークンをパラメータストアに置く。トークンは会話や PR に貼らない
+3. GitHub に支払い方法を登録しているときは、Settings > Billing and licensing > Budgets and alerts で、Actions の予算を $0 にし、超えたら止める設定にする。登録していなければ、無料の枠を使い切ると止まるだけで請求はない
 
-ほかのリポジトリで使うときは、`ai-review.yml` と `review-prompt.md` を写し、そのリポジトリに `.github/ai-review.md` を置き、同じ秘密を入れる。
+ほかのリポジトリで使うときは、`ai-review.yml` と `review-prompt.md` を写し、そのリポジトリに `.github/ai-review.md` を置く。トークンは AWS の同じものを読むので、リポジトリごとの設定は要らない。
 
 ## 使用量
 

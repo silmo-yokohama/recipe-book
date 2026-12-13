@@ -1,6 +1,7 @@
 # 仕様: docs/development/review.md
 # app-change ラベルが付いた下書きでない PR を、Claude Code の公式の Action でレビューする。
-# 認証は SilMo さんのサブスクの OAuth トークン（リポジトリの秘密 CLAUDE_CODE_OAUTH_TOKEN）。
+# 認証は SilMo さんのサブスクの OAuth トークン。トークンは AWS のパラメータストアに 1 つだけ置き、
+# 動くたびに OIDC で AWS にログインして読む（置き方と入れ替え方は silmo-yokohama/infra の手順書）。
 name: AI review
 
 on:
@@ -24,6 +25,7 @@ jobs:
       contents: read
       pull-requests: write
       checks: read
+      id-token: write # AWS へのログインに使う
     steps:
       # 手順は PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため
       - uses: actions/checkout@v5
@@ -47,13 +49,24 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
 
       # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          # この役割にできるのは、トークンのパラメータ 1 つを読むことだけ
+          role-to-assume: arn:aws:iam::075811547254:role/github-actions-claude-code
+          aws-region: ap-northeast-1
+
+      - name: トークンを読む
+        run: |
+          token=$(aws ssm get-parameter --name /github-actions/claude-code-oauth-token --with-decryption --query Parameter.Value --output text)
+          echo "::add-mask::$token"
+          echo "CLAUDE_CODE_OAUTH_TOKEN=$token" >> "$GITHUB_ENV"
+
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
           # Claude の GitHub アプリではなく、このジョブの権限に絞ったトークンで動かす
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す。
-          # そのときは Dependabot の秘密しか読めないので、同じトークンを Dependabot の秘密にも入れる
+          # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す
           allowed_bots: dependabot[bot]
           prompt: ${{ steps.prompt.outputs.text }}
           # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
