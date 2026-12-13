@@ -98,11 +98,12 @@ describe("checkRepository", () => {
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  it("つながりが正しければ問題はない", () => {
+  it("つながりが正しければ問題はない（名前の順で後ろの文書の節も）", () => {
     write(
       "docs/a.md",
-      "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./) [根から](/docs/b.md)",
+      "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./) [根から](/docs/b.md) [後ろ](z.md#後ろの節)",
     );
+    write("docs/z.md", "# Z\n## 後ろの節");
     write("docs/b.md", "[a](a.md#節の名前)");
     write("src/x.ts", "// 仕様: docs/a.md#節の名前\n");
     expect(checkRepository(root)).toEqual([]);
@@ -123,16 +124,17 @@ describe("checkRepository", () => {
     ]);
   });
 
-  it("リポジトリの外を指すリンク、Markdown 以外への節、空の節と %エンコードを扱う", () => {
+  it("リポジトリの外を指すリンク、Markdown 以外への節、空の節、%エンコードと読めない % を扱う", () => {
     write(
       "docs/a.md",
-      "# 節 名\n[外](../../x.md)\n[コード](../src/x.ts#L1)\n[空](b.md#)\n[エンコード](#%E7%AF%80-%E5%90%8D)",
+      "# 節 名\n[外](../../x.md)\n[コード](../src/x.ts#L1)\n[空](b.md#)\n[エンコード](#%E7%AF%80-%E5%90%8D)\n[壊れた](a%ZZ.md)",
     );
     write("docs/b.md", "# B");
     write("src/x.ts", "/* 仕様: docs/a.md#節-名 */\n");
     expect(checkRepository(root)).toEqual([
       "docs/a.md:2 リポジトリの外を指している: ../../x.md",
       "docs/a.md:3 Markdown 以外に節を指定している: ../src/x.ts#L1",
+      "docs/a.md:6 指す先がない: a%ZZ.md",
     ]);
   });
 });
