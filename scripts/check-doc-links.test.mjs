@@ -1,7 +1,9 @@
 // 仕様: docs/README.md#コードと文書の行き来
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { anchorsOf, checkRepository, linksOf, slugify, specRefsOf } from "./check-doc-links.mjs";
 
@@ -108,5 +110,39 @@ describe("checkRepository", () => {
       "src/x.ts:1 仕様: の節がない: docs/a.md#ない節",
       "vitest.config.mts:1 仕様: の指す先がない: docs/gone.md",
     ]);
+  });
+
+  it("リポジトリの外を指すリンク、Markdown 以外への節、空の節と %エンコードを扱う", () => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+    write(
+      "docs/a.md",
+      "# 節 名\n[外](../../x.md)\n[コード](../src/x.ts#L1)\n[空](b.md#)\n[エンコード](#%E7%AF%80-%E5%90%8D)",
+    );
+    write("docs/b.md", "# B");
+    write("src/x.ts", "/* 仕様: docs/a.md#節-名 */\n");
+    expect(checkRepository(root)).toEqual([
+      "docs/a.md:2 リポジトリの外を指している: ../../x.md",
+      "docs/a.md:3 Markdown 以外に節を指定している: ../src/x.ts#L1",
+    ]);
+  });
+});
+
+describe("コマンドとして動かしたとき", () => {
+  const script = fileURLToPath(new URL("./check-doc-links.mjs", import.meta.url));
+  let root;
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+    writeFileSync(path.join(root, "a.md"), "[b](b.md)");
+    const failed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    expect(failed.status).toBe(1);
+    expect(failed.stderr).toContain("- a.md:1 指す先がない: b.md");
+
+    writeFileSync(path.join(root, "b.md"), "# B");
+    const passed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    expect(passed.status).toBe(0);
+    expect(passed.stdout).toContain("問題はありません");
   });
 });

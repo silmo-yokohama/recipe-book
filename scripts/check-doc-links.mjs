@@ -234,7 +234,10 @@ function safeDecode(text) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  // 引数がなければ、このファイルの 1 つ上（リポジトリの根）を確かめる
+  const root = path.resolve(
+    process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."),
+  );
   const problems = checkRepository(root);
   if (problems.length > 0) {
     console.error(`文書のつながりに ${problems.length} 件の問題があります。`);
