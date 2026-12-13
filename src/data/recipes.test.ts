@@ -137,6 +137,20 @@ describe("toRecipe", () => {
     expect(recipe.phases[0].steps[0].tip).toBe("厚みをそろえると火が均一に通る");
   });
 
+  it("同じ大きな区切りが続けて並べば、1 つの区切りの作業として読む", () => {
+    const phases = [
+      { stage: "下ごしらえ", name: "下味を付ける", ingredients: [], steps: [] },
+      { stage: "下ごしらえ", name: "衣を付ける", ingredients: [], steps: [] },
+      { stage: "調理", name: "揚げる", ingredients: [], steps: [] },
+    ];
+    const recipe = toRecipe(makeRow({ phases }), units);
+    expect(recipe.phases.map((phase) => [phase.stage, phase.name])).toEqual([
+      ["下ごしらえ", "下味を付ける"],
+      ["下ごしらえ", "衣を付ける"],
+      ["調理", "揚げる"],
+    ]);
+  });
+
   it("出典がなくてもよい", () => {
     expect(toRecipe(makeRow({ source_url: null }), units).sourceUrl).toBeNull();
   });
@@ -150,6 +164,16 @@ describe("toRecipe", () => {
       /並びになって/,
     ],
     ["大きな区切りがない", { phases: [{ name: "a", ingredients: [], steps: [] }] }, /stage/],
+    [
+      "大きな区切りが空白だけ",
+      { phases: [{ stage: "\u3000", name: "a", ingredients: [], steps: [] }] },
+      /stage/,
+    ],
+    [
+      "大きな区切りが文字でない",
+      { phases: [{ stage: 1, name: "a", ingredients: [], steps: [] }] },
+      /stage/,
+    ],
     [
       "同じ大きな区切りが離れて並ぶ",
       {
@@ -215,7 +239,14 @@ describe("toRecipe", () => {
     ["文がない", [{ text: "" }], /文（text）がない/],
     ["ない材料を指す", [{ text: "{9}を切る" }], /\{9\}/],
     ["読めない差し込みがある", [{ text: "{1:amount}を切る" }], /読めない差し込み/],
-    ["補足が文でない", [{ text: "{1}を切る", tip: "" }], /補足（tip）が文になっていない/],
+    ["補足が空", [{ text: "{1}を切る", tip: "" }], /補足（tip）が文になっていない/],
+    [
+      "補足が全角の空白だけ",
+      [{ text: "{1}を切る", tip: "\u3000" }],
+      /補足（tip）が文になっていない/,
+    ],
+    ["補足が改行だけ", [{ text: "{1}を切る", tip: " \n" }], /補足（tip）が文になっていない/],
+    ["補足が文字でない", [{ text: "{1}を切る", tip: 1 }], /補足（tip）が文になっていない/],
     [
       "補足に差し込みがある",
       [{ text: "{1}を切る", tip: "{1}は冷やす" }],

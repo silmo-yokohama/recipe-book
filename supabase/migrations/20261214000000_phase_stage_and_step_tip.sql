@@ -21,6 +21,8 @@ declare
   ing_no integer;
   previous_stage text;
   closed_stages text[] := '{}';
+  -- 空白だけの文。読み出しの層（JavaScript の trim）が空白とみなす文字とそろえる（全角の空白、改行、タブも含む）
+  blank constant text := '^[\t\n\x0b\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]*$';
 begin
   if jsonb_typeof(new.phases) <> 'array' or jsonb_array_length(new.phases) = 0 then
     raise exception 'phases は 1 つ以上のフェーズの並びにしてください';
@@ -34,7 +36,7 @@ begin
       raise exception 'フェーズには name（文字）、ingredients（並び）、steps（並び）が要ります: %', phase;
     end if;
 
-    if jsonb_typeof(phase -> 'stage') is distinct from 'string' or btrim(phase ->> 'stage') = '' then
+    if jsonb_typeof(phase -> 'stage') is distinct from 'string' or (phase ->> 'stage') ~ blank then
       raise exception 'フェーズには大きな区切り stage（文字）が要ります: %', phase ->> 'name';
     end if;
     if previous_stage is not null and previous_stage <> phase ->> 'stage' then
@@ -80,7 +82,7 @@ begin
         raise exception '手順は {text, tip, diagram} の形にしてください: %', step;
       end if;
       if step ? 'tip' and jsonb_typeof(step -> 'tip') <> 'null'
-         and (jsonb_typeof(step -> 'tip') <> 'string' or btrim(step ->> 'tip') = ''
+         and (jsonb_typeof(step -> 'tip') <> 'string' or (step ->> 'tip') ~ blank
               or step ->> 'tip' ~ '[{}]') then
         raise exception '手順の補足（tip）は null か、材料を差し込まない文にしてください: %', step;
       end if;
