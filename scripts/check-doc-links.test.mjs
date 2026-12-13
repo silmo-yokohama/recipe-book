@@ -34,6 +34,20 @@ describe("linksOf", () => {
     const markdown = "[a](b.md#c) [x](https://example.com) `[y](z.md)`\n```\n[p](q.md)\n```";
     expect(linksOf(markdown)).toEqual([{ target: "b.md#c", line: 1 }]);
   });
+
+  it("題の付いたリンク、<> で囲んだ先、参照の形の定義も拾う", () => {
+    const markdown = [
+      `[a](a.md "題") [b](b.md 'title') [c](<my file.md>)`,
+      "[r][ref]",
+      "[ref]: gone.md",
+    ].join("\n");
+    expect(linksOf(markdown)).toEqual([
+      { target: "a.md", line: 1 },
+      { target: "b.md", line: 1 },
+      { target: "my file.md", line: 1 },
+      { target: "gone.md", line: 3 },
+    ]);
+  });
 });
 
 describe("specRefsOf", () => {
@@ -71,7 +85,10 @@ describe("checkRepository", () => {
 
   it("つながりが正しければ問題はない", () => {
     root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
-    write("docs/a.md", "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./)");
+    write(
+      "docs/a.md",
+      "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./) [根から](/docs/b.md)",
+    );
     write("docs/b.md", "[a](a.md#節の名前)");
     write("src/x.ts", "// 仕様: docs/a.md#節の名前\n");
     expect(checkRepository(root)).toEqual([]);

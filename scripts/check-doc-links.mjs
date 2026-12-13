@@ -89,8 +89,14 @@ export function anchorsOf(markdown) {
   return anchors;
 }
 
+/** インラインのリンク。先は <...> で囲んでもよい。題は "..."、'...'、(...) のどれか */
+const INLINE_LINK = /!?\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+/** 参照の形のリンクの定義（[名前]: 先） */
+const LINK_DEFINITION = /^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/;
+
 /**
- * Markdown の中の、リポジトリの中を指すリンクを取り出す。
+ * Markdown の中の、リポジトリの中を指すリンクを取り出す。インラインの形と、参照の形の定義を見る。
+ * 先の道筋に括弧を含むリンク（`a(1).md`）は扱わない。
  * @param {string} markdown
  * @returns {{ target: string, line: number }[]}
  */
@@ -99,9 +105,13 @@ export function linksOf(markdown) {
   stripCode(markdown)
     .split("\n")
     .forEach((line, index) => {
-      for (const match of line.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-        const target = match[1];
-        if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+      const definition = line.match(LINK_DEFINITION);
+      const targets = definition
+        ? [definition[1]]
+        : [...line.matchAll(INLINE_LINK)].map((match) => match[1]);
+      for (const raw of targets) {
+        const target = raw.replace(/^<(.*)>$/, "$1");
+        if (target === "" || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
         links.push({ target, line: index + 1 });
       }
     });
@@ -130,7 +140,7 @@ export function specRefsOf(source) {
  * @param {string} root リポジトリの根
  * @param {string} fromFile リンクがあるファイル（根からの道筋）
  * @param {string} target リンクの先
- * @param {"relative" | "root"} base 相対の基準。文書のリンクはファイルの場所、「仕様:」は根
+ * @param {"relative" | "root"} base 相対の基準。文書のリンクはファイルの場所、「仕様:」は根。/ で始まるリンクは根
  * @param {(file: string) => Set<string>} getAnchors
  * @returns {string | null}
  */
@@ -138,9 +148,12 @@ export function problemOf(root, fromFile, target, base, getAnchors) {
   const [rawPath, rawAnchor] = splitOnce(target, "#");
   const relPath = safeDecode(rawPath);
   const anchor = rawAnchor === undefined ? undefined : safeDecode(rawAnchor);
-  const fromDir = base === "root" ? "" : path.posix.dirname(fromFile);
+  const fromRoot = base === "root" || relPath.startsWith("/");
+  const fromDir = fromRoot ? "" : path.posix.dirname(fromFile);
   const resolved =
-    relPath === "" ? fromFile : path.posix.normalize(path.posix.join(fromDir, relPath));
+    relPath === ""
+      ? fromFile
+      : path.posix.normalize(path.posix.join(fromDir, relPath.replace(/^\/+/, "")));
 
   if (resolved.startsWith("..")) return `リポジトリの外を指している: ${target}`;
   const absolute = path.join(root, resolved);
