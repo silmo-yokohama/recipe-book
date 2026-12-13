@@ -1,4 +1,5 @@
 // 仕様: docs/specs/architecture.md#ページの作り方
+import { cacheLife } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeRecipe } from "@/domain/testing";
 import { getAllRecipes, getRecipe, NO_RECIPE_ID, recipeIdParams } from "./catalog";
@@ -17,6 +18,11 @@ beforeEach(() => {
 describe("getAllRecipes", () => {
   it("読み出しの層が返したレシピをそのまま返す", async () => {
     await expect(getAllRecipes()).resolves.toEqual([first, second]);
+  });
+
+  it("開くたびに読み直さないよう、一番長く使い回す指定をする", async () => {
+    await getAllRecipes();
+    expect(vi.mocked(cacheLife)).toHaveBeenCalledWith("max");
   });
 });
 
