@@ -37,11 +37,11 @@
   --color-category-snack: var(--color-lavender);
   --color-category-sweets: var(--color-sakura);
 
-  /* フェーズの色。前から順に使い、足りなければ最初に戻る（src/domain/phases.ts） */
-  --color-phase-1: var(--color-mint);
-  --color-phase-2: var(--color-salmon);
-  --color-phase-3: var(--color-sky);
-  --color-phase-4: var(--color-butter);
+  /* 大きな区切り（下ごしらえ、調理など）の色。前から順に使い、足りなければ最初に戻る（src/domain/phases.ts） */
+  --color-stage-1: var(--color-mint);
+  --color-stage-2: var(--color-salmon);
+  --color-stage-3: var(--color-sky);
+  --color-stage-4: var(--color-butter);
 
   /* 枠の外にずらして落とす、ぼかさない影。数字はずらす幅（px） */
   --shadow-pop-1: 1px 1px 0 var(--color-ink);

@@ -31,6 +31,10 @@ export function ForwardIcon(props: IconProps) {
   return <LineIcon {...props} d="M9 5l7 7-7 7" />;
 }
 
+export function CheckIcon(props: IconProps) {
+  return <LineIcon {...props} d="M5 12.5l4.5 4.5L19 7.5" />;
+}
+
 export function SearchIcon({ size = 20, className }: IconProps) {
   return (
     <svg

@@ -1,38 +1,42 @@
 "use client";
 // 仕様: docs/specs/screens.md#レシピ
-// 人前の切り替えと、それに合わせた材料と作り方。
+// 人前の切り替えと、それに合わせた材料と作り方。手順の済みの印もここで持つ。
 import { useState } from "react";
 import { BASE_SERVINGS, formatAmount, SERVING_OPTIONS } from "@/domain/amount";
-import { numberSteps, phaseColor } from "@/domain/phases";
+import { groupByStage, numberSteps, showsPhaseName } from "@/domain/phases";
 import type { Phase } from "@/domain/recipe";
 import { ingredientsByNumber, renderStep } from "@/domain/steps";
 import { HappyPotIcon } from "./icons";
+import { NumberDot } from "./NumberDot";
 import { Pill } from "./Pill";
+import { StepCard } from "./StepCard";
 import { BORDER, HEADING } from "./styles";
 import { ToggleChip } from "./ToggleChip";
 
-/** フェーズの色の丸に番号を書く */
-function NumberDot({
-  color,
-  size,
-  children,
-}: {
-  color: string;
-  size: "sm" | "lg";
-  children: number;
-}) {
+/** 大きな区切りの中の、小さな区切り（1 つの作業）の見出し */
+function PhaseHeading({ color, children }: { color: string; children: string }) {
   return (
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-full ${BORDER} ${size === "sm" ? "size-6 text-[11px] font-bold" : `size-8.5 text-base ${HEADING}`}`}
-      style={{ backgroundColor: color }}
-    >
+    <h4 className="mt-3.5 mb-0 flex items-center gap-2 text-[15px] font-bold">
+      <span
+        aria-hidden="true"
+        className={`h-4 w-2 shrink-0 rounded-full ${BORDER}`}
+        style={{ backgroundColor: color }}
+      />
       {children}
-    </span>
+    </h4>
   );
 }
 
 export function RecipeHowTo({ title, phases }: { title: string; phases: readonly Phase[] }) {
   const [servings, setServings] = useState<number>(BASE_SERVINGS);
+  // 済みにした手順の番号。保存せず、ページを開き直すと消える
+  const [doneSteps, setDoneSteps] = useState<ReadonlySet<number>>(new Set());
+  const toggleStep = (number: number) =>
+    setDoneSteps((current) => {
+      const next = new Set(current);
+      if (!next.delete(number)) next.add(number);
+      return next;
+    });
   const ingredients = ingredientsByNumber(phases);
   const numbered = numberSteps(phases);
 
@@ -70,64 +74,70 @@ export function RecipeHowTo({ title, phases }: { title: string; phases: readonly
         <h2 className={`m-0 text-xl ${HEADING}`}>
           材料 <span className="font-sans text-sm font-bold text-muted">{servings}人分</span>
         </h2>
-        {phases.map((phase, index) => (
-          <div key={index} className="mt-4">
-            <Pill as="h3" color={phaseColor(index)}>
-              {phase.name}
-            </Pill>
-            <ul className="m-0 list-none p-0">
-              {phase.ingredients.map((ingredient) => (
-                <li
-                  key={ingredient.no}
-                  className="flex min-h-10 items-center gap-2.5 border-b-2 border-dotted border-crumb"
-                >
-                  <NumberDot color={phaseColor(index)} size="sm">
-                    {ingredient.no}
-                  </NumberDot>
-                  <span className="min-w-0 flex-1 leading-[1.4]">{ingredient.name}</span>
-                  <span className={`shrink-0 tabular-nums ${HEADING}`}>
-                    {formatAmount(ingredient, servings)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {groupByStage(phases).map((stage, stageIndex) =>
+          // 材料のない区切り（盛り付けだけ など）は、材料の欄では見出しも出さない
+          stage.phases.every((phase) => phase.ingredients.length === 0) ? null : (
+            <div key={stageIndex} className="mt-4">
+              <Pill as="h3" color={stage.color}>
+                {stage.name}
+              </Pill>
+              {stage.phases.map((phase, phaseIndex) =>
+                phase.ingredients.length === 0 ? null : (
+                  <div key={phaseIndex}>
+                    {showsPhaseName(stage, phase) && (
+                      <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
+                    )}
+                    <ul className="m-0 list-none p-0">
+                      {phase.ingredients.map((ingredient) => (
+                        <li
+                          key={ingredient.no}
+                          className="flex min-h-10 items-center gap-2.5 border-b-2 border-dotted border-crumb"
+                        >
+                          <NumberDot color={stage.color} size="sm">
+                            {ingredient.no}
+                          </NumberDot>
+                          <span className="min-w-0 flex-1 leading-[1.4]">{ingredient.name}</span>
+                          <span className={`shrink-0 tabular-nums ${HEADING}`}>
+                            {formatAmount(ingredient, servings)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+              )}
+            </div>
+          ),
+        )}
       </section>
 
       <section className="mx-4 mt-8">
         <h2 className={`mx-1 my-0 text-xl ${HEADING}`}>作り方</h2>
-        {numbered.map((phase, index) => (
-          <div key={index} className="mt-4.5">
-            <Pill as="h3" color={phaseColor(index)}>
-              {phase.name}
+        {groupByStage(numbered).map((stage, stageIndex) => (
+          <div key={stageIndex} className="mt-4.5">
+            <Pill as="h3" color={stage.color}>
+              {stage.name}
             </Pill>
-            <ol className="mt-2.5 mb-0 flex list-none flex-col gap-3 p-0">
-              {phase.steps.map((step) => (
-                <li
-                  key={step.number}
-                  className={`flex gap-3 rounded-[20px] bg-white p-3.5 ${BORDER}`}
-                >
-                  <NumberDot color={phaseColor(index)} size="lg">
-                    {step.number}
-                  </NumberDot>
-                  <p className="m-0 min-w-0 flex-1 leading-[1.85]">
-                    {renderStep(step.text, ingredients, servings).map((segment, segmentIndex) =>
-                      segment.kind === "ingredient" ? (
-                        <span
-                          key={segmentIndex}
-                          className="bg-[linear-gradient(transparent_55%,var(--color-butter)_55%)] font-bold"
-                        >
-                          {segment.text}
-                        </span>
-                      ) : (
-                        segment.text
-                      ),
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            {stage.phases.map((phase, phaseIndex) => (
+              <div key={phaseIndex}>
+                {showsPhaseName(stage, phase) && (
+                  <PhaseHeading color={stage.color}>{phase.name}</PhaseHeading>
+                )}
+                <ol className="mt-2.5 mb-0 flex list-none flex-col gap-3 p-0">
+                  {phase.steps.map((step) => (
+                    <StepCard
+                      key={step.number}
+                      number={step.number}
+                      color={stage.color}
+                      segments={renderStep(step.text, ingredients, servings)}
+                      tip={step.tip}
+                      done={doneSteps.has(step.number)}
+                      onToggle={() => toggleStep(step.number)}
+                    />
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         ))}
         <div className="mt-4.5 flex items-center justify-center gap-2.5">
