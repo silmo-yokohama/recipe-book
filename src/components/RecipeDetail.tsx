@@ -1,7 +1,7 @@
 // 仕様: docs/specs/screens.md#料理の詳細
 import Link from "next/link";
 import { categoryColor, categoryInfo } from "@/domain/categories";
-import { formatMonthDay } from "@/domain/dates";
+import { recipeDateLine } from "@/domain/dates";
 import { LIST_PATH, recipeStepsPath } from "@/domain/paths";
 import type { Recipe } from "@/domain/recipe";
 import { sourceSiteName } from "@/domain/source";
@@ -38,7 +38,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         <div className="flex items-center gap-2">
           <Pill color={categoryColor(recipe.category)}>{categoryInfo(recipe.category).label}</Pill>
           <Pill color="var(--color-blueberry)" inverted>
-            {formatMonthDay(recipe.updatedAt)} 更新
+            {recipeDateLine(recipe)}
           </Pill>
         </div>
         <h1 className={`m-0 text-[26px] leading-[1.35] ${HEADING}`}>{recipe.title}</h1>
