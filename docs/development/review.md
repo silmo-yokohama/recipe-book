@@ -1,6 +1,6 @@
 # AI レビュー
 
-アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [決定記録 0011](../decisions/0011-ai-review-on-ready-and-push.md) にある。
+アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [決定記録 0011](../decisions/0011-ai-review-on-ready-and-push.md)、担当の回し方を決めた [決定記録 0015](../decisions/0015-review-roles-always-in-parallel.md) にある。
 
 ## 作り
 
@@ -16,6 +16,7 @@
 - 共通の手順は、PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。手順を変える PR は、マージしたあとのレビューから効く
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
 - レビューは、`app-change` ラベルが付いた下書きでない PR で、PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに始まる（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で新しく始まると、前のレビューは止まり、新しいほうだけが動く。同じコミットをもう一度レビューすることはしない
+- 指摘に理由を返しただけで push する直しがないときは、Actions の「AI review」を、PR の番号を渡して手で流す（作業する AI が流す。[作業する AI の決まり](ai-conduct.md#ai-レビューの指摘を受けたとき)）。このときだけは、同じコミットでも、返した理由を読んでレビューし直す。手で流すのは main からで、手順も main のものを使う。ワークフローの中の main に限る検査は、間違えて流したときの止めで、ほかのブランチから手で流した実行にトークンを渡さないのは infra の役割の条件（[トークンの置き場所](#トークンの置き場所)）
 - 動くたびに Claude のサブスクの利用量を使う。作業中は下書きにしておき、レビューしてほしいときに下書きを外す
 - Dependabot の PR も、Dependabot が付けたラベルで同じように動く。ただし、Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）は動かない。push のたびにレビューすると、利用量を使うため。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す
 - AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは `github-actions[bot]` から出たように見える
@@ -24,7 +25,12 @@
 
 Claude のサブスクのトークンは、GitHub の秘密には置かず、AWS の Systems Manager のパラメータストアに 1 つだけ置く。ワークフローは、動くたびに合言葉なしで AWS にログインし（OIDC）、そのパラメータを読む。すべてのリポジトリで同じトークンを使い、入れ替えるときも AWS の 1 か所を直すだけで済む。
 
-ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割は、`silmo-yokohama` のリポジトリの PR のイベントで動く実行からだけ使え、そのパラメータを読むことしかできない。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
+ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割はそのパラメータを読むことしかできない。どのリポジトリのどの実行から使えるかは infra で決める。このリポジトリから infra に要ることは次の 2 つ。
+
+- PR のイベントで動く実行と、main のブランチで動く実行（手で流したレビュー）から使える
+- main 以外のブランチで動く実行（ほかのブランチから手で流したとき、push のイベントなど）からは使えない。ワークフローの if は、そのブランチのワークフローを書き換えれば効かず、守りにならないため。PR のイベントは PR のブランチのワークフローで動くので、書き換えたワークフローはこの条件では止まらない（[権限](#権限) で受け入れている）
+
+今の infra の条件（`sub` でブランチを見る形）では、main で動く実行は、手で流したとき以外（schedule、コメントのイベントなど）もワークフローやイベントで区別できない。そのため、このリポジトリに `id-token: write` を持つワークフローを足すときは、トークンを読めるようになることを確かめる。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
 
 ## 権限
 
@@ -46,5 +52,5 @@ SilMo さんが行う。
 
 ## 使用量
 
-- レビューは、SilMo さんのサブスクの使用量から引かれる。担当を並べて回すと、その分だけ多く使う。使用量の上乗せ（usage credits）をオンにしていなければ、上限に当たっても止まるだけで請求はない
+- レビューは、SilMo さんのサブスクの使用量から引かれる。担当はサブエージェントで並べて回すので、回す担当の数だけ多く使う。使用量の上乗せ（usage credits）をオンにしていなければ、上限に当たっても止まるだけで請求はない
 - GitHub Actions の実行時間も使う。非公開リポジトリの無料の枠は月 2,000 分ほどで、1 回のレビューは 30 分で打ち切る

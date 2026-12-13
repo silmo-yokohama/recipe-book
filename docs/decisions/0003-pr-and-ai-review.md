@@ -1,6 +1,6 @@
 # 0003. アプリの変更は PR にし、Routines の AI がレビューする
 
-- 状態: 決定（動かす場所は [0008](0008-ai-review-on-github-actions.md) で GitHub Actions に、きっかけは [0011](0011-ai-review-on-ready-and-push.md) で下書きを外したときと push に変えた）
+- 状態: 決定（動かす場所は [0008](0008-ai-review-on-github-actions.md) で GitHub Actions に、きっかけは [0011](0011-ai-review-on-ready-and-push.md) で下書きを外したときと push に変えた。担当の回し方は [0015](0015-review-roles-always-in-parallel.md) で、必ず並べて回す形に変えた）
 - 日付: 2026-12-13
 
 ## 背景
