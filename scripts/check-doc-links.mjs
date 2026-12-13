@@ -12,8 +12,11 @@ const IGNORED_PATHS = new Set(["docs/muse"]);
 const SPEC_REF_EXTENSIONS = new Set([
   ".ts",
   ".tsx",
-  ".mjs",
+  ".mts",
+  ".cts",
   ".js",
+  ".mjs",
+  ".cjs",
   ".css",
   ".sql",
   ".yml",
