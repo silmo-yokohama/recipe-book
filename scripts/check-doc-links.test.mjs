@@ -50,6 +50,10 @@ describe("linksOf", () => {
       { target: "gone.md", line: 3 },
     ]);
   });
+
+  it("脚注の定義はリンクとして数えない", () => {
+    expect(linksOf("本文[^1]\n\n[^1]: 出典の説明")).toEqual([]);
+  });
 });
 
 describe("specRefsOf", () => {
