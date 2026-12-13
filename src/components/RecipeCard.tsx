@@ -6,7 +6,7 @@ import { cardTags, type ListItem } from "@/domain/list";
 import { recipeDetailPath } from "@/domain/paths";
 import { CategoryCover } from "./CategoryCover";
 import { StarIcon } from "./icons";
-import { BORDER, PRESSABLE } from "./styles";
+import { BORDER, HEADING, PRESSABLE } from "./styles";
 
 const BADGES: Record<Badge, { label: string; className: string }> = {
   new: { label: "NEW!", className: "bg-tomato" },
@@ -35,7 +35,7 @@ export function RecipeCard({
       <CategoryCover category={item.category} variant="card" />
       {badge && (
         <span
-          className={`absolute -top-2.5 -left-1.5 rounded-xl px-2.5 py-0.5 font-heading text-[13px] font-extrabold text-white ${BORDER} ${tilt === "left" ? "-rotate-8" : "rotate-6"} ${BADGES[badge].className}`}
+          className={`absolute -top-2.5 -left-1.5 rounded-xl px-2.5 py-0.5 text-[13px] text-white ${HEADING} ${BORDER} ${tilt === "left" ? "-rotate-8" : "rotate-6"} ${BADGES[badge].className}`}
         >
           {BADGES[badge].label}
         </span>

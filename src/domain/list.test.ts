@@ -6,6 +6,7 @@ import {
   normalizeForSearch,
   selectRecipes,
   toListItem,
+  viewCountOf,
   type ListQuery,
 } from "./list";
 import { makeRecipe } from "./testing";
@@ -134,5 +135,15 @@ describe("cardTags", () => {
   it("足りなければあるぶんだけ出す", () => {
     expect(cardTags(["和"])).toEqual(["和"]);
     expect(cardTags([])).toEqual([]);
+  });
+});
+
+describe("viewCountOf", () => {
+  it("閲覧数を返す", () => {
+    expect(viewCountOf({ a: 3 }, "a")).toBe(3);
+  });
+
+  it("一度も開いていないレシピは 0 回", () => {
+    expect(viewCountOf({ a: 3 }, "b")).toBe(0);
   });
 });

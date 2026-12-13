@@ -64,8 +64,13 @@ function newestFirst(a: ListItem, b: ListItem): number {
   return Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id);
 }
 
+/** レシピの閲覧数を返す。まだ一度も開いていないレシピは 0 回 */
+export function viewCountOf(viewCounts: ViewCounts, id: string): number {
+  return viewCounts[id] ?? 0;
+}
+
 function compare(sort: SortOrder, viewCounts: ViewCounts) {
-  const views = (item: ListItem) => viewCounts[item.id] ?? 0;
+  const views = (item: ListItem) => viewCountOf(viewCounts, item.id);
   return (a: ListItem, b: ListItem): number => {
     if (sort === "old") return -newestFirst(a, b);
     if (sort === "views") return views(b) - views(a) || newestFirst(a, b);

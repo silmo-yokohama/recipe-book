@@ -12,6 +12,9 @@ import { Pill } from "./Pill";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
 import { ViewCounter } from "./ViewCounter";
 
+/** お気に入りとタグの札の形。色と隙間はそれぞれで足す */
+const TAG_SHAPE = `flex h-8.5 items-center rounded-[17px] px-3 text-[13px] font-bold ${BORDER}`;
+
 export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   return (
     <>
@@ -19,9 +22,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         href={LIST_PATH}
         right={
           recipe.isFavorite && (
-            <span
-              className={`flex h-8.5 items-center gap-1.5 rounded-[17px] bg-cream px-3 text-[13px] font-bold ${BORDER}`}
-            >
+            <span className={`gap-1.5 bg-cream ${TAG_SHAPE}`}>
               <StarIcon />
               お気に入り
             </span>
@@ -44,10 +45,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         {recipe.tags.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {recipe.tags.map((tag) => (
-              <li
-                key={tag}
-                className={`flex h-8.5 items-center rounded-[17px] bg-white px-3 text-[13px] font-bold ${BORDER}`}
-              >
+              <li key={tag} className={`bg-white ${TAG_SHAPE}`}>
                 #{tag}
               </li>
             ))}

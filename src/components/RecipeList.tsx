@@ -11,6 +11,7 @@ import {
   type ListItem,
   type SortOrder,
   type ViewCounts,
+  viewCountOf,
 } from "@/domain/list";
 import { SearchIcon, StarIcon } from "./icons";
 import { RecipeCard } from "./RecipeCard";
@@ -22,7 +23,9 @@ import { useOpenedAt } from "./useOpenedAt";
 type ViewCountsState =
   { status: "idle" | "loading" | "failed" } | { status: "loaded"; counts: ViewCounts };
 
-const CATEGORY_CHIP_SHAPE = "h-10.5 rounded-[21px] px-4";
+/** 一覧の上の札（お気に入り、カテゴリ）の形 */
+const CHIP_SHAPE = "h-10.5 rounded-[21px]";
+const CATEGORY_CHIP_SHAPE = `${CHIP_SHAPE} px-4`;
 
 export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [text, setText] = useState("");
@@ -97,7 +100,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             pressed={favoritesOnly}
             pressedColor="var(--color-cream)"
             onClick={() => setFavoritesOnly(!favoritesOnly)}
-            shape="h-10.5 rounded-[21px] px-3.5"
+            shape={`${CHIP_SHAPE} px-3.5`}
             restShadow="shadow-pop-2"
           >
             <StarIcon filled={favoritesOnly} />
@@ -131,7 +134,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             item={item}
             badge={openedAt && recipeBadge(item, openedAt)}
             tilt={index % 2 === 0 ? "left" : "right"}
-            viewCount={showViews ? (counts[item.id] ?? 0) : null}
+            viewCount={showViews ? viewCountOf(counts, item.id) : null}
           />
         ))}
         {shown.length === 0 && (
