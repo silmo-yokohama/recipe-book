@@ -23,6 +23,10 @@ describe("anchorsOf", () => {
     const anchors = anchorsOf("# 題\n## 例\n## 例\n```\n# 見出しではない\n```\n");
     expect([...anchors]).toEqual(["題", "例", "例-1"]);
   });
+
+  it("見出しのインラインコードは、記号だけ外して中身を残す", () => {
+    expect([...anchorsOf("## `ai-review` の印")]).toEqual(["ai-review-の印"]);
+  });
 });
 
 describe("linksOf", () => {

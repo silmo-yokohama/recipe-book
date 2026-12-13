@@ -34,13 +34,13 @@ export function slugify(heading) {
 }
 
 /**
- * Markdown のコードブロックとインラインのコードを空白に置き換える。中のリンクは数えない。
+ * Markdown のコードブロックを空行に置き換える。行の数は変えない。
  * @param {string} markdown
  */
-export function stripCode(markdown) {
-  const lines = markdown.split("\n");
+export function stripFences(markdown) {
   let fence = null;
-  return lines
+  return markdown
+    .split("\n")
     .map((line) => {
       const match = line.match(/^\s*(```+|~~~+)/);
       if (fence) {
@@ -51,19 +51,31 @@ export function stripCode(markdown) {
         fence = match[1];
         return "";
       }
-      return line.replace(/(`+)[^`]*?\1/g, "");
+      return line;
     })
     .join("\n");
 }
 
 /**
+ * Markdown のコードブロックとインラインのコードを消す。中のリンクは数えない。
+ * @param {string} markdown
+ */
+export function stripCode(markdown) {
+  return stripFences(markdown)
+    .split("\n")
+    .map((line) => line.replace(/(`+)[^`]*?\1/g, ""))
+    .join("\n");
+}
+
+/**
  * Markdown の見出しから、その文書にあるアンカーの一覧を作る。同じ見出しには -1、-2 が付く。
+ * 見出しの中のインラインコードは、GitHub と同じく記号だけ外して中身を残す（slugify が外す）。
  * @param {string} markdown
  */
 export function anchorsOf(markdown) {
   const anchors = new Set();
   const counts = new Map();
-  for (const line of stripCode(markdown).split("\n")) {
+  for (const line of stripFences(markdown).split("\n")) {
     const match = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
     if (!match) continue;
     const base = slugify(match[1]);
