@@ -21,10 +21,25 @@ export type ListQuery = {
   sort: SortOrder;
 };
 
+/** 一覧で使うレシピの項目。材料や手順は一覧の画面に送らない */
 export type ListItem = Pick<
   Recipe,
-  "id" | "title" | "category" | "mainFoods" | "isFavorite" | "createdAt"
+  "id" | "title" | "category" | "mainFoods" | "tags" | "isFavorite" | "createdAt" | "updatedAt"
 >;
+
+/** カードに出すタグの数 */
+export const CARD_TAG_COUNT = 2;
+
+/** レシピから、一覧で使う項目だけを取り出す */
+export function toListItem(recipe: Recipe): ListItem {
+  const { id, title, category, mainFoods, tags, isFavorite, createdAt, updatedAt } = recipe;
+  return { id, title, category, mainFoods, tags, isFavorite, createdAt, updatedAt };
+}
+
+/** カードに出すタグ。タグの表の順で、前から決まった数まで */
+export function cardTags(tags: readonly string[]): string[] {
+  return tags.slice(0, CARD_TAG_COUNT);
+}
 
 /** レシピの ID ごとの閲覧数。ないレシピは 0 回 */
 export type ViewCounts = Readonly<Record<string, number>>;
