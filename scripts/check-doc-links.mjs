@@ -1,0 +1,212 @@
+// 仕様: docs/README.md#コードと文書の行き来
+// 文書の中のリンクと、コードの「仕様:」の行が指す先が実在するかを確かめる。
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** 見ないフォルダ。muse は記録として残すだけで、中のリンクは当時のままにする */
+const IGNORED_DIRS = new Set([".git", ".next", "node_modules", "coverage", "out"]);
+const IGNORED_PATHS = new Set(["docs/muse"]);
+
+/** 「仕様:」の行を探すファイル */
+const SPEC_REF_EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".js",
+  ".css",
+  ".sql",
+  ".yml",
+  ".yaml",
+]);
+
+/**
+ * GitHub と同じ規則で、見出しから節のアンカーを作る。
+ * @param {string} heading 見出しの文字（先頭の # は除いたもの）
+ */
+export function slugify(heading) {
+  const text = heading
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .trim()
+    .toLowerCase();
+  return text.replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "").replace(/ /g, "-");
+}
+
+/**
+ * Markdown のコードブロックとインラインのコードを空白に置き換える。中のリンクは数えない。
+ * @param {string} markdown
+ */
+export function stripCode(markdown) {
+  const lines = markdown.split("\n");
+  let fence = null;
+  return lines
+    .map((line) => {
+      const match = line.match(/^\s*(```+|~~~+)/);
+      if (fence) {
+        if (match && match[1][0] === fence[0] && match[1].length >= fence.length) fence = null;
+        return "";
+      }
+      if (match) {
+        fence = match[1];
+        return "";
+      }
+      return line.replace(/(`+)[^`]*?\1/g, "");
+    })
+    .join("\n");
+}
+
+/**
+ * Markdown の見出しから、その文書にあるアンカーの一覧を作る。同じ見出しには -1、-2 が付く。
+ * @param {string} markdown
+ */
+export function anchorsOf(markdown) {
+  const anchors = new Set();
+  const counts = new Map();
+  for (const line of stripCode(markdown).split("\n")) {
+    const match = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
+    if (!match) continue;
+    const base = slugify(match[1]);
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    anchors.add(count === 0 ? base : `${base}-${count}`);
+  }
+  return anchors;
+}
+
+/**
+ * Markdown の中の、リポジトリの中を指すリンクを取り出す。
+ * @param {string} markdown
+ * @returns {{ target: string, line: number }[]}
+ */
+export function linksOf(markdown) {
+  const links = [];
+  stripCode(markdown)
+    .split("\n")
+    .forEach((line, index) => {
+      for (const match of line.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+        const target = match[1];
+        if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+        links.push({ target, line: index + 1 });
+      }
+    });
+  return links;
+}
+
+/**
+ * コードの中の「仕様:」の行が指す先を取り出す。コメントだけの行を見る。指す先はリポジトリの根からの道筋。
+ * @param {string} source
+ * @returns {{ target: string, line: number }[]}
+ */
+export function specRefsOf(source) {
+  const refs = [];
+  source.split("\n").forEach((line, index) => {
+    const match = line.match(/^\s*(?:\/\/|\/\*|#|--)\s*仕様:\s*(\S+)/);
+    if (match) refs.push({ target: match[1], line: index + 1 });
+  });
+  return refs;
+}
+
+/**
+ * 1 つのリンクが指す先を確かめ、問題があればその説明を返す。
+ * @param {string} root リポジトリの根
+ * @param {string} fromFile リンクがあるファイル（根からの道筋）
+ * @param {string} target リンクの先
+ * @param {"relative" | "root"} base 相対の基準。文書のリンクはファイルの場所、「仕様:」は根
+ * @param {(file: string) => Set<string>} getAnchors
+ * @returns {string | null}
+ */
+export function problemOf(root, fromFile, target, base, getAnchors) {
+  const [rawPath, rawAnchor] = splitOnce(target, "#");
+  const relPath = safeDecode(rawPath);
+  const anchor = rawAnchor === undefined ? undefined : safeDecode(rawAnchor);
+  const fromDir = base === "root" ? "" : path.posix.dirname(fromFile);
+  const resolved =
+    relPath === "" ? fromFile : path.posix.normalize(path.posix.join(fromDir, relPath));
+
+  if (resolved.startsWith("..")) return `リポジトリの外を指している: ${target}`;
+  const absolute = path.join(root, resolved);
+  if (!existsSync(absolute)) return `指す先がない: ${target}`;
+  if (anchor === undefined || anchor === "") return null;
+  if (statSync(absolute).isDirectory() || !resolved.endsWith(".md")) {
+    return `Markdown 以外に節を指定している: ${target}`;
+  }
+  if (!getAnchors(resolved).has(anchor)) return `節がない: ${target}`;
+  return null;
+}
+
+/**
+ * リポジトリ全体を確かめ、問題の一覧を返す。
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function checkRepository(root) {
+  const files = listFiles(root);
+  const anchorCache = new Map();
+  const getAnchors = (file) => {
+    if (!anchorCache.has(file)) {
+      anchorCache.set(file, anchorsOf(readFileSync(path.join(root, file), "utf8")));
+    }
+    return anchorCache.get(file);
+  };
+
+  const problems = [];
+  for (const file of files) {
+    const extension = path.posix.extname(file);
+    const text = readFileSync(path.join(root, file), "utf8");
+    if (extension === ".md") {
+      for (const { target, line } of linksOf(text)) {
+        const problem = problemOf(root, file, target, "relative", getAnchors);
+        if (problem) problems.push(`${file}:${line} ${problem}`);
+      }
+    }
+    if (SPEC_REF_EXTENSIONS.has(extension)) {
+      for (const { target, line } of specRefsOf(text)) {
+        const problem = problemOf(root, file, target, "root", getAnchors);
+        if (problem) problems.push(`${file}:${line} 仕様: の${problem}`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** @param {string} root */
+function listFiles(root) {
+  const result = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = dir === "" ? entry.name : `${dir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!IGNORED_DIRS.has(entry.name) && !IGNORED_PATHS.has(rel)) walk(rel);
+      } else if (entry.isFile()) {
+        result.push(rel);
+      }
+    }
+  };
+  walk("");
+  return result.sort();
+}
+
+function splitOnce(text, separator) {
+  const index = text.indexOf(separator);
+  return index === -1 ? [text, undefined] : [text.slice(0, index), text.slice(index + 1)];
+}
+
+function safeDecode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const problems = checkRepository(root);
+  if (problems.length > 0) {
+    console.error(`文書のつながりに ${problems.length} 件の問題があります。`);
+    for (const problem of problems) console.error(`- ${problem}`);
+    process.exit(1);
+  }
+  console.log("文書のつながりに問題はありません。");
+}

@@ -1,7 +1,4 @@
-import {
-  readVerificationImages,
-  readVerificationTexts,
-} from "@/lib/verification";
+import { readVerificationImages, readVerificationTexts } from "@/lib/verification";
 
 // このページはビルドのときに作り切る。リクエストのたびにサーバーで作り直さない。
 export const ensureStatic = "navigation";
@@ -24,12 +21,8 @@ export default function Home() {
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">
-          文字のファイル（{texts.length} 件）
-        </h2>
-        {texts.length === 0 && (
-          <p className="text-sm opacity-70">まだありません。</p>
-        )}
+        <h2 className="text-lg font-bold">文字のファイル（{texts.length} 件）</h2>
+        {texts.length === 0 && <p className="text-sm opacity-70">まだありません。</p>}
         {texts.map((text) => (
           <article
             key={text.name}
@@ -45,9 +38,7 @@ export default function Home() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">画像（{images.length} 件）</h2>
-        {images.length === 0 && (
-          <p className="text-sm opacity-70">まだありません。</p>
-        )}
+        {images.length === 0 && <p className="text-sm opacity-70">まだありません。</p>}
         {images.map((image) => (
           <figure
             key={image.name}
@@ -55,11 +46,7 @@ export default function Home() {
           >
             {/* 確認用なので、画像の最適化を通さずにそのまま出す */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image.src}
-              alt={image.name}
-              className="h-auto w-full rounded"
-            />
+            <img src={image.src} alt={image.name} className="h-auto w-full rounded" />
             <figcaption className="mt-2 font-mono text-sm">
               {image.name}（{Math.round(image.bytes / 1024)} KB）
             </figcaption>

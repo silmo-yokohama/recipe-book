@@ -1,0 +1,8 @@
+# 記録として残すだけで、書式をそろえない
+docs/muse/
+# 自動で作られるもの
+package-lock.json
+next-env.d.ts
+.next/
+coverage/
+out/

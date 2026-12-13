@@ -1,0 +1,73 @@
+// 仕様: docs/README.md#コードと文書の行き来
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { anchorsOf, checkRepository, linksOf, slugify, specRefsOf } from "./check-doc-links.mjs";
+
+describe("slugify", () => {
+  it("GitHub と同じく、英字を小文字にし、空白を - にする", () => {
+    expect(slugify("Routines の設定")).toBe("routines-の設定");
+    expect(slugify("同じことを 2 か所に書かない")).toBe("同じことを-2-か所に書かない");
+  });
+
+  it("記号を落とし、コードの印とリンクの書き方を外す", () => {
+    expect(slugify("部品（npm パッケージ）を足すとき")).toBe("部品npm-パッケージを足すとき");
+    expect(slugify("`ai-review` の印")).toBe("ai-review-の印");
+    expect(slugify("[仕様](a.md)の決まり")).toBe("仕様の決まり");
+  });
+});
+
+describe("anchorsOf", () => {
+  it("同じ見出しには -1、-2 を付け、コードブロックの中の # は見出しにしない", () => {
+    const anchors = anchorsOf("# 題\n## 例\n## 例\n```\n# 見出しではない\n```\n");
+    expect([...anchors]).toEqual(["題", "例", "例-1"]);
+  });
+});
+
+describe("linksOf", () => {
+  it("外のリンクとコードの中のリンクは数えない", () => {
+    const markdown = "[a](b.md#c) [x](https://example.com) `[y](z.md)`\n```\n[p](q.md)\n```";
+    expect(linksOf(markdown)).toEqual([{ target: "b.md#c", line: 1 }]);
+  });
+});
+
+describe("specRefsOf", () => {
+  it("// と # の両方の書き方を拾う", () => {
+    expect(specRefsOf("// 仕様: docs/a.md#b\nconst x = 1;\n# 仕様: docs/c.md")).toEqual([
+      { target: "docs/a.md#b", line: 1 },
+      { target: "docs/c.md", line: 3 },
+    ]);
+  });
+});
+
+describe("checkRepository", () => {
+  let root;
+
+  const write = (file, text) => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+  };
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("つながりが正しければ問題はない", () => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+    write("docs/a.md", "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./)");
+    write("docs/b.md", "[a](a.md#節の名前)");
+    write("src/x.ts", "// 仕様: docs/a.md#節の名前\n");
+    expect(checkRepository(root)).toEqual([]);
+  });
+
+  it("ないファイル、ない節、ない仕様の行、muse の外の問題を見つける", () => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+    write("docs/a.md", "# A\n[b](b.md)\n[節](#ない節)");
+    write("docs/muse/old.md", "[消えた](gone.md)");
+    write("src/x.ts", "// 仕様: docs/a.md#ない節\n");
+    expect(checkRepository(root)).toEqual([
+      "docs/a.md:2 指す先がない: b.md",
+      "docs/a.md:3 節がない: #ない節",
+      "src/x.ts:1 仕様: の節がない: docs/a.md#ない節",
+    ]);
+  });
+});
