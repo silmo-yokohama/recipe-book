@@ -61,7 +61,7 @@ jobs:
           reason="$(jq -r --arg repo "${GITHUB_REPOSITORY}" '
             if .head.repo.full_name != $repo then "このリポジトリから出た PR ではない"
             elif .state != "open" then "閉じている"
-            elif .draft then "下書き"
+            elif .draft then "下書きになっている"
             elif ([.labels[].name] | index("app-change")) == null then "app-change ラベルが付いていない"
             else "" end' <<< "${pr}")"
           if [ -n "${reason}" ]; then
