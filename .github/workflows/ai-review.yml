@@ -59,6 +59,12 @@ jobs:
         run: |
           token=$(aws ssm get-parameter --name /github-actions/claude-code-oauth-token --with-decryption --query Parameter.Value --output text)
           echo "::add-mask::$token"
+          # 値は出さずに形だけ確かめる。貼り間違い（途中で切れた、空白が混じった）をここで見つける
+          case "$token" in
+            sk-ant-oat*[[:space:]]* | *[[:space:]]*) echo "::error::トークンに空白か改行が混じっている（${#token} 文字）"; exit 1 ;;
+            sk-ant-oat*) echo "トークンの形は正しい（${#token} 文字）" ;;
+            *) echo "::error::トークンが sk-ant-oat で始まっていない（${#token} 文字）"; exit 1 ;;
+          esac
           echo "CLAUDE_CODE_OAUTH_TOKEN=$token" >> "$GITHUB_ENV"
 
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -68,6 +74,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す
           allowed_bots: dependabot[bot]
+          show_full_output: true # 一時的: 失敗の理由を見るため。原因が分かったら消す
           prompt: ${{ steps.prompt.outputs.text }}
           # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
           claude_args: |
