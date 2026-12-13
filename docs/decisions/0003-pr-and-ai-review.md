@@ -12,10 +12,12 @@
 - レシピの登録とアプリの変更は、入口を分ける。レシピの登録はレビューしない
 - アプリの変更は、ブランチを切って PR にし、`app-change` ラベルを付ける
 - `app-change` ラベルが付いた下書きでない PR を、Claude Code の Routines（GitHub のイベントで動く）が拾い、[レビューの手順](../development/review.md) どおりにレビューする
-- Routines は SilMo さんの GitHub アカウントとして動くので、SilMo さんの PR を Approve できない。そのため、レビューの結果は、PR の最新のコミットに付ける印 `ai-review`（`success` か `failure`）で表す。必須の指摘がなければ `success`
-- マージしてよいのは、自動の検査がすべて通り、`ai-review` が `success` で、SilMo さんが OK を出したとき
+- Routines は SilMo さんの GitHub アカウントとして動くので、SilMo さんの PR を Approve できない。そのため、レビューの結果は、レビューする AI が出す `COMMENT` のレビューで表す。本文は `## AI レビュー` で始め、対象のコミットと「結論: 必須の指摘なし」か「結論: 必須の指摘 N 件」を書く。GitHub はレビューを対象のコミットに結び付けるので、新しいコミットを push すると古いレビューは古いコミットのものになる
+- マージしてよいのは、自動の検査がすべて通り、最新のコミットに対する AI レビューの結論が「必須の指摘なし」で、SilMo さんが OK を出したとき
 
 ## ほかの案
+
+- **コミットに合否の印（commit status）を付ける:** マージの画面で見やすいが、Claude Code のクラウドの環境からは commit status と check run を書き込めない（2026-12-13 に確かめた）
 
 - **Gemini Code Assist の GitHub アプリ（個人向け）:** 2026-07-17 に提供が終わる
 - **Gemini CLI を GitHub Actions で動かす（AI Studio の無料の鍵）:** 費用はかからないが、鍵の管理と、無料の枠の変更に左右される。サブスクの中で動く Routines を選んだ
