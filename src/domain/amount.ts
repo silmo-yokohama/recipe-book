@@ -27,8 +27,12 @@ export function scaleAmount(amount: number, servings: number): number {
   return (amount * servings) / BASE_SERVINGS;
 }
 
+/** 小数第 1 位で丸めたときに出す一番小さい分量。0 と出すと「入れなくてよい」と読めるため */
+const MIN_SHOWN_AMOUNT = 0.1;
+
+/** 小数第 1 位に丸める。分量は 0 より大きいので、丸めて 0 になるときは 0.1 にする */
 function roundToTenth(value: number): number {
-  return Math.round(value * 10) / 10;
+  return Math.max(Math.round(value * 10) / 10, MIN_SHOWN_AMOUNT);
 }
 
 function formatDecimal(value: number): string {

@@ -37,6 +37,13 @@ describe("formatNumber（分数で出す単位）", () => {
     expect(formatNumber(0.3, "fraction")).toBe("1/3");
   });
 
+  it("丸めて 0 になるほど小さい分量は 0.1 と出す", () => {
+    expect(formatNumber(0.04, "fraction")).toBe("0.1");
+    expect(formatAmount(makeIngredient({ amount: 0.08, unit: UNITS.tablespoon }), 1)).toBe(
+      "大さじ0.1",
+    );
+  });
+
   it("近い分数がなければ小数第 1 位まで出す", () => {
     expect(formatNumber(1.6, "fraction")).toBe("1.6");
     expect(formatNumber(0.125, "fraction")).toBe("0.1");
@@ -48,6 +55,11 @@ describe("formatNumber（小数で出す単位）", () => {
     expect(formatNumber(2.5, "decimal")).toBe("2.5");
     expect(formatNumber(1.25, "decimal")).toBe("1.3");
     expect(formatNumber(5, "decimal")).toBe("5");
+  });
+
+  it("丸めて 0 になるほど小さい分量は 0.1 と出す", () => {
+    expect(formatNumber(0.04, "decimal")).toBe("0.1");
+    expect(formatNumber(0.05, "decimal")).toBe("0.1");
   });
 
   it("10 以上は整数に丸める", () => {
