@@ -25,11 +25,7 @@ function listFiles(dir: string, extensions: Set<string>): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        extensions.has(path.extname(entry.name).toLowerCase()),
-    )
+    .filter((entry) => entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase()))
     .map((entry) => entry.name)
     .sort();
 }
