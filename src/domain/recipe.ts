@@ -44,11 +44,16 @@ export type Ingredient = {
 };
 
 export type Step = {
-  /** {3} や {3:name} で材料を差し込む文 */
+  /** {3} や {3:name} で材料を差し込む文。作業だけを短く書く */
   text: string;
+  /** 理由やコツなどの補足。吹き出しで出す。なければ null */
+  tip: string | null;
 };
 
+/** 小さな区切り。1 つの作業のまとまり（ブライン液につける、下味を付ける など） */
 export type Phase = {
+  /** 属する大きな区切り（下ごしらえ、調理、盛り付け など）。同じ区切りのフェーズは続けて並ぶ */
+  stage: string;
   name: string;
   ingredients: Ingredient[];
   steps: Step[];

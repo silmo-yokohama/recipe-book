@@ -38,8 +38,8 @@ const water = makeIngredient({ no: 1, name: "水", amount: 250, unit: UNITS.g })
 const salt = makeIngredient({ no: 2, name: "塩", amount: null, unit: UNITS.pinch });
 const soy = makeIngredient({ no: 3, name: "しょうゆ", amount: 1, unit: UNITS.tablespoon });
 const phases = [
-  { name: "下ごしらえ", ingredients: [water, salt], steps: [] },
-  { name: "調理", ingredients: [soy], steps: [] },
+  { stage: "下ごしらえ", name: "下ごしらえ", ingredients: [water, salt], steps: [] },
+  { stage: "調理", name: "調理", ingredients: [soy], steps: [] },
 ];
 
 describe("ingredientsByNumber", () => {
