@@ -84,8 +84,6 @@ jobs:
           # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す
           allowed_bots: dependabot[bot]
           prompt: ${{ steps.prompt.outputs.text }}
-          # 一時的: レビューが何も出さずに終わる原因を見るため、途中の記録をログに出す。PR #13 のマージ前に消す
-          show_full_output: true
           # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
           claude_args: |
             --model opus
