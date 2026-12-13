@@ -1,0 +1,60 @@
+// 仕様: docs/specs/data.md#材料と手順の形
+// 画面が使うレシピの形。Supabase の行の形ではなく、読み出しの層が確かめて直したあとの形。
+import type { Category } from "./categories";
+
+/** 単位と、その単位での分量の書き方。正本は Supabase の units テーブル */
+export type Unit = {
+  code: string;
+  /** false なら分量を持たず、人前の掛け算をしない（少々、適量 など） */
+  scalable: boolean;
+  /** 分量を単位の前に書く（大さじ1）か、後ろに書く（300g）か */
+  placement: "before" | "after";
+  /** 分量を分数で出す（1と1/2）か、小数で出す（2.5）か */
+  amountStyle: "fraction" | "decimal";
+};
+
+export type Ingredient = {
+  /** レシピ全体で重ならない番号。手順の {3} がこの番号を指す */
+  no: number;
+  name: string;
+  /** 2 人分の分量。範囲があるときは小さいほう。掛け算しない単位では null */
+  amount: number | null;
+  /** 範囲があるときの大きいほう */
+  amountMax: number | null;
+  unit: Unit;
+  note: string | null;
+};
+
+export type Step = {
+  /** {3} や {3:name} で材料を差し込む文 */
+  text: string;
+};
+
+export type Phase = {
+  name: string;
+  ingredients: Ingredient[];
+  steps: Step[];
+};
+
+export type SourceChange = {
+  what: string;
+  why: string;
+};
+
+export type Recipe = {
+  id: string;
+  title: string;
+  summary: string | null;
+  category: Category;
+  sourceUrl: string | null;
+  mainFoods: string[];
+  /** タグの名前。並びはタグの表の順 */
+  tags: string[];
+  isFavorite: boolean;
+  /** 登録した日時（ISO 8601） */
+  createdAt: string;
+  /** 中身を変えた日時（ISO 8601） */
+  updatedAt: string;
+  phases: Phase[];
+  changesFromSource: SourceChange[];
+};
