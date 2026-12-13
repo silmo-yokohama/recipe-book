@@ -17,7 +17,7 @@
 | 品質の決まり（検査、テスト、書き方）                     | [docs/development/quality.md](docs/development/quality.md)               |
 | 作業する AI の所作（作る前、レビューの指摘を受けたとき） | [docs/development/ai-conduct.md](docs/development/ai-conduct.md)         |
 | AI レビューの作りと設定                                  | [docs/development/review.md](docs/development/review.md)                 |
-| AI レビューの共通の手順（Routine の指示の正本）          | [docs/development/review-prompt.md](docs/development/review-prompt.md)   |
+| AI レビューの共通の手順                                  | [docs/development/review-prompt.md](docs/development/review-prompt.md)   |
 | このリポジトリだけのレビューの観点                       | [.github/ai-review.md](.github/ai-review.md)                             |
 | AI レビューの前提（技術、版、使う人、制約）              | [docs/development/review-context.md](docs/development/review-context.md) |
 | なぜそう決めたか                                         | [docs/decisions/](docs/decisions/README.md)                              |
