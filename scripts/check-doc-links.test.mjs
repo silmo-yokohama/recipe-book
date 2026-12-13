@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { anchorsOf, checkRepository, linksOf, slugify, specRefsOf } from "./check-doc-links.mjs";
 
 describe("slugify", () => {
@@ -83,10 +83,12 @@ describe("checkRepository", () => {
     writeFileSync(path.join(root, file), text);
   };
 
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+  });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it("つながりが正しければ問題はない", () => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
     write(
       "docs/a.md",
       "# A\n## 節の名前\n[b](b.md) [自分](#節の名前) [フォルダ](./) [根から](/docs/b.md)",
@@ -97,7 +99,6 @@ describe("checkRepository", () => {
   });
 
   it("ないファイル、ない節、ない仕様の行、muse の外の問題を見つける", () => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
     write("docs/a.md", "# A\n[b](b.md)\n[節](#ない節)");
     write("docs/muse/old.md", "[消えた](gone.md)");
     write("docs/specs/out/deep.md", "[深い場所](gone.md)");
@@ -113,7 +114,6 @@ describe("checkRepository", () => {
   });
 
   it("リポジトリの外を指すリンク、Markdown 以外への節、空の節と %エンコードを扱う", () => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
     write(
       "docs/a.md",
       "# 節 名\n[外](../../x.md)\n[コード](../src/x.ts#L1)\n[空](b.md#)\n[エンコード](#%E7%AF%80-%E5%90%8D)",
@@ -131,10 +131,12 @@ describe("コマンドとして動かしたとき", () => {
   const script = fileURLToPath(new URL("./check-doc-links.mjs", import.meta.url));
   let root;
 
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
+  });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
     writeFileSync(path.join(root, "a.md"), "[b](b.md)");
     const failed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     expect(failed.status).toBe(1);
