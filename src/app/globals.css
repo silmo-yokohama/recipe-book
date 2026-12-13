@@ -1,4 +1,47 @@
+/* 仕様: docs/specs/architecture.md#同じことを-2-か所に書かない */
 @import "tailwindcss";
+
+/*
+ * カンプの色。色の値はここにだけ書き、ほかの場所は名前で指す。
+ * static にして、クラスで使っていない色も変数として書き出す（カテゴリーやフェーズの色は
+ * src/domain/ から var(--color-…) で指すため）。
+ */
+@theme static {
+  --color-paper: #fff7e8;
+  --color-ink: #2a1e16;
+  --color-ink-soft: #4a3b2e;
+  --color-muted: #6a5a4c;
+  --color-muted-soft: #7a6a5c;
+  --color-tomato: #c93a22;
+  --color-blueberry: #2d6bb5;
+  --color-mustard: #ffc94a;
+  --color-cream: #ffe7a8;
+  --color-cream-soft: #fff1c9;
+  --color-oat: #f3eadb;
+  --color-crumb: #eadbc4;
+  --color-ice: #e6f3fc;
+
+  --color-salmon: #ffb4a2;
+  --color-mint: #a8e0c4;
+  --color-sky: #a9d4f5;
+  --color-butter: #ffd86b;
+  --color-lavender: #cdb8f2;
+  --color-sakura: #ffc2d9;
+
+  /* カテゴリーの色。名前は src/domain/categories.ts の ID */
+  --color-category-main: var(--color-salmon);
+  --color-category-side: var(--color-mint);
+  --color-category-soup: var(--color-sky);
+  --color-category-staple: var(--color-butter);
+  --color-category-snack: var(--color-lavender);
+  --color-category-sweets: var(--color-sakura);
+
+  /* フェーズの色。前から順に使い、足りなければ最初に戻る（src/domain/phases.ts） */
+  --color-phase-1: var(--color-mint);
+  --color-phase-2: var(--color-salmon);
+  --color-phase-3: var(--color-sky);
+  --color-phase-4: var(--color-butter);
+}
 
 :root {
   --background: #ffffff;

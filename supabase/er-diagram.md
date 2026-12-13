@@ -67,6 +67,9 @@ erDiagram
     units {
         text code PK "g 大さじ 少々 など"
         boolean scalable "false は分量を持たない"
+        text placement "before は大さじ1 after は300g"
+        text amount_style "fraction は分数 decimal は小数"
+        numeric teaspoons "小さじ何杯分か 大さじ3 小さじ1 ほかは null"
         integer sort_order
     }
     recipe_view_counts {

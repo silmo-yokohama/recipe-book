@@ -1,0 +1,9 @@
+# 仕様: docs/development/quality.md#秘密と個人情報
+# gitleaks の決まり。いつもの決まりをそのまま使い、見逃してよいものだけをここに足す。
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase の公開用の鍵。公開してよい種類の鍵で、置き場所は src/data/supabase.ts と決めてある（docs/specs/architecture.md の「Supabase とのつなぎ方」）。この鍵の値だけを見逃す"
+regexes = ['''^sb_publishable_19u8P3dj4hHvtRZ0oQ5Jsw_UPLEKwdx$''']
