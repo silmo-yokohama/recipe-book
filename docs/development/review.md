@@ -1,6 +1,6 @@
 # AI レビュー
 
-アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [決定記録 0011](../decisions/0011-ai-review-on-ready-and-push.md) にある。
+アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [決定記録 0011](../decisions/0011-ai-review-on-ready-and-push.md)、担当の回し方を決めた [決定記録 0015](../decisions/0015-review-roles-always-in-parallel.md) にある。
 
 ## 作り
 
