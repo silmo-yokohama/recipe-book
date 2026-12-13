@@ -1,0 +1,62 @@
+# 仕様: docs/development/review.md
+# app-change ラベルが付いた下書きでない PR を、Claude Code の公式の Action でレビューする。
+# 認証は SilMo さんのサブスクの OAuth トークン（リポジトリの秘密 CLAUDE_CODE_OAUTH_TOKEN）。
+name: AI review
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  # 同じ PR でラベルを付け直したら、前のレビューを止めて新しいほうだけを回す
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.label.name == 'app-change' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # GitHub への書き込みは PR へのレビューだけにする。コードは push できない
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: read
+    steps:
+      # 手順は PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: レビューの手順を読む
+        id: prompt
+        run: |
+          {
+            echo "text<<REVIEW_PROMPT_EOF"
+            echo "リポジトリ: ${GITHUB_REPOSITORY}"
+            echo "PR の番号: ${PR_NUMBER}"
+            echo
+            cat docs/development/review-prompt.md
+            echo "REVIEW_PROMPT_EOF"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+      # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Claude の GitHub アプリではなく、このジョブの権限に絞ったトークンで動かす
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す。
+          # そのときは Dependabot の秘密しか読めないので、同じトークンを Dependabot の秘密にも入れる
+          allowed_bots: dependabot[bot]
+          prompt: ${{ steps.prompt.outputs.text }}
+          # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
+          claude_args: |
+            --model opus
+            --allowedTools "Read,Glob,Grep,Write,Agent,Task,Bash(gh api:*),Bash(git fetch:*),Bash(git checkout:*),Bash(git rev-parse:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(npm ci:*),Bash(npm run test:coverage:*)"

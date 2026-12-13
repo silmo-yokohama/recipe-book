@@ -1,40 +1,44 @@
 # AI レビュー
 
-アプリの変更の PR は、Claude Code の Routines（GitHub のイベントで動くクラウドの実行）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md) にある。
+アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md) と、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md) にある。
 
 ## 作り
 
 レビューの手順は、どのリポジトリでも使い回せる共通の部分と、このリポジトリだけの部分に分けている。
 
-| 部分                     | 置き場所                                                        | 中身                                                                   |
-| ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 共通の手順               | Routine の指示の欄。正本は [review-prompt.md](review-prompt.md) | 指摘のレベル、マージ可かどうか、担当と観点、手順、出力の形             |
-| このリポジトリだけの部分 | [.github/ai-review.md](../../.github/ai-review.md)              | 先に読む文書、担当を回すとき、このリポジトリだけの観点、検査のコマンド |
-| 前提の資料               | [review-context.md](review-context.md)                          | 技術と版、使う人、安全の前提                                           |
+| 部分                     | 置き場所                                               | 中身                                                                   |
+| ------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------- |
+| 共通の手順               | [review-prompt.md](review-prompt.md)                   | 指摘のレベル、マージ可かどうか、担当と観点、手順、出力の形             |
+| このリポジトリだけの部分 | [.github/ai-review.md](../../.github/ai-review.md)     | 先に読む文書、担当を回すとき、このリポジトリだけの観点、検査のコマンド |
+| 前提の資料               | [review-context.md](review-context.md)                 | 技術と版、使う人、安全の前提                                           |
+| 動かす設定               | [ai-review.yml](../../.github/workflows/ai-review.yml) | きっかけ、権限、使ってよい道具                                         |
 
-- 共通の手順を変えるときは、まず PR で [review-prompt.md](review-prompt.md) を直し、マージしたあとで、その中身を Routine の指示の欄に貼り直す。指示の欄は画面で書き換えるだけで履歴が残らないので、履歴はこのファイルで持つ
+- 共通の手順は、PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。手順を変える PR は、マージしたあとのレビューから効く
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
-- レビューは、`app-change` ラベルが付いたときに始まる。push だけでは始まらないので、やり直すときはラベルを外して付け直す（[PR の流れ](workflow.md#pr-の流れ)）
-- AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは SilMo さんのアカウントから出たように見える
+- レビューは、`app-change` ラベルが付いたときに始まる。push だけでは始まらないので、やり直すときはラベルを外して付け直す（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で付け直すと、前のレビューは止まり、新しいほうだけが動く
+- Dependabot の PR も、Dependabot が付けたラベルで動く。Dependabot が始めた実行では、リポジトリの秘密は読めず Dependabot の秘密だけが読めるので、同じトークンを両方に入れる
+- AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは `github-actions[bot]` から出たように見える
 
-## Routine の設定
+## 権限
 
-SilMo さんが一度だけ行う。Claude の GitHub アプリは、すべてのリポジトリに入れてある。
+- Action は、Claude の GitHub アプリではなく、このジョブだけの GitHub のトークンで動く。ジョブの権限は、コードを読む、PR に書き込む、検査の結果を読む、の 3 つだけで、push はできない
+- 使ってよい道具は、ファイルを読む道具、`gh api`、読むための `git`、`npm ci` と `npm run test:coverage` に絞っている
+- PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
+- `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブのトークン（PR に書き込める）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- PR の中で `ai-review.yml` 自体を書き換えると、その PR のレビューは書き換えた設定で動く。GitHub の無料プランの非公開リポジトリではこれを止められないので、`.github/` の変更はセキュリティの担当が見る
 
-1. [claude.ai/code/routines](https://claude.ai/code/routines) で「New task」を押す
-2. **名前:** PR レビュー
-3. **指示:** [review-prompt.md](review-prompt.md) の中身を、全部そのまま貼る
-4. **Repository:** silmo-yokohama/recipe-book
-5. **Trigger:** 「GitHub event」で recipe-book の Pull request を選ぶ
-   - イベントは「ラベル付き」（labeled）だけにする。GitHub のトリガーは 1 つのタスクに 1 つで、イベントも 1 つしか選べない
-   - 絞り込みは「ラベルが `app-change` のいずれかに一致」と「ドラフトかどうかが false」
-6. **Cloud environment:** Default のまま（パッケージの取り込みができる）
-7. **モデル:** 選べるうちでいちばん強いもの。Effort は高め
-8. **Connectors:** Advanced settings の Connectors タブで、すべて外す
+## 最初に一度だけする設定
 
-ほかのリポジトリで使うときは、同じ形の GitHub イベントのトリガーを付けた別のタスクを作り（トリガーは 1 つのタスクに 1 つのため）、そのリポジトリに `.github/ai-review.md` を置く。
+SilMo さんが行う。
+
+1. 手元のパソコンで、Claude Code に SilMo さんのアカウントでログインしたまま `claude setup-token` を実行し、出てきたトークンを写す。トークンは会話や PR に貼らない
+2. GitHub の recipe-book の Settings > Secrets and variables > Actions > Repository secrets で、`CLAUDE_CODE_OAUTH_TOKEN` という名前で入れる
+3. 同じトークンを、Settings > Secrets and variables > Dependabot にも同じ名前で入れる。Dependabot の PR のレビューに要る
+4. GitHub に支払い方法を登録しているときは、Settings > Billing and licensing > Budgets and alerts で、Actions の予算を $0 にし、超えたら止める設定にする。登録していなければ、無料の枠を使い切ると止まるだけで請求はない
+
+ほかのリポジトリで使うときは、`ai-review.yml` と `review-prompt.md` を写し、そのリポジトリに `.github/ai-review.md` を置き、同じ秘密を入れる。
 
 ## 使用量
 
-- Routines の実行は、SilMo さんのサブスクの使用量から引かれる。担当を並べて回すと、その分だけ多く使う。使用量の上乗せ（usage credits）をオンにしていなければ、上限に当たっても止まるだけで請求はない
-- GitHub のイベントには 1 時間ごとの上限があり、超えたイベントは捨てられる
+- レビューは、SilMo さんのサブスクの使用量から引かれる。担当を並べて回すと、その分だけ多く使う。使用量の上乗せ（usage credits）をオンにしていなければ、上限に当たっても止まるだけで請求はない
+- GitHub Actions の実行時間も使う。非公開リポジトリの無料の枠は月 2,000 分ほどで、1 回のレビューは 30 分で打ち切る
