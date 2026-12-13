@@ -16,6 +16,7 @@
 - 共通の手順は、PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。手順を変える PR は、マージしたあとのレビューから効く
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
 - レビューは、`app-change` ラベルが付いた下書きでない PR で、PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに始まる（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で新しく始まると、前のレビューは止まり、新しいほうだけが動く。同じコミットをもう一度レビューすることはしない
+- 指摘に理由を返しただけで push する直しがないときは、Actions の「AI review」を、PR の番号を渡して手で流す（作業する AI が流す。[作業する AI の決まり](ai-conduct.md#ai-レビューの指摘を受けたとき)）。このときだけは、同じコミットでも、返した理由を読んでレビューし直す。手で流せるのは main からだけで、手順も main のものを使う
 - 動くたびに Claude のサブスクの利用量を使う。作業中は下書きにしておき、レビューしてほしいときに下書きを外す
 - Dependabot の PR も、Dependabot が付けたラベルで同じように動く。ただし、Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）は動かない。push のたびにレビューすると、利用量を使うため。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す
 - AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは `github-actions[bot]` から出たように見える
@@ -24,7 +25,7 @@
 
 Claude のサブスクのトークンは、GitHub の秘密には置かず、AWS の Systems Manager のパラメータストアに 1 つだけ置く。ワークフローは、動くたびに合言葉なしで AWS にログインし（OIDC）、そのパラメータを読む。すべてのリポジトリで同じトークンを使い、入れ替えるときも AWS の 1 か所を直すだけで済む。
 
-ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割は、`silmo-yokohama` のリポジトリの PR のイベントで動く実行からだけ使え、そのパラメータを読むことしかできない。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
+ログインの入口と役割は [silmo-yokohama/infra](https://github.com/silmo-yokohama/infra) の Terraform（`terraform/foundation/github-actions.tf`）で作る。役割は、`silmo-yokohama` のリポジトリの PR のイベントで動く実行と、main のブランチで動く実行（手で流したレビュー）からだけ使え、そのパラメータを読むことしかできない。トークンの置き方と入れ替え方は、infra の `docs/runbooks/claude-code-oauth-token.md` にある。
 
 ## 権限
 
