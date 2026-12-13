@@ -11,6 +11,24 @@ export type Unit = {
   placement: "before" | "after";
   /** 分量を分数で出す（1と1/2）か、小数で出す（2.5）か */
   amountStyle: "fraction" | "decimal";
+  /** 大さじと小さじだけが持つ。分量を小さじで計算して、大さじと小さじに分けて出すため */
+  spoon: SpoonScale | null;
+};
+
+/** 大さじや小さじのような、さじの単位 */
+export type Spoon = {
+  code: string;
+  placement: Unit["placement"];
+  /** 小さじ何杯分か。大さじは 3、小さじは 1 */
+  teaspoons: number;
+};
+
+/** さじの単位が分量を出すときに使う、自分の大きさと大小 2 つのさじ */
+export type SpoonScale = {
+  /** この単位が小さじ何杯分か */
+  teaspoons: number;
+  large: Spoon;
+  small: Spoon;
 };
 
 export type Ingredient = {

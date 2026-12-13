@@ -329,6 +329,7 @@ export type Database = {
           placement: string;
           scalable: boolean;
           sort_order: number;
+          teaspoons: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -337,6 +338,7 @@ export type Database = {
           placement?: string;
           scalable?: boolean;
           sort_order?: number;
+          teaspoons?: number | null;
         };
         Update: {
           amount_style?: string;
@@ -344,6 +346,7 @@ export type Database = {
           placement?: string;
           scalable?: boolean;
           sort_order?: number;
+          teaspoons?: number | null;
         };
         Relationships: [];
       };

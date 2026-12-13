@@ -1,8 +1,9 @@
 // 仕様: docs/specs/data.md#材料と手順の形
 import { describe, expect, it, vi } from "vitest";
 import { UNITS } from "@/domain/testing";
-import type { Json } from "./database.types";
-import { loadRecipes, RecipeDataError, toRecipe, toUnit } from "./recipes";
+import type { Unit } from "@/domain/recipe";
+import type { Json, Tables } from "./database.types";
+import { loadRecipes, RecipeDataError, toRecipe, toUnits } from "./recipes";
 import type { Fetch } from "./supabase";
 
 const units = new Map(Object.values(UNITS).map((unit) => [unit.code, unit]));
@@ -46,20 +47,60 @@ function makeRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe("toUnit", () => {
-  it("単位の行を画面の形に直す", () => {
-    expect(
-      toUnit({ code: "大さじ", scalable: true, placement: "before", amount_style: "fraction" }),
-    ).toEqual(UNITS.tablespoon);
+/** 見本の単位を Supabase の行の形に戻す */
+function unitRow(unit: Unit, overrides: Partial<Tables<"units">> = {}) {
+  return {
+    code: unit.code,
+    scalable: unit.scalable,
+    placement: unit.placement,
+    amount_style: unit.amountStyle,
+    teaspoons: unit.spoon?.teaspoons ?? null,
+    ...overrides,
+  };
+}
+
+const unitRows = Object.values(UNITS).map((unit) => unitRow(unit));
+
+describe("toUnits", () => {
+  it("単位の行を画面の形に直し、大さじと小さじには大小のさじを持たせる", () => {
+    const converted = toUnits(unitRows);
+    expect(converted.get("大さじ")).toEqual(UNITS.tablespoon);
+    expect(converted.get("小さじ")).toEqual(UNITS.teaspoon);
+    expect(converted.get("g")).toEqual(UNITS.g);
+  });
+
+  it("teaspoons を持つ単位がなければ、どの単位もさじとして扱わない", () => {
+    const rows = unitRows.map((row) => ({ ...row, teaspoons: null }));
+    expect([...toUnits(rows).values()].every((unit) => unit.spoon === null)).toBe(true);
   });
 
   it("決まりにない書き方なら止める", () => {
+    expect(() => toUnits([unitRow(UNITS.g, { placement: "middle" })])).toThrow(RecipeDataError);
+    expect(() => toUnits([unitRow(UNITS.g, { amount_style: "roman" })])).toThrow(/amount_style/);
+  });
+
+  it.each([
+    ["さじが 1 つだけ", [unitRow(UNITS.tablespoon)]],
+    [
+      "さじが 3 つある",
+      [...unitRows, unitRow(UNITS.g, { code: "カップ", teaspoons: 40, placement: "before" })],
+    ],
+    [
+      "大きいさじが小さいさじの整数倍でない",
+      [unitRow(UNITS.tablespoon, { teaspoons: 2.5 }), unitRow(UNITS.teaspoon)],
+    ],
+    [
+      "2 つのさじが同じ大きさ",
+      [unitRow(UNITS.tablespoon, { teaspoons: 1 }), unitRow(UNITS.teaspoon)],
+    ],
+  ])("teaspoons の入れ方がおかしければ止める: %s", (_, rows) => {
+    expect(() => toUnits(rows)).toThrow(/teaspoons/);
+  });
+
+  it("掛け算しない単位に teaspoons があれば止める", () => {
     expect(() =>
-      toUnit({ code: "g", scalable: true, placement: "middle", amount_style: "decimal" }),
-    ).toThrow(RecipeDataError);
-    expect(() =>
-      toUnit({ code: "g", scalable: true, placement: "after", amount_style: "roman" }),
-    ).toThrow(/amount_style/);
+      toUnits([unitRow(UNITS.tablespoon, { scalable: false }), unitRow(UNITS.teaspoon)]),
+    ).toThrow("teaspoons があるのに掛け算しない単位");
   });
 });
 
@@ -159,14 +200,7 @@ describe("loadRecipes", () => {
   it("単位とレシピを読み、画面の形にして返す", async () => {
     const fetchImpl = vi.fn<Fetch>(async (input) => {
       const url = String(input);
-      const body = url.includes("/units?")
-        ? Object.values(UNITS).map((unit) => ({
-            code: unit.code,
-            scalable: unit.scalable,
-            placement: unit.placement,
-            amount_style: unit.amountStyle,
-          }))
-        : [makeRow()];
+      const body = url.includes("/units?") ? unitRows : [makeRow()];
       return new Response(JSON.stringify(body));
     });
 

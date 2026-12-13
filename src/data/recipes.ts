@@ -2,12 +2,24 @@
 // ビルドのときに Supabase からレシピと単位を読み、中身を確かめて画面の形に直す。
 // おかしなデータがあれば理由を付けて止め、ビルドを失敗させる。
 import type { Category } from "@/domain/categories";
-import type { Ingredient, Phase, Recipe, SourceChange, Step, Unit } from "@/domain/recipe";
+import type {
+  Ingredient,
+  Phase,
+  Recipe,
+  SourceChange,
+  Spoon,
+  SpoonScale,
+  Step,
+  Unit,
+} from "@/domain/recipe";
 import { parseStepText } from "@/domain/steps";
 import type { Json, Tables } from "./database.types";
 import { requestSupabase, type Fetch } from "./supabase";
 
-type UnitRow = Pick<Tables<"units">, "code" | "scalable" | "placement" | "amount_style">;
+type UnitRow = Pick<
+  Tables<"units">,
+  "code" | "scalable" | "placement" | "amount_style" | "teaspoons"
+>;
 
 type RecipeRow = Pick<
   Tables<"recipes">,
@@ -24,7 +36,7 @@ type RecipeRow = Pick<
   | "changes_from_source"
 > & { recipe_tags: { tags: Pick<Tables<"tags">, "name" | "sort_order"> }[] };
 
-const UNIT_COLUMNS = "code,scalable,placement,amount_style";
+const UNIT_COLUMNS = "code,scalable,placement,amount_style,teaspoons";
 const RECIPE_COLUMNS = [
   "id",
   "title",
@@ -62,22 +74,68 @@ function isNullableNumber(value: Json | undefined): value is number | null {
   return value === null || (typeof value === "number" && Number.isFinite(value));
 }
 
-/** 単位の行を確かめて、画面の形に直す */
-export function toUnit(row: UnitRow): Unit {
-  const { code, scalable, placement, amount_style: amountStyle } = row;
-  if (placement !== "before" && placement !== "after") {
+function toPlacement({ code, placement }: UnitRow): Unit["placement"] {
+  if (placement === "before" || placement === "after") return placement;
+  throw new RecipeDataError(
+    `単位 ${code}`,
+    `placement が before でも after でもない: ${placement}`,
+  );
+}
+
+function toAmountStyle({ code, amount_style: amountStyle }: UnitRow): Unit["amountStyle"] {
+  if (amountStyle === "fraction" || amountStyle === "decimal") return amountStyle;
+  throw new RecipeDataError(
+    `単位 ${code}`,
+    `amount_style が fraction でも decimal でもない: ${amountStyle}`,
+  );
+}
+
+/**
+ * teaspoons を持つ単位（大さじと小さじ）から、大小 2 つのさじを決める。
+ * 持つ単位は 0 か 2 つで、大きいさじは小さいさじの整数倍でなければならない
+ */
+function toSpoons(rows: readonly UnitRow[]): { large: Spoon; small: Spoon } | null {
+  const spoons = rows
+    .filter((row) => row.teaspoons !== null)
+    .map((row): Spoon => {
+      if (!row.scalable) {
+        throw new RecipeDataError(`単位 ${row.code}`, "teaspoons があるのに掛け算しない単位");
+      }
+      return { code: row.code, placement: toPlacement(row), teaspoons: Number(row.teaspoons) };
+    })
+    .sort((a, b) => a.teaspoons - b.teaspoons);
+
+  if (spoons.length === 0) return null;
+  const [small, large] = spoons;
+  const ratio = spoons.length === 2 ? large.teaspoons / small.teaspoons : 0;
+  if (!Number.isInteger(ratio) || ratio < 2) {
     throw new RecipeDataError(
-      `単位 ${code}`,
-      `placement が before でも after でもない: ${placement}`,
+      "units",
+      `teaspoons は大小 2 つのさじにだけ入れ、大きいほうを小さいほうの 2 倍以上の整数倍にする: ${spoons
+        .map(({ code, teaspoons }) => `${code}=${teaspoons}`)
+        .join(", ")}`,
     );
   }
-  if (amountStyle !== "fraction" && amountStyle !== "decimal") {
-    throw new RecipeDataError(
-      `単位 ${code}`,
-      `amount_style が fraction でも decimal でもない: ${amountStyle}`,
-    );
-  }
-  return { code, scalable, placement, amountStyle };
+  return { large, small };
+}
+
+/** 単位の行を確かめて画面の形に直し、単位の名前で引けるようにする */
+export function toUnits(rows: readonly UnitRow[]): Map<string, Unit> {
+  const spoons = toSpoons(rows);
+  return new Map(
+    rows.map((row) => {
+      const spoon: SpoonScale | null =
+        spoons && row.teaspoons !== null ? { teaspoons: Number(row.teaspoons), ...spoons } : null;
+      const unit: Unit = {
+        code: row.code,
+        scalable: row.scalable,
+        placement: toPlacement(row),
+        amountStyle: toAmountStyle(row),
+        spoon,
+      };
+      return [row.code, unit];
+    }),
+  );
 }
 
 function toIngredient(value: Json, where: string, units: ReadonlyMap<string, Unit>): Ingredient {
@@ -220,6 +278,6 @@ export async function loadRecipes(fetchImpl: Fetch = fetch): Promise<Recipe[]> {
       fetchImpl,
     ) as Promise<RecipeRow[]>,
   ]);
-  const units = new Map(unitRows.map((row) => [row.code, toUnit(row)]));
+  const units = toUnits(unitRows);
   return recipeRows.map((row) => toRecipe(row, units));
 }

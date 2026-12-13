@@ -1,5 +1,5 @@
 // 仕様: docs/specs/screens.md#人前と分量の出し方
-import type { Ingredient, Unit } from "./recipe";
+import type { Ingredient, Spoon, SpoonScale, Unit } from "./recipe";
 
 /** 保存している分量の人数 */
 export const BASE_SERVINGS = 2;
@@ -61,12 +61,63 @@ export function formatNumber(value: number, style: Unit["amountStyle"]): string 
   return style === "decimal" ? formatDecimal(value) : formatFraction(value);
 }
 
-/** 材料の分量を、選んだ人数で単位付きの文字にする。例: 大さじ1と1/2、300g、1〜2個、少々 */
+/** さじの分量は小さじの 1/4 刻みで出す。これより細かくは量れないため */
+const SPOON_STEPS_PER_TEASPOON = 4;
+
+/** 単位とその分量の数字。「大さじ1と小さじ1」は 2 つになる */
+type AmountPart = { code: string; placement: Unit["placement"]; number: string };
+
+function partText({ code, placement, number }: AmountPart): string {
+  return placement === "before" ? `${code}${number}` : `${number}${code}`;
+}
+
+/**
+ * さじの分量を小さじの 1/4 刻みに丸め、大さじと小さじに分ける。
+ * 大さじの半分の倍数なら大さじだけ、大さじより少なければ小さじだけ、
+ * それ以外は大さじの整数と残りの小さじ。例: 小さじ4.5 は 大さじ1と1/2、小さじ4 は 大さじ1と小さじ1
+ */
+function spoonParts(value: number, { teaspoons, large, small }: SpoonScale): AmountPart[] {
+  const steps = Math.max(
+    Math.round(((value * teaspoons) / small.teaspoons) * SPOON_STEPS_PER_TEASPOON),
+    1,
+  );
+  const largeSteps = (large.teaspoons / small.teaspoons) * SPOON_STEPS_PER_TEASPOON;
+  const part = (spoon: Spoon, count: number): AmountPart => ({
+    code: spoon.code,
+    placement: spoon.placement,
+    number: formatFraction(count),
+  });
+
+  if (steps % (largeSteps / 2) === 0) return [part(large, steps / largeSteps)];
+  if (steps < largeSteps) return [part(small, steps / SPOON_STEPS_PER_TEASPOON)];
+  return [
+    part(large, Math.floor(steps / largeSteps)),
+    part(small, (steps % largeSteps) / SPOON_STEPS_PER_TEASPOON),
+  ];
+}
+
+function amountParts(value: number, unit: Unit): AmountPart[] {
+  if (unit.spoon) return spoonParts(value, unit.spoon);
+  return [
+    { code: unit.code, placement: unit.placement, number: formatNumber(value, unit.amountStyle) },
+  ];
+}
+
+/** 材料の分量を、選んだ人数で単位付きの文字にする。例: 大さじ1と小さじ1、300g、1〜2個、少々 */
 export function formatAmount(ingredient: Ingredient, servings: number): string {
   const { amount, amountMax, unit } = ingredient;
   if (!unit.scalable || amount === null) return unit.code;
 
-  const format = (value: number) => formatNumber(scaleAmount(value, servings), unit.amountStyle);
-  const numbers = amountMax === null ? format(amount) : `${format(amount)}〜${format(amountMax)}`;
-  return unit.placement === "before" ? `${unit.code}${numbers}` : `${numbers}${unit.code}`;
+  const parts = (value: number) => amountParts(scaleAmount(value, servings), unit);
+  const min = parts(amount);
+  if (amountMax === null) return min.map(partText).join("と");
+
+  const max = parts(amountMax);
+  const [onlyMin] = min;
+  const [onlyMax] = max;
+  // どちらも 1 つの単位で同じ単位なら、単位を 1 回だけ書く。例: 大さじ1〜2、1〜2個
+  if (min.length === 1 && max.length === 1 && onlyMin.code === onlyMax.code) {
+    return partText({ ...onlyMin, number: `${onlyMin.number}〜${onlyMax.number}` });
+  }
+  return `${min.map(partText).join("と")}〜${max.map(partText).join("と")}`;
 }
