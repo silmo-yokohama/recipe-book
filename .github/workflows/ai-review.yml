@@ -32,7 +32,7 @@ jobs:
   review:
     # 手で流すのは main からだけにする。間違えてほかのブランチから流したときの止め。
     # 手で流すと、選んだブランチの ai-review.yml がそのまま動くので、この if は守りの境目ではない。
-    # トークンを main 以外で読めないようにしているのは、infra の役割の条件（sub）のほう
+    # ほかのブランチから手で流した実行にトークンを渡さないのは、infra の役割の条件（sub）のほう（review.md のトークンの置き場所）
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
       || (github.event_name == 'pull_request'
