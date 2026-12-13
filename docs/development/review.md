@@ -1,6 +1,6 @@
 # AI レビュー
 
-アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md) と、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md) にある。
+アプリの変更の PR は、GitHub Actions で動く Claude Code の公式の Action（[.github/workflows/ai-review.yml](../../.github/workflows/ai-review.yml)）がレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [決定記録 0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [決定記録 0011](../decisions/0011-ai-review-on-ready-and-push.md) にある。
 
 ## 作り
 
@@ -15,8 +15,9 @@
 
 - 共通の手順は、PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。手順を変える PR は、マージしたあとのレビューから効く
 - 指摘のレベルとマージの決まりは [review-prompt.md の指摘のレベル](review-prompt.md#指摘のレベル) と [マージ可かどうか](review-prompt.md#マージ可かどうか) にある
-- レビューは、`app-change` ラベルが付いたときに始まる。push だけでは始まらないので、やり直すときはラベルを外して付け直す（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で付け直すと、前のレビューは止まり、新しいほうだけが動く
-- Dependabot の PR も、Dependabot が付けたラベルで動く
+- レビューは、`app-change` ラベルが付いた下書きでない PR で、PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに始まる（[PR の流れ](workflow.md#pr-の流れ)）。同じ PR で新しく始まると、前のレビューは止まり、新しいほうだけが動く。同じコミットをもう一度レビューすることはしない
+- 動くたびに Claude のサブスクの利用量を使う。作業中は下書きにしておき、レビューしてほしいときに下書きを外す
+- Dependabot の PR も、Dependabot が付けたラベルで同じように動く。ただし、Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）は動かない。push のたびにレビューすると、利用量を使うため。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す
 - AI のレビューは、本文が `## レビュー結果` で始まることで見分ける。GitHub の上では、レビューは `github-actions[bot]` から出たように見える
 
 ## トークンの置き場所
