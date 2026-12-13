@@ -61,7 +61,8 @@ jobs:
           echo "::add-mask::$token"
           # 値は出さずに形だけ確かめる。貼り間違い（途中で切れた、空白が混じった）をここで見つける
           case "$token" in
-            sk-ant-oat*[[:space:]]* | *[[:space:]]*) echo "::error::トークンに空白か改行が混じっている（${#token} 文字）"; exit 1 ;;
+            *[[:space:]]*) echo "::error::トークンに空白か改行が混じっている（${#token} 文字）"; exit 1 ;;
+            sk-ant-oat*sk-ant-oat*) echo "::error::トークンが 2 回続けて貼られている（${#token} 文字）"; exit 1 ;;
             sk-ant-oat*) echo "トークンの形は正しい（${#token} 文字）" ;;
             *) echo "::error::トークンが sk-ant-oat で始まっていない（${#token} 文字）"; exit 1 ;;
           esac
