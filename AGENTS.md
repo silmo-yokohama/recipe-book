@@ -15,7 +15,9 @@
 | 作る順番と未決のこと                            | [docs/roadmap.md](docs/roadmap.md)                                       |
 | 変更の進め方（PR、レビュー、マージ、DB の変更） | [docs/development/workflow.md](docs/development/workflow.md)             |
 | 品質の決まり（検査、テスト、書き方）            | [docs/development/quality.md](docs/development/quality.md)               |
-| AI レビューの手順                               | [docs/development/review.md](docs/development/review.md)                 |
+| AI レビューの作りと設定                         | [docs/development/review.md](docs/development/review.md)                 |
+| AI レビューの共通の手順（Routine の指示の正本） | [docs/development/review-prompt.md](docs/development/review-prompt.md)   |
+| このリポジトリだけのレビューの観点              | [.github/ai-review.md](.github/ai-review.md)                             |
 | AI レビューの前提（技術、版、使う人、制約）     | [docs/development/review-context.md](docs/development/review-context.md) |
 | なぜそう決めたか                                | [docs/decisions/](docs/decisions/README.md)                              |
 

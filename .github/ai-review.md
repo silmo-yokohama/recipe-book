@@ -1,0 +1,39 @@
+# AI レビューへの案内（recipe-book）
+
+AI レビューのまとめ役が、共通の手順のあとに読むファイル。このリポジトリだけの前提と観点を書く。共通の手順は [docs/development/review-prompt.md](../docs/development/review-prompt.md)、全体の流れは [docs/development/review.md](../docs/development/review.md) にある。
+
+## 先に読む文書
+
+1. [レビューの前提](../docs/development/review-context.md)。技術と版、使う人、安全の前提。当てはまる指摘かどうかは、ここを基準に判断する
+2. [AGENTS.md](../AGENTS.md)
+3. [品質の決まり](../docs/development/quality.md)、[変更の進め方](../docs/development/workflow.md)、[コードの作り](../docs/specs/architecture.md)
+4. 変わったコードの先頭にある `// 仕様:` の行が指す仕様書
+
+## 担当を回すとき
+
+| 担当             | 回すとき                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| 汎用             | いつも                                                                                             |
+| セキュリティ     | `src/`、`scripts/`、`supabase/`、`.github/`、`package.json`、`next.config.ts` のどれかが変わるとき |
+| パフォーマンス   | `src/`、`supabase/`、`next.config.ts` のどれかが変わるとき                                         |
+| テスト           | `src/` か `scripts/` のコードが変わるとき                                                          |
+| リファクタリング | `src/` か `scripts/` のコードが変わるとき                                                          |
+
+## このリポジトリだけの観点
+
+まとめ役が自分で見る。
+
+- 仕様書（`docs/specs/`）には今の仕様だけを書く。仕様が変わるのに仕様書が直っていない、仕様書に過去の仕様が残っている、は警告
+- 新しく決めたことに決定記録（`docs/decisions/`）がない、は警告。マージ済みの決定記録を書き換えている（誤字と状態の行を除く）、も警告
+- `src/` のファイルの先頭に `// 仕様:` の行がない、は提案
+- データベースの変更が [データベースの変更](../docs/development/workflow.md#データベースの変更) の手順を守っていない、RLS を緩めている、は警告以上
+- 家族の好みや体のことなど、個人的なことが画面やリポジトリに入っている、はクリティカル
+
+## 検査のコマンド
+
+```bash
+npm ci
+npm run test:coverage
+```
+
+ほかの検査（書式、Lint、型、文書のつながり、ビルド、秘密の混入）は CI が回す。結果は PR の check run で見る。

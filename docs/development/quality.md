@@ -47,4 +47,4 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## レビュー
 
-AI レビューの担当、観点、指摘のレベル、合否の付け方は [review.md](review.md)、レビューの前に読む資料は [review-context.md](review-context.md) にある。
+AI レビューの作りと設定は [review.md](review.md)、担当、観点、指摘のレベル、合否の付け方は [review-prompt.md](review-prompt.md)、レビューの前に読む資料は [review-context.md](review-context.md) にある。
