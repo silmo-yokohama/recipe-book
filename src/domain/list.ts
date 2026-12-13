@@ -21,10 +21,25 @@ export type ListQuery = {
   sort: SortOrder;
 };
 
+/** 一覧で使うレシピの項目。材料や手順は一覧の画面に送らない */
 export type ListItem = Pick<
   Recipe,
-  "id" | "title" | "category" | "mainFoods" | "isFavorite" | "createdAt"
+  "id" | "title" | "category" | "mainFoods" | "tags" | "isFavorite" | "createdAt" | "updatedAt"
 >;
+
+/** カードに出すタグの数 */
+export const CARD_TAG_COUNT = 2;
+
+/** レシピから、一覧で使う項目だけを取り出す */
+export function toListItem(recipe: Recipe): ListItem {
+  const { id, title, category, mainFoods, tags, isFavorite, createdAt, updatedAt } = recipe;
+  return { id, title, category, mainFoods, tags, isFavorite, createdAt, updatedAt };
+}
+
+/** カードに出すタグ。タグの表の順で、前から決まった数まで */
+export function cardTags(tags: readonly string[]): string[] {
+  return tags.slice(0, CARD_TAG_COUNT);
+}
 
 /** レシピの ID ごとの閲覧数。ないレシピは 0 回 */
 export type ViewCounts = Readonly<Record<string, number>>;
@@ -49,8 +64,13 @@ function newestFirst(a: ListItem, b: ListItem): number {
   return Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id);
 }
 
+/** レシピの閲覧数を返す。まだ一度も開いていないレシピは 0 回 */
+export function viewCountOf(viewCounts: ViewCounts, id: string): number {
+  return viewCounts[id] ?? 0;
+}
+
 function compare(sort: SortOrder, viewCounts: ViewCounts) {
-  const views = (item: ListItem) => viewCounts[item.id] ?? 0;
+  const views = (item: ListItem) => viewCountOf(viewCounts, item.id);
   return (a: ListItem, b: ListItem): number => {
     if (sort === "old") return -newestFirst(a, b);
     if (sort === "views") return views(b) - views(a) || newestFirst(a, b);

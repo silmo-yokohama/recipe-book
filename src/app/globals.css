@@ -27,6 +27,7 @@
   --color-butter: #ffd86b;
   --color-lavender: #cdb8f2;
   --color-sakura: #ffc2d9;
+  --color-chili: #e0492e;
 
   /* カテゴリーの色。名前は src/domain/categories.ts の ID */
   --color-category-main: var(--color-salmon);
@@ -36,38 +37,40 @@
   --color-category-snack: var(--color-lavender);
   --color-category-sweets: var(--color-sakura);
 
-  /* フェーズの色。前から順に使い、足りなければ最初に戻る（src/domain/phases.ts） */
-  --color-phase-1: var(--color-mint);
-  --color-phase-2: var(--color-salmon);
-  --color-phase-3: var(--color-sky);
-  --color-phase-4: var(--color-butter);
+  /* 大きな区切り（下ごしらえ、調理など）の色。前から順に使い、足りなければ最初に戻る（src/domain/phases.ts） */
+  --color-stage-1: var(--color-mint);
+  --color-stage-2: var(--color-salmon);
+  --color-stage-3: var(--color-sky);
+  --color-stage-4: var(--color-butter);
+
+  /* 枠の外にずらして落とす、ぼかさない影。数字はずらす幅（px） */
+  --shadow-pop-1: 1px 1px 0 var(--color-ink);
+  --shadow-pop-2: 2px 2px 0 var(--color-ink);
+  --shadow-pop-3: 3px 3px 0 var(--color-ink);
+  --shadow-pop-4: 4px 4px 0 var(--color-ink);
+  --shadow-pop-5: 5px 5px 0 var(--color-ink);
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * 文字の種類。字の本体は src/app/layout.tsx で next/font が読み込み、html に変数を置く。
+ * 変数が html に付くので、inline にしてクラスの中から変数を指す
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* 本文 */
+  --font-sans: var(--font-zen-maru-gothic), sans-serif;
+  /* 見出しと数字 */
+  --font-heading: var(--font-m-plus-rounded), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.7;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Hiragino Sans",
-    "Noto Sans JP",
-    "Yu Gothic UI",
-    sans-serif;
+  a:hover {
+    color: var(--color-tomato);
+  }
 }

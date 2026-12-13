@@ -50,3 +50,5 @@
 | [0009](0009-hold-major-updates.md)             | 対応が追いつかない部品の大きい版上げは止める          | 決定                                                |
 | [0010](0010-unit-notation-in-units-table.md)   | 分量の書き方は単位ごとに units テーブルで決める       | 決定                                                |
 | [0011](0011-ai-review-on-ready-and-push.md)    | AI レビューを下書きを外したときと push で動かす       | 決定                                                |
+| [0012](0012-phase-stage-and-step-tip.md)       | 区切りはフェーズの stage に、手順の補足は tip に持つ  | 決定                                                |
+| [0013](0013-badges-by-opened-time.md)          | NEW と更新の印は、端末でサイトを開いた時刻で決める    | 決定                                                |

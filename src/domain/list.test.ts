@@ -1,6 +1,14 @@
 // 仕様: docs/specs/screens.md#一覧
 import { describe, expect, it } from "vitest";
-import { normalizeForSearch, selectRecipes, type ListQuery } from "./list";
+import {
+  CARD_TAG_COUNT,
+  cardTags,
+  normalizeForSearch,
+  selectRecipes,
+  toListItem,
+  viewCountOf,
+  type ListQuery,
+} from "./list";
 import { makeRecipe } from "./testing";
 
 const chige = makeRecipe({
@@ -99,5 +107,43 @@ describe("selectRecipes", () => {
     const original = [...recipes];
     selectRecipes(recipes, query({ sort: "old" }));
     expect(recipes).toEqual(original);
+  });
+});
+
+describe("toListItem", () => {
+  it("一覧で使う項目だけを取り出し、材料や手順は持たない", () => {
+    const recipe = makeRecipe({ tags: ["韓国", "辛い"], summary: "概要", sourceUrl: null });
+    expect(toListItem(recipe)).toEqual({
+      id: recipe.id,
+      title: recipe.title,
+      category: recipe.category,
+      mainFoods: recipe.mainFoods,
+      tags: ["韓国", "辛い"],
+      isFavorite: recipe.isFavorite,
+      createdAt: recipe.createdAt,
+      updatedAt: recipe.updatedAt,
+    });
+  });
+});
+
+describe("cardTags", () => {
+  it("前から決まった数までを出す", () => {
+    expect(CARD_TAG_COUNT).toBe(2);
+    expect(cardTags(["韓国", "煮る", "辛い"])).toEqual(["韓国", "煮る"]);
+  });
+
+  it("足りなければあるぶんだけ出す", () => {
+    expect(cardTags(["和"])).toEqual(["和"]);
+    expect(cardTags([])).toEqual([]);
+  });
+});
+
+describe("viewCountOf", () => {
+  it("閲覧数を返す", () => {
+    expect(viewCountOf({ a: 3 }, "a")).toBe(3);
+  });
+
+  it("一度も開いていないレシピは 0 回", () => {
+    expect(viewCountOf({ a: 3 }, "b")).toBe(0);
   });
 });

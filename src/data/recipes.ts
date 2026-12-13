@@ -181,7 +181,18 @@ function toStep(value: Json, where: string, ingredientNumbers: ReadonlySet<numbe
       throw new RecipeDataError(where, `読めない差し込みがある: ${part.text}`);
     }
   }
-  return { text: value.text };
+  return { text: value.text, tip: toTip(value.tip, where) };
+}
+
+function toTip(value: Json | undefined, where: string): string | null {
+  if (value === undefined || value === null) return null;
+  if (!isNonEmptyString(value)) {
+    throw new RecipeDataError(where, "補足（tip）が文になっていない");
+  }
+  if (/[{}]/.test(value)) {
+    throw new RecipeDataError(where, `補足には材料を差し込めない: ${value}`);
+  }
+  return value;
 }
 
 function toPhases(value: Json, recipeId: string, units: ReadonlyMap<string, Unit>): Phase[] {
@@ -193,13 +204,26 @@ function toPhases(value: Json, recipeId: string, units: ReadonlyMap<string, Unit
     if (!isObject(phase) || !isNonEmptyString(phase.name)) {
       throw new RecipeDataError(where, "フェーズの名前（name）がない");
     }
+    if (!isNonEmptyString(phase.stage)) {
+      throw new RecipeDataError(where, "大きな区切り（stage）がない");
+    }
     if (!Array.isArray(phase.ingredients) || !Array.isArray(phase.steps)) {
       throw new RecipeDataError(where, "材料（ingredients）か手順（steps）が並びになっていない");
     }
     const ingredients = phase.ingredients.map((ingredient, index) =>
       toIngredient(ingredient, `${where}.ingredients[${index}]`, units),
     );
-    return { name: phase.name, ingredients, rawSteps: phase.steps, where };
+    return { stage: phase.stage, name: phase.name, ingredients, rawSteps: phase.steps, where };
+  });
+
+  // 同じ大きな区切りは続けて並べる（画面がまとめて 1 つの見出しにするため）
+  const closedStages = new Set<string>();
+  phases.forEach(({ stage, where }, index) => {
+    const previous = phases[index - 1]?.stage;
+    if (previous !== undefined && previous !== stage) closedStages.add(previous);
+    if (closedStages.has(stage)) {
+      throw new RecipeDataError(where, `大きな区切り「${stage}」が離れて並んでいる`);
+    }
   });
 
   // 手順は前後のフェーズの材料も指せるので、番号は全フェーズの材料を集めてから確かめる
@@ -213,7 +237,8 @@ function toPhases(value: Json, recipeId: string, units: ReadonlyMap<string, Unit
     }
   }
 
-  return phases.map(({ name, ingredients, rawSteps, where }) => ({
+  return phases.map(({ stage, name, ingredients, rawSteps, where }) => ({
+    stage,
     name,
     ingredients,
     steps: rawSteps.map((step, index) => toStep(step, `${where}.steps[${index}]`, numbers)),
