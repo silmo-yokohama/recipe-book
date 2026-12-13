@@ -40,6 +40,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: 秘密の混入
-        uses: gitleaks/gitleaks-action@v2
+        # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

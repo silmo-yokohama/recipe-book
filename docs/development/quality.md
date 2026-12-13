@@ -39,6 +39,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 - 本当に要るかを先に考え、足す理由を PR に書く
 - 画面で動く部品を足すときは、決定記録を書く
 - 版は固定する（`.npmrc` の `save-exact`）。更新は Dependabot の PR で行う
+- GitHub Actions の部品は、GitHub 公式（`actions/`）ならタグでよい。それ以外の作者のものは、タグを付け替えられても中身が変わらないよう、コミットの SHA で固定し、版を注記する
 
 ## 秘密と個人情報
 
