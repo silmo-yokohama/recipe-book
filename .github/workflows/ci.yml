@@ -24,18 +24,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: 書式
-        run: npm run format:check
-      - name: リンター
-        run: npm run lint
-      - name: 型
-        run: npm run typecheck
-      - name: 単体テスト
-        run: npm run test:coverage
-      - name: 文書のつながり
-        run: npm run check:docs
-      - name: ビルド
-        run: npm run build
+      # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない
+      - name: 検査
+        run: npm run check
 
   secrets:
     runs-on: ubuntu-latest

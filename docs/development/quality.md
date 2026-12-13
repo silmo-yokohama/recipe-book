@@ -2,7 +2,7 @@
 
 ## 自動の検査
 
-PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が次を回す。全部が合格しないとマージしない。
+PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が `npm run check` で次を回す。全部が合格しないとマージしない。検査の並びは [package.json](../../package.json) の `check` が正本で、CI はそれを呼ぶだけにしている。
 
 | 検査           | コマンド                | 確かめること                                                        |
 | -------------- | ----------------------- | ------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 | 組み立て       | `npm run build`         | 画面を組み立てられるか                                              |
 | 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか               |
 
-手元では `npm run check` で、秘密の鍵の検査以外をまとめて回せる。
+手元でも `npm run check` で、秘密の鍵の検査以外を CI と同じ並びで回せる。
 
 ## テスト
 
