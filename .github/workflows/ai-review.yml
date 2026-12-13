@@ -1,6 +1,7 @@
 # 仕様: docs/development/review.md
 # app-change ラベルが付いた下書きでない PR を、Claude Code の公式の Action でレビューする。
 # PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに動く。
+# Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき）は動かない。
 # 認証は SilMo さんのサブスクの OAuth トークン。トークンは AWS のパラメータストアに 1 つだけ置き、
 # 動くたびに OIDC で AWS にログインして読む（置き方と入れ替え方は silmo-yokohama/infra の手順書）。
 name: AI review
@@ -13,9 +14,9 @@ permissions: {}
 
 concurrency:
   # 同じ PR で新しく動いたら、前のレビューを止めて新しいほうだけを回す。
-  # app-change 以外のラベル（Dependabot の dependencies など）が付いたときの実行は別のグループにする。
-  # 同じグループに入れると、ジョブの if を見る前に、動いているレビューを止めてしまう
-  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'app-change' && format('other-{0}', github.event.label.name) || 'review' }}
+  # app-change 以外のラベル（Dependabot の dependencies など）が付いたときと、Dependabot が自分で push したときの
+  # 実行は別のグループにする。同じグループに入れると、ジョブの if を見る前に、動いているレビューを止めてしまう
+  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'app-change' && format('other-{0}', github.event.label.name) || github.event.action == 'synchronize' && github.actor == 'dependabot[bot]' && 'other-dependabot-push' || 'review' }}
   cancel-in-progress: true
 
 jobs:
@@ -24,6 +25,7 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'app-change')
       && !github.event.pull_request.draft
       && (github.event.action != 'labeled' || github.event.label.name == 'app-change')
+      && !(github.event.action == 'synchronize' && github.actor == 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # GitHub への書き込みは PR へのレビューだけにする。コードは push できない
