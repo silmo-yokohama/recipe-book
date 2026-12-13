@@ -23,6 +23,12 @@ describe("slugify", () => {
     expect(slugify("_強調_ の節")).toBe("強調-の節");
     expect(slugify("__太字__ と *斜体*")).toBe("太字-と-斜体");
     expect(slugify("snake_case_name の説明")).toBe("snake_case_name-の説明");
+    expect(slugify("a _b_c_ d")).toBe("a-b_c-d");
+  });
+
+  it("インラインコードの中の _ は強調として外さない", () => {
+    expect(slugify("`__init__` の説明")).toBe("__init__-の説明");
+    expect(slugify("`_foo_` と _bar_")).toBe("_foo_-と-bar");
   });
 });
 

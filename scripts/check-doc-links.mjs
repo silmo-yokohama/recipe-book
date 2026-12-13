@@ -25,8 +25,11 @@ const SPEC_REF_EXTENSIONS = new Set([
   ".yaml",
 ]);
 
-/** 語の境目で囲んだ _強調_ と __強調__。snake_case のような語の中の _ は強調ではない */
-const UNDERSCORE_EMPHASIS = /(^|[^\p{L}\p{N}_])(_{1,2})([^_]+)\2(?=$|[^\p{L}\p{N}_])/gu;
+/**
+ * 語の境目で囲んだ _強調_ と __強調__。snake_case のような語の中の _ は強調ではない。
+ * 強調の中に語の中の _ があってもよい（_b_c_ は b_c の強調）
+ */
+const UNDERSCORE_EMPHASIS = /(^|[^\p{L}\p{N}_])(_{1,2})(\S.*?)(?<=\S)\2(?=$|[^\p{L}\p{N}_])/gu;
 
 /**
  * GitHub と同じ規則で、見出しから節のアンカーを作る。GitHub は表示された文字から作るので、
@@ -36,7 +39,10 @@ const UNDERSCORE_EMPHASIS = /(^|[^\p{L}\p{N}_])(_{1,2})([^_]+)\2(?=$|[^\p{L}\p{N
 export function slugify(heading) {
   const text = heading
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(UNDERSCORE_EMPHASIS, "$1$3")
+    // インラインコードの中の _ は強調ではないので、コードの外だけで外す（split の奇数番目がコード）
+    .split(/(`+[^`]*?`+)/)
+    .map((part, index) => (index % 2 === 1 ? part : part.replace(UNDERSCORE_EMPHASIS, "$1$3")))
+    .join("")
     .replace(/[`*]/g, "")
     .trim()
     .toLowerCase();
