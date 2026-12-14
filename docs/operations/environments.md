@@ -1,6 +1,6 @@
 # 環境とサービス
 
-このアプリが使っているサービス、鍵やトークンの置き場所、お金の決まりをまとめる。作業の手順は [運用の手順](runbook.md) にある。
+このアプリが使っているサービス、鍵やトークンの置き場所、お金の決まりをまとめる。使っているサービスとプラン、お金の決まりはここが正本で、ほかの文書はここを指す。作業の手順は [運用の手順](runbook.md) にある。
 
 ## 使っているサービス
 
@@ -30,13 +30,13 @@
 
 ## 自動で動くもの
 
-| もの                                                                     | いつ動くか                                 | 中身                                                                              |
-| ------------------------------------------------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| [ci.yml](../../.github/workflows/ci.yml)                                 | PR と main への push                       | 検査と秘密の混入の検査（[自動の検査](../development/quality.md#自動の検査)）      |
-| [ai-review.yml](../../.github/workflows/ai-review.yml)                   | `app-change` ラベルの付いた下書きでない PR | AI レビュー（[AI レビュー](../development/review.md)）                            |
-| [supabase-keepalive.yml](../../.github/workflows/supabase-keepalive.yml) | 毎日 6:17（日本時間）                      | Supabase を止めないための読み出し（[運用の手順](runbook.md#supabase-を止めない)） |
-| [dependabot.yml](../../.github/dependabot.yml)                           | 毎週                                       | 部品の更新の PR（[部品の更新](../development/workflow.md#部品の更新)）            |
-| Vercel のデプロイ                                                        | main への push と、ほかのブランチへの push | 本番とプレビューを作る                                                            |
+| もの                                                                     | いつ動くか                                                                        | 中身                                                                              |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [ci.yml](../../.github/workflows/ci.yml)                                 | PR と main への push                                                              | 検査と秘密の混入の検査（[自動の検査](../development/quality.md#自動の検査)）      |
+| [ai-review.yml](../../.github/workflows/ai-review.yml)                   | `app-change` ラベルの付いた下書きでない PR。手で流す再レビュー（PR の番号を渡す） | AI レビュー（[AI レビュー](../development/review.md)）                            |
+| [supabase-keepalive.yml](../../.github/workflows/supabase-keepalive.yml) | 毎日 1 回。手でも流せる                                                           | Supabase を止めないための読み出し（[運用の手順](runbook.md#supabase-を止めない)） |
+| [dependabot.yml](../../.github/dependabot.yml)                           | 毎週                                                                              | 部品の更新の PR（[部品の更新](../development/workflow.md#部品の更新)）            |
+| Vercel のデプロイ                                                        | main への push と、ほかのブランチへの push                                        | 本番とプレビューを作る                                                            |
 
 ## お金の決まり
 

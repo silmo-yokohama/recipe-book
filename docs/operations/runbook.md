@@ -9,11 +9,11 @@
 
 ## レシピを直したあと画面に出す
 
-画面は組み立てのときに Supabase を読む（[ページの作り方](../specs/architecture.md#ページの作り方)）。Claude Duet の会話でレシピを登録したり直したりしても、組み立て直すまで画面は前のままになる。今は、Vercel の画面で本番のデプロイをやり直す（Redeploy）。登録のあとに自動で組み立て直す仕組みは、[作る順番](../roadmap.md) の 4 番目で入れる。
+画面に出すには、Vercel の画面で本番のデプロイをやり直す（Redeploy）。理由と、自動にする予定は [ページの作り方](../specs/architecture.md#ページの作り方) にある。
 
 ## Supabase を止めない
 
-無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。閲覧数の関数が呼ばれるほか、[supabase-keepalive.yml](../../.github/workflows/supabase-keepalive.yml) が毎日 1 回、公開用の鍵でレシピを 1 件読む。リポジトリの変数 `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` が要る。入っていなければ何もしない。
+無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。閲覧数の関数が呼ばれるほか、[supabase-keepalive.yml](../../.github/workflows/supabase-keepalive.yml) が毎日 1 回、公開用の鍵でレシピを 1 件読む。リポジトリの変数（Settings > Secrets and variables > Actions > Variables）の `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` が要る。入っていなければ何もせずに成功で終わる。
 
 止まってしまったときは、Supabase の画面でプロジェクトを再開する。
 
@@ -24,9 +24,9 @@
 
 ## 最初に一度だけする設定
 
-| 設定                                                                                    | する人                            | 状態                                                                        |
-| --------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------- |
-| ラベル `app-change`、`dependencies` を作る                                              | Claude                            | 済み                                                                        |
-| Claude の GitHub アプリをリポジトリに入れる（作業する AI が使う。レビューには使わない） | SilMo さん                        | 済み                                                                        |
-| AI レビューのトークンを AWS に置き、Actions の予算を決める                              | SilMo さん（Claude が手順を書く） | [AI レビューの設定](../development/review.md#最初に一度だけする設定) にある |
-| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` を入れる                    | SilMo さん                        | [Supabase を止めない](#supabase-を止めない) で使う                          |
+| 設定                                                                                                                       | する人                            | 状態                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| ラベル `app-change`、`dependencies` を作る                                                                                 | Claude                            | 済み                                                                        |
+| Claude の GitHub アプリをリポジトリに入れる（作業する AI が使う。レビューには使わない）                                    | SilMo さん                        | 済み                                                                        |
+| AI レビューのトークンを AWS に置き、Actions の予算を決める                                                                 | SilMo さん（Claude が手順を書く） | [AI レビューの設定](../development/review.md#最初に一度だけする設定) にある |
+| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` を入れる（[Supabase を止めない](#supabase-を止めない) で使う） | SilMo さん                        | 未確認。Settings > Secrets and variables > Actions > Variables で確かめる   |
