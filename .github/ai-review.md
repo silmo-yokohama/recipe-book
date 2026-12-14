@@ -1,6 +1,6 @@
 # AI レビューへの案内（recipe-book）
 
-AI レビューのまとめ役が、共通の手順のあとに読むファイル。このリポジトリだけの前提と観点を書く。共通の手順は [docs/development/review-prompt.md](../docs/development/review-prompt.md)、全体の流れは [docs/development/review.md](../docs/development/review.md) にある。
+AI レビューのまとめ役が、共通の手順のあとに読むファイル。このリポジトリだけの前提と観点を書く。共通の手順と全体の流れは [silmo-yokohama/ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md)、このリポジトリでの使い方は [docs/development/review.md](../docs/development/review.md) にある。
 
 ## 先に読む文書
 

@@ -6,21 +6,21 @@
 
 ## 作業の前に読むもの
 
-| 知りたいこと                                             | 正本                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 何を作っているか、全体の構成                             | [docs/specs/overview.md](docs/specs/overview.md)                         |
-| 画面                                                     | [docs/specs/screens.md](docs/specs/screens.md)                           |
-| データ（Supabase のテーブル、材料と手順の形）            | [docs/specs/data.md](docs/specs/data.md)                                 |
-| コードの作り（層の分け方、Supabase の読み方）            | [docs/specs/architecture.md](docs/specs/architecture.md)                 |
-| 作る順番と未決のこと                                     | [docs/roadmap.md](docs/roadmap.md)                                       |
-| 変更の進め方（PR、レビュー、マージ、DB の変更）          | [docs/development/workflow.md](docs/development/workflow.md)             |
-| 品質の決まり（検査、テスト、書き方）                     | [docs/development/quality.md](docs/development/quality.md)               |
-| 作業する AI の所作（作る前、レビューの指摘を受けたとき） | [docs/development/ai-conduct.md](docs/development/ai-conduct.md)         |
-| AI レビューの作りと設定                                  | [docs/development/review.md](docs/development/review.md)                 |
-| AI レビューの共通の手順                                  | [docs/development/review-prompt.md](docs/development/review-prompt.md)   |
-| このリポジトリだけのレビューの観点                       | [.github/ai-review.md](.github/ai-review.md)                             |
-| AI レビューの前提（技術、版、使う人、制約）              | [docs/development/review-context.md](docs/development/review-context.md) |
-| なぜそう決めたか                                         | [docs/decisions/](docs/decisions/README.md)                              |
+| 知りたいこと                                             | 正本                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 何を作っているか、全体の構成                             | [docs/specs/overview.md](docs/specs/overview.md)                                                        |
+| 画面                                                     | [docs/specs/screens.md](docs/specs/screens.md)                                                          |
+| データ（Supabase のテーブル、材料と手順の形）            | [docs/specs/data.md](docs/specs/data.md)                                                                |
+| コードの作り（層の分け方、Supabase の読み方）            | [docs/specs/architecture.md](docs/specs/architecture.md)                                                |
+| 作る順番と未決のこと                                     | [docs/roadmap.md](docs/roadmap.md)                                                                      |
+| 変更の進め方（PR、レビュー、マージ、DB の変更）          | [docs/development/workflow.md](docs/development/workflow.md)                                            |
+| 品質の決まり（検査、テスト、書き方）                     | [docs/development/quality.md](docs/development/quality.md)                                              |
+| 作業する AI の所作（作る前、レビューの指摘を受けたとき） | [docs/development/ai-conduct.md](docs/development/ai-conduct.md)                                        |
+| AI レビューの作りと設定                                  | [docs/development/review.md](docs/development/review.md)                                                |
+| AI レビューの共通の手順                                  | [silmo-yokohama/ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/prompt/review-prompt.md) |
+| このリポジトリだけのレビューの観点                       | [.github/ai-review.md](.github/ai-review.md)                                                            |
+| AI レビューの前提（技術、版、使う人、制約）              | [docs/development/review-context.md](docs/development/review-context.md)                                |
+| なぜそう決めたか                                         | [docs/decisions/](docs/decisions/README.md)                                                             |
 
 文書の一覧と置き方の決まりは [docs/README.md](docs/README.md) にある。
 

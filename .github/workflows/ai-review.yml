@@ -1,16 +1,12 @@
 # 仕様: docs/development/review.md
-# app-change ラベルが付いた下書きでない PR を、Claude Code の公式の Action でレビューする。
-# PR を作ったとき、開き直したとき、下書きを外したとき、push したとき、ラベルを付けたときに動く。
-# Dependabot が自分で push したとき（作り直し、まとめた PR への版の追加）は動かない。マージの前にラベルを付け直す。
-# 指摘に理由を返しただけで push する直しがないときは、Actions から PR の番号を渡して手で流す（main からだけ）。
-# 手で流したときは、同じコミットへのレビューがあっても、返した理由を読んでレビューし直す。
-# 認証は SilMo さんのサブスクの OAuth トークン。トークンは AWS のパラメータストアに 1 つだけ置き、
-# 動くたびに OIDC で AWS にログインして読む（置き方と入れ替え方は silmo-yokohama/infra の手順書）。
+# AI レビューの呼び出し口。このファイルが持つのは、きっかけ（on:）、渡すラベルと道具、権限だけ。
+# 絞り込みと動き方は silmo-yokohama/ai-review の README にある（@v1 の版）。
 name: AI review
 
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize, labeled]
+  # 手で流すときの PR の番号は with: で渡さない。ai-review 側が github.event.inputs.pr_number から読む
   workflow_dispatch:
     inputs:
       pr_number:
@@ -20,111 +16,16 @@ on:
 
 permissions: {}
 
-concurrency:
-  # 同じ PR で新しく動いたら、前のレビューを止めて新しいほうだけを回す。
-  # app-change 以外のラベル（Dependabot の dependencies など）が付いたときと、Dependabot が自分で push したときの
-  # 実行と、main 以外から手で流した実行は別のグループにする。同じグループに入れると、ジョブの if を見る前に、
-  # 動いているレビューを止めてしまう
-  group: ai-review-${{ github.event.pull_request.number || inputs.pr_number }}-${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && 'other-dispatch' || github.event.action == 'labeled' && github.event.label.name != 'app-change' && format('other-{0}', github.event.label.name) || github.event.action == 'synchronize' && github.actor == 'dependabot[bot]' && 'other-dependabot-push' || 'review' }}
-  cancel-in-progress: true
-
 jobs:
   review:
-    # 手で流すのは main からだけにする。間違えてほかのブランチから流したときの止め。
-    # 手で流すと、選んだブランチの ai-review.yml がそのまま動くので、この if は守りの境目ではない。
-    # ほかのブランチから手で流した実行にトークンを渡さないのは、infra の役割の条件（sub）のほう（review.md のトークンの置き場所）
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-      || (github.event_name == 'pull_request'
-          && contains(github.event.pull_request.labels.*.name, 'app-change')
-          && !github.event.pull_request.draft
-          && (github.event.action != 'labeled' || github.event.label.name == 'app-change')
-          && !(github.event.action == 'synchronize' && github.actor == 'dependabot[bot]'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # GitHub への書き込みは PR へのレビューだけにする。コードは push できない
+    uses: silmo-yokohama/ai-review/.github/workflows/review.yml@v1
+    # 再利用ワークフローのジョブと同じ権限を渡す。これより広くも狭くもしない
     permissions:
       contents: read
       pull-requests: write
       checks: read
-      id-token: write # AWS へのログインに使う
-    steps:
-      # 手で流したときも、このリポジトリから出た、開いていて下書きでない、app-change ラベルの付いた PR だけをレビューする。
-      # PR のイベントと違い、フォークからの PR を AWS へのログインで止める守りを通らないので、ここで止める
-      - name: 手で流した PR を確かめる
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          if ! pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"; then
-            echo "::error::PR #${PR_NUMBER} を読めなかった。番号を確かめる"
-            exit 1
-          fi
-          reason="$(jq -r --arg repo "${GITHUB_REPOSITORY}" '
-            if .head.repo.full_name != $repo then "このリポジトリから出た PR ではない"
-            elif .state != "open" then "閉じている"
-            elif .draft then "下書きになっている"
-            elif ([.labels[].name] | index("app-change")) == null then "app-change ラベルが付いていない"
-            else "" end' <<< "${pr}")"
-          if [ -n "${reason}" ]; then
-            echo "::error::PR #${PR_NUMBER} は${reason}ので、レビューしない"
-            exit 1
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-
-      # 手順は PR のブランチではなく main から読む。PR が自分のレビューの手順を緩められないようにするため。
-      # 手で流したときは main から動いているので、その時点の main を読む
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: レビューの手順を読む
-        id: prompt
-        run: |
-          {
-            echo "text<<REVIEW_PROMPT_EOF"
-            echo "リポジトリ: ${GITHUB_REPOSITORY}"
-            echo "PR の番号: ${PR_NUMBER}"
-            echo "手で流した再レビュー: ${MANUAL}"
-            echo
-            cat docs/development/review-prompt.md
-            echo "REVIEW_PROMPT_EOF"
-          } >> "$GITHUB_OUTPUT"
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' && 'はい' || 'いいえ' }}
-
-      # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
-        with:
-          # この役割にできるのは、トークンのパラメータ 1 つを読むことだけ
-          role-to-assume: arn:aws:iam::075811547254:role/github-actions-claude-code
-          aws-region: ap-northeast-1
-
-      - name: トークンを読む
-        run: |
-          token=$(aws ssm get-parameter --name /github-actions/claude-code-oauth-token --with-decryption --query Parameter.Value --output text)
-          echo "::add-mask::$token"
-          # 値は出さずに形だけ確かめる。貼り間違い（途中で切れた、空白が混じった）をここで見つける
-          case "$token" in
-            *[[:space:]]*) echo "::error::トークンに空白か改行が混じっている（${#token} 文字）"; exit 1 ;;
-            sk-ant-oat*sk-ant-oat*) echo "::error::トークンが 2 回続けて貼られている（${#token} 文字）"; exit 1 ;;
-            sk-ant-oat*) echo "トークンの形は正しい（${#token} 文字）" ;;
-            *) echo "::error::トークンが sk-ant-oat で始まっていない（${#token} 文字）"; exit 1 ;;
-          esac
-          echo "CLAUDE_CODE_OAUTH_TOKEN=$token" >> "$GITHUB_ENV"
-
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
-        with:
-          claude_code_oauth_token: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
-          # Claude の GitHub アプリではなく、このジョブの権限に絞ったトークンで動かす
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Dependabot は PR を出すときにラベルを付けるので、Dependabot が始めた実行も通す
-          allowed_bots: dependabot[bot]
-          prompt: ${{ steps.prompt.outputs.text }}
-          # モデルはサブスクで使えるものから選ぶ。変えるときは --model を書き換える
-          claude_args: |
-            --model opus
-            --allowedTools "Read,Glob,Grep,Write,Agent,Task,Bash(gh api:*),Bash(git fetch:*),Bash(git checkout:*),Bash(git rev-parse:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(npm ci:*),Bash(npm run test:coverage:*)"
+      id-token: write
+    with:
+      label: app-change
+      # .github/ai-review.md の検査のコマンドを流すための道具
+      extra-allowed-tools: Bash(npm ci --ignore-scripts),Bash(npm run test:coverage:*)
