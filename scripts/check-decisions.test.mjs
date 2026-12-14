@@ -1,25 +1,15 @@
 // 仕様: docs/decisions/README.md#決まり
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkDecisions, indexRowsOf, parseFrontMatter, statusLabel } from "./check-decisions.mjs";
+import { useTempRoot } from "./lib/temp-root.mjs";
 
 /** 決定記録の中身を作る */
 const record = (number, title, frontMatter) =>
   `---\n${frontMatter}\n---\n\n# ${number}. ${title}\n`;
 
-let root;
-const write = (file, text) => {
-  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-  writeFileSync(path.join(root, file), text);
-};
-beforeEach(() => {
-  root = mkdtempSync(path.join(tmpdir(), "decisions-"));
-});
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+const { root, write } = useTempRoot("decisions-");
 
 describe("parseFrontMatter", () => {
   it("項目を読み、# から後ろの注釈と空行は読まない", () => {
@@ -32,6 +22,13 @@ describe("parseFrontMatter", () => {
     });
   });
 
+  it("前に空白のない # は、注釈ではなく値として残す", () => {
+    expect(parseFrontMatter("---\ndate: 2026-12-13#x\n---\n")).toEqual({
+      data: { date: "2026-12-13#x" },
+      body: "",
+    });
+  });
+
   it("Prettier が複数行に折った changed_by も読む", () => {
     const folded = parseFrontMatter(
       '---\nstatus: 一部変更\nchanged_by:\n  [\n    "0014",\n    "0017",\n  ]\ndate: 2026-12-13\n---\n',
@@ -40,6 +37,8 @@ describe("parseFrontMatter", () => {
       data: { status: "一部変更", changed_by: ["0014", "0017"], date: "2026-12-13" },
       body: "",
     });
+    const commented = parseFrontMatter('---\nchanged_by:\n  [\n    "0014", # 注釈\n  ]\n---\n');
+    expect(commented).toEqual({ data: { changed_by: ["0014"] }, body: "" });
     const opened = parseFrontMatter('---\nchanged_by: ["0014",\n  "0017"]\n---\n');
     expect(opened).toEqual({ data: { changed_by: ["0014", "0017"] }, body: "" });
   });
@@ -128,12 +127,12 @@ describe("checkDecisions", () => {
         "| [0002](tech/0002-second.md) | 次 | 決定 | y |",
       ].join("\n"),
     );
-    expect(checkDecisions(root)).toEqual([]);
+    expect(checkDecisions(root())).toEqual([]);
   });
 
   it("記録がなく一覧もなければ問題はない", () => {
     write("docs/other.md", "# 別の文書");
-    expect(checkDecisions(root)).toEqual([]);
+    expect(checkDecisions(root())).toEqual([]);
   });
 
   it("置き場所とファイル名の誤り、番号の重なり、読めないフロントマターを見つける", () => {
@@ -152,11 +151,16 @@ describe("checkDecisions", () => {
     write("docs/decisions/tech/0006-c.md", "# 0006. フロントマターなし\n");
     write("docs/decisions/tech/0006-d.md", record("0006", "D", "status: 決定\ndate: 2026-12-13"));
     write(
+      "docs/decisions/tech/0004-e.md",
+      record("0004", "E", 'status: 一部変更\nchanged_by: ["0006"]\ndate: 2026-12-13'),
+    );
+    write(
       "docs/decisions/README.md",
       "### 仕様（`spec/`）\n| [0005](spec/0005-a.md) | A | 決定 | x |\n" +
-        "### 技術（`tech/`）\n| [0006](tech/0006-c.md) | 読めない | 決定 | y |\n",
+        "### 技術（`tech/`）\n| [0006](tech/0006-c.md) | 読めない | 決定 | y |\n" +
+        "| [0004](tech/0004-e.md) | E | 一部変更（0006） | z |\n",
     );
-    expect(checkDecisions(root)).toEqual([
+    expect(checkDecisions(root())).toEqual([
       "docs/decisions/0001-top.md 決定記録は分類のディレクトリ（spec、tech、ops、process、review）に置きます",
       "docs/decisions/misc/0002-x.md 知らない分類のディレクトリです（spec、tech、ops、process、review のどれか）",
       "docs/decisions/spec/4-Bad.md ファイル名は「4 けたの番号-英小文字とハイフン.md」にします",
@@ -195,7 +199,19 @@ describe("checkDecisions", () => {
       record("0008", "自分", 'status: 一部変更\nchanged_by: ["0008"]\ndate: 2026-12-13'),
     );
     write("docs/decisions/spec/0010-j.md", "---\ndate: 2026-12-13\n---\n\n本文だけ\n");
-    expect(checkDecisions(root)).toEqual([
+    write(
+      "docs/decisions/spec/0011-k.md",
+      record("0011", "K", "status: 置き換え\ndate: 2026-12-13"),
+    );
+    write(
+      "docs/decisions/spec/0012-l.md",
+      record("0012", "L", 'status: 一部変更\nchanged_by: ["0013", "0013"]\ndate: 2026-12-13'),
+    );
+    write(
+      "docs/decisions/spec/0013-m.md",
+      "---\nstatus: 決定\ndate: 2026-12-13\n---\n\n# はじめに\n\n# 0013. M\n",
+    );
+    expect(checkDecisions(root())).toEqual([
       "docs/decisions/spec/0001-a.md:1 status は 決定、一部変更、置き換え のどれかにします",
       "docs/decisions/spec/0001-a.md:1 date は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0002-b.md:1 status が 決定 のときは changed_by を書きません",
@@ -207,6 +223,9 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0007-g.md 最初の見出しは「# 0007. 題」にします",
       "docs/decisions/spec/0010-j.md:1 status は 決定、一部変更、置き換え のどれかにします",
       "docs/decisions/spec/0010-j.md 最初の見出しは「# 0010. 題」にします",
+      "docs/decisions/spec/0011-k.md:1 status が 置き換え のときは changed_by に変えた記録の番号を書きます",
+      "docs/decisions/spec/0012-l.md:1 changed_by に同じ番号が重なっています",
+      "docs/decisions/spec/0013-m.md 最初の見出しは「# 0013. 題」にします",
       "docs/decisions/spec/0006-f.md:1 changed_by には、この記録より後の番号を書きます（0001）",
       "docs/decisions/spec/0006-f.md:1 changed_by の 0009 の記録がありません",
       "docs/decisions/spec/0008-h.md:1 changed_by には、この記録より後の番号を書きます（0008）",
@@ -233,7 +252,7 @@ describe("checkDecisions", () => {
         "| [0009](tech/0009-x.md) | X | 決定 | z |",
       ].join("\n"),
     );
-    expect(checkDecisions(root)).toEqual([
+    expect(checkDecisions(root())).toEqual([
       "docs/decisions/README.md:3 0001 のリンクは spec/0001-a.md にします",
       "docs/decisions/README.md:3 0001 の題を記録の見出しと同じにします（A）",
       "docs/decisions/README.md:3 0001 の状態をフロントマターと同じにします（一部変更（0002））",
@@ -250,7 +269,7 @@ describe("コマンドとして動かしたとき", () => {
 
   it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
     write("docs/decisions/spec/0001-a.md", record("0001", "A", "status: 決定\ndate: 2026-12-13"));
-    const failed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    const failed = spawnSync(process.execPath, [script, root()], { encoding: "utf8" });
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain("- docs/decisions/README.md 決定記録の一覧がありません");
 
@@ -258,7 +277,7 @@ describe("コマンドとして動かしたとき", () => {
       "docs/decisions/README.md",
       "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 決定 | x |\n",
     );
-    const passed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    const passed = spawnSync(process.execPath, [script, root()], { encoding: "utf8" });
     expect(passed.status).toBe(0);
     expect(passed.stdout).toContain("決定記録に問題はありません。");
   });

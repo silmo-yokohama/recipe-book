@@ -16,7 +16,8 @@ const KEYS = new Set(["status", "changed_by", "date"]);
 /** 記録の番号。4 けた */
 const NUMBER = String.raw`\d{4}`;
 const FILE_NAME = new RegExp(String.raw`^(${NUMBER})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$`);
-const TITLE = new RegExp(String.raw`^# (${NUMBER})\. (.+)$`, "m");
+const TITLE = new RegExp(String.raw`^# (${NUMBER})\. (.+)$`);
+const FIRST_HEADING = /^# .*$/m;
 const INDEX_ROW = new RegExp(String.raw`^\|\s*\[(${NUMBER})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|`);
 const ONLY_NUMBER = new RegExp(`^${NUMBER}$`);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -143,7 +144,7 @@ export function checkDecisions(root) {
     records.set(place.number, { ...place, ...fields.record });
   }
 
-  problems.push(...checkChangedByRefs(records));
+  problems.push(...checkChangedByRefs(records, located));
   problems.push(...checkIndex(root, records, unreadable));
   return problems;
 }
@@ -207,7 +208,11 @@ function checkFields(file, number, { data, body }) {
   if (changedBy !== undefined && !validChangedBy) {
     problems.push(`${file}:1 changed_by は ["0014"] のような、4 けたの番号の文字の配列にします`);
   }
-  const title = TITLE.exec(body);
+  const uniqueChangedBy = validChangedBy && new Set(changedBy).size === changedBy.length;
+  if (validChangedBy && !uniqueChangedBy) {
+    problems.push(`${file}:1 changed_by に同じ番号が重なっています`);
+  }
+  const title = TITLE.exec(FIRST_HEADING.exec(body)?.[0] ?? "");
   if (!title || title[1] !== number) {
     problems.push(`${file} 最初の見出しは「# ${number}. 題」にします`);
   }
@@ -216,7 +221,7 @@ function checkFields(file, number, { data, body }) {
     record: {
       title: title?.[2].trim() ?? "",
       status,
-      changedBy: validChangedBy ? changedBy : undefined,
+      changedBy: uniqueChangedBy ? changedBy : undefined,
     },
   };
 }
@@ -224,12 +229,13 @@ function checkFields(file, number, { data, body }) {
 /**
  * changed_by が、この記録より後の、ある記録を指しているかを確かめる。
  * @param {Map<string, DecisionRecord>} records
+ * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む
  */
-function checkChangedByRefs(records) {
+function checkChangedByRefs(records, located) {
   const problems = [];
   for (const [number, record] of records) {
     for (const other of record.changedBy ?? []) {
-      if (!records.has(other)) {
+      if (!located.has(other)) {
         problems.push(`${record.file}:1 changed_by の ${other} の記録がありません`);
       } else if (other <= number) {
         problems.push(

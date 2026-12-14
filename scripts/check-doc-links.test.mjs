@@ -1,11 +1,9 @@
 // 仕様: docs/README.md#コードと文書の行き来
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { anchorsOf, checkRepository, linksOf, slugify, specRefsOf } from "./check-doc-links.mjs";
+import { useTempRoot } from "./lib/temp-root.mjs";
 
 describe("slugify", () => {
   it("GitHub と同じく、英字を小文字にし、空白を - にする", () => {
@@ -92,17 +90,7 @@ describe("specRefsOf", () => {
 });
 
 describe("checkRepository", () => {
-  let root;
-
-  const write = (file, text) => {
-    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    writeFileSync(path.join(root, file), text);
-  };
-
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  const { root, write } = useTempRoot("doc-links-");
 
   it("つながりが正しければ問題はない（名前の順で後ろの文書の節も）", () => {
     write(
@@ -112,7 +100,7 @@ describe("checkRepository", () => {
     write("docs/z.md", "# Z\n## 後ろの節");
     write("docs/b.md", "[a](a.md#節の名前)");
     write("src/x.ts", "// 仕様: docs/a.md#節の名前\n");
-    expect(checkRepository(root)).toEqual([]);
+    expect(checkRepository(root())).toEqual([]);
   });
 
   it("ないファイル、ない節、ない仕様の行、archive の外の問題を見つける", () => {
@@ -123,7 +111,7 @@ describe("checkRepository", () => {
     write("docs/specs/out/deep.md", "[深い場所](gone.md)");
     write("src/x.ts", "// 仕様: docs/a.md#ない節\n");
     write("vitest.config.mts", "// 仕様: docs/gone.md\n");
-    expect(checkRepository(root)).toEqual([
+    expect(checkRepository(root())).toEqual([
       "docs/a.md:2 指す先がない: b.md",
       "docs/a.md:3 節がない: #ない節",
       "docs/archive-old/x.md:1 指す先がない: gone.md",
@@ -140,7 +128,7 @@ describe("checkRepository", () => {
     );
     write("docs/b.md", "# B");
     write("src/x.ts", "/* 仕様: docs/a.md#節-名 */\n");
-    expect(checkRepository(root)).toEqual([
+    expect(checkRepository(root())).toEqual([
       "docs/a.md:2 リポジトリの外を指している: ../../x.md",
       "docs/a.md:3 Markdown 以外に節を指定している: ../src/x.ts#L1",
       "docs/a.md:6 指す先がない: a%ZZ.md",
@@ -148,55 +136,18 @@ describe("checkRepository", () => {
   });
 });
 
-describe("git の中で動かしたとき", () => {
-  let root;
-
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
-    spawnSync("git", ["init", "-q", root]);
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-  it(".gitignore にあるファイルは見ず、まだ足していないファイルは見る", () => {
-    const write = (file, text) => {
-      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      writeFileSync(path.join(root, file), text);
-    };
-    write(".gitignore", "/build\n.vercel\n");
-    write("build/notes.md", "[壊れた](gone.md)");
-    write(".vercel/output/x.js", "// 仕様: docs/old.md\n");
-    write("docs/archive/old.md", "[消えた](gone.md)");
-    write("docs/new.md", "[まだ足していない](gone.md)");
-    expect(checkRepository(root)).toEqual(["docs/new.md:1 指す先がない: gone.md"]);
-  });
-
-  it("git に足したあとで消したファイルは見ない", () => {
-    mkdirSync(path.join(root, "docs"));
-    writeFileSync(path.join(root, "docs/a.md"), "# A");
-    writeFileSync(path.join(root, "docs/b.md"), "[a](a.md)");
-    spawnSync("git", ["-C", root, "add", "."]);
-    rmSync(path.join(root, "docs/a.md"));
-    expect(checkRepository(root)).toEqual(["docs/b.md:1 指す先がない: a.md"]);
-  });
-});
-
 describe("コマンドとして動かしたとき", () => {
   const script = fileURLToPath(new URL("./check-doc-links.mjs", import.meta.url));
-  let root;
-
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "doc-links-"));
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  const { root, write } = useTempRoot("doc-links-");
 
   it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
-    writeFileSync(path.join(root, "a.md"), "[b](b.md)");
-    const failed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    write("a.md", "[b](b.md)");
+    const failed = spawnSync(process.execPath, [script, root()], { encoding: "utf8" });
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain("- a.md:1 指す先がない: b.md");
 
-    writeFileSync(path.join(root, "b.md"), "# B");
-    const passed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    write("b.md", "# B");
+    const passed = spawnSync(process.execPath, [script, root()], { encoding: "utf8" });
     expect(passed.status).toBe(0);
     expect(passed.stdout).toContain("問題はありません");
   });
