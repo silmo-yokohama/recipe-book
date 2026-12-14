@@ -40,13 +40,14 @@
 - 次の変更は、SilMo さんがマージに OK を出している。画面が変わるときは、Vercel のプレビューを SilMo さんがスマホで見て OK を出している
   - 仕様や設計が変わる変更
   - 機能、画面の見た目や使い勝手が変わる変更
-  - 開発の決まり（`docs/development/` と `AGENTS.md`）を変える変更
-  - 自動の検査、AI レビュー、部品の取り込みの設定を変える変更（`.github/` の全部、`.gitleaks.toml`、`.npmrc`、`package.json` の `scripts`、ESLint、Prettier、Vitest の設定）。`.github/workflows/` を書き換える GitHub Actions の更新も含む
+  - 開発の決まり（`docs/development/`、`AGENTS.md`、`CLAUDE.md`）を変える変更
+  - 自動の検査、AI レビュー、部品の取り込みの設定と仕組みを変える変更。`npm run check` と CI が使うものの全部で、たとえば `.github/` の全部、`.gitleaks.toml`、`.npmrc`、`.nvmrc`、`tsconfig.json`、`package.json` の `scripts`、ESLint、Prettier（`.prettierignore` を含む）、Vitest の設定、`scripts/` の検査。`.github/workflows/` を書き換える GitHub Actions の更新も含む
   - データベースの形を変える変更（`supabase/migrations/` を足す、書き換える、消す PR。RLS、権限、関数を含む）
   - npm の依存の大きい版上げ
+  - npm の部品を足す、消す変更と、Dependabot の PR のほかで `package.json` の依存（`dependencies`、`devDependencies`、`overrides`）や `package-lock.json` を変える変更
   - SilMo さんが「マージの前に見たい」と言った PR
 
-上の一覧に当たらない変更は、SilMo さんの OK を待たない。たとえば、仕様の変わらないバグの直しやコードの作りの直し（リファクタ）、テストだけを足す変更、開発の決まり以外の文書の直し、npm の依存の小さい版上げ。一覧に当たるか迷ったら OK を待つ。OK が要るかどうかと理由は PR の本文の「SilMo さんの OK」に書き、AI レビューでも確かめる。Dependabot の PR は本文にこの欄がないので、変わったファイルから判断する。マージしたら、どの PR をマージしたかを SilMo さんに伝える。
+上の一覧に当たらない変更は、SilMo さんの OK を待たない。たとえば、仕様の変わらないバグの直しやコードの作りの直し（リファクタ）、テストだけを足す変更（部品を足さないもの）、開発の決まり以外の文書の直し、Dependabot が出す npm の依存の小さい版上げ。一覧に当たるか迷ったら OK を待つ。OK が要るかどうかと理由は PR の本文の「SilMo さんの OK」に書き、AI レビューでも確かめる。Dependabot の PR は本文にこの欄がないので、変わったファイルから判断する。マージしたら、どの PR をマージしたかを SilMo さんに伝える。
 
 今の GitHub のプラン（[使っているサービス](../operations/environments.md#使っているサービス)）では、非公開のリポジトリでブランチの保護が使えないので、GitHub はこの条件を強制しない。マージする人が条件を確かめる（[決定記録 0003](../decisions/0003-pr-and-ai-review.md)、[0019](../decisions/0019-ai-merges-when-ready.md)）。
 
@@ -59,7 +60,7 @@
 
 ## 部品の更新
 
-Dependabot が毎週、npm の部品と GitHub Actions の更新を PR で出す。出たばかりの版は 7 日待ってから出す。`app-change` ラベルが付いて出るので、ふつうの PR と同じ流れで検査とレビューを通す。本文に「SilMo さんの OK」の欄はないので、変わったファイルから [マージの条件](#マージの条件) に当てはめる。npm の小さい版上げは OK を待たず、大きい版上げと GitHub Actions の更新は OK を待つ。Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）はレビューし直さない。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す。レビューが始まっていないときも同じ。
+Dependabot が毎週、npm の部品と GitHub Actions の更新を PR で出す。出たばかりの版は 7 日待ってから出す。`app-change` ラベルが付いて出るので、ふつうの PR と同じ流れで検査とレビューを通す。本文に「SilMo さんの OK」の欄はないので、OK が要るかは、変わったファイルから [マージの条件](#マージの条件) に当てはめる。AI レビューも、判断した結果をレビュー結果の「その他」に書く。Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）はレビューし直さない。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す。レビューが始まっていないときも同じ。
 
 マージしない更新の PR は、理由をコメントに書いてから閉じる。
 
