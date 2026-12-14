@@ -1,6 +1,6 @@
 # データの仕様
 
-データは Supabase のプロジェクト recipe-book（東京、無料プラン）に置く。テーブルの定義の正本は [supabase/migrations/](../../supabase/migrations/) の SQL で、つながりは [ER 図](../../supabase/er-diagram.md) にある。
+データは Supabase のプロジェクト recipe-book（東京）に置く。プランは [使っているサービス](../operations/environments.md#使っているサービス) にある。テーブルの定義の正本は [supabase/migrations/](../../supabase/migrations/) の SQL で、つながりは [ER 図](../../supabase/er-diagram.md) にある。
 
 ## テーブル
 

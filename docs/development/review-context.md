@@ -18,8 +18,8 @@ AI レビューの担当が、レビューの前に読む資料。このアプ�
 | 実行環境 | Node.js 24                                                                       |
 | 画面     | Next.js 16（App Router、`cacheComponents` オン）、React 19、TypeScript（strict） |
 | 見た目   | Tailwind CSS 4。色は `@theme` に 1 か所で持つ                                    |
-| データ   | Supabase（PostgreSQL、東京、無料プラン）。supabase-js は使わず `fetch` で読む    |
-| 置き場所 | Vercel Hobby                                                                     |
+| データ   | Supabase（PostgreSQL、東京）。supabase-js は使わず `fetch` で読む                |
+| 置き場所 | Vercel                                                                           |
 | 検査     | ESLint、Prettier、Vitest、gitleaks、Dependabot                                   |
 
 Next.js 16 は、学習データにある版と API や決まりが違うことがある。Next.js の書き方を指摘する前に、`node_modules/next/dist/docs/` の該当するページを読む。
