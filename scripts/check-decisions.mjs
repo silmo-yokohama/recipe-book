@@ -137,6 +137,9 @@ const REFS = {
   },
 };
 
+/** REFS を項目の名前と一緒に回すための一覧 */
+const REF_ENTRIES = /** @type {[RefName, (typeof REFS)[RefName]][]} */ (Object.entries(REFS));
+
 /**
  * README の一覧の行を読む。行は「| [番号](分野/ファイル名) | 題 | 状態 | 今の形 |」の形。
  * @param {string} text README の中身
@@ -239,21 +242,17 @@ function checkFields(file, number, { data, body }) {
   for (const key of KEYS) {
     if (!(key in data)) problems.push(`${file}:1 フロントマターに ${key} がありません`);
   }
-  /** @type {Record<RefName, string[] | null>} */
-  const refs = { changedBy: null, changes: null };
-  const refProblems = [];
-  for (const [name, field] of /** @type {[RefName, (typeof REFS)[RefName]][]} */ (
-    Object.entries(REFS)
-  )) {
-    const result = readRefs(file, number, field, data[field.key]);
-    refProblems.push(...result.problems);
-    refs[name] = result.value;
-  }
   const date = data[KEY.date];
   if (date !== undefined && !isValidDate(date)) {
     problems.push(`${file}:1 ${KEY.date} は 2026-12-14 のような実在する日付にします`);
   }
-  problems.push(...refProblems);
+  /** @type {Record<RefName, string[] | null>} */
+  const refs = { changedBy: null, changes: null };
+  for (const [name, field] of REF_ENTRIES) {
+    const result = readRefs(file, number, field, data[field.key]);
+    problems.push(...result.problems);
+    refs[name] = result.value;
+  }
   const title = TITLE.exec(FIRST_HEADING.exec(body)?.[0] ?? "");
   if (!title || title[1] !== number) {
     problems.push(`${file} 最初の見出しは「# ${number}. 題」にします`);
@@ -305,9 +304,7 @@ function readRefs(file, number, { key, parse, newer, format }, text) {
 function checkLinks(records, located) {
   const problems = [];
   for (const [number, record] of records) {
-    for (const [name, { key, back }] of /** @type {[RefName, (typeof REFS)[RefName]][]} */ (
-      Object.entries(REFS)
-    )) {
+    for (const [name, { key, back }] of REF_ENTRIES) {
       for (const other of record[name] ?? []) {
         if (!located.has(other)) {
           problems.push(`${record.file}:1 ${key} の ${other} の記録がありません`);

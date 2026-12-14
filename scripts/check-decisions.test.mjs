@@ -264,7 +264,7 @@ describe("checkDecisions", () => {
         "### 仕様（`spec/`）",
         "| [0001](spec/0001-old.md) | 古い題 | 一部変更 | x |",
         "| [0001](spec/0001-a.md) | A | 一部変更（0002） | x |",
-        "| [0002](tech/0002-b.md) | B | 決定 | y |",
+        "| [0002](tech/0002-b.md) | B | 一部変更（0003） | y |",
         "### 技術（`tech/`）",
         "| [0009](tech/0009-x.md) | X | 決定 | z |",
       ].join("\n"),
@@ -275,6 +275,7 @@ describe("checkDecisions", () => {
       "docs/decisions/README.md:3 0001 の状態をフロントマターと同じにします（一部変更（0002））",
       "docs/decisions/README.md:4 0001 が一覧に 2 回あります",
       "docs/decisions/README.md:5 0002 は「tech/」の見出しの表に置きます",
+      "docs/decisions/README.md:5 0002 の状態をフロントマターと同じにします（決定）",
       "docs/decisions/README.md:7 0009 の記録がありません",
       "docs/decisions/tech/0003-c.md 0003 が一覧にありません",
     ]);

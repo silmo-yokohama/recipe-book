@@ -38,7 +38,7 @@
 - **CI と AI レビューの設定:** [.gitleaks.toml](../../.gitleaks.toml)、`.github/workflows/` の `on:`、`permissions:`、`persist-credentials`、`npm ci` の `--ignore-scripts`、[ai-review.yml](../../.github/workflows/ai-review.yml) の `extra-allowed-tools`、[PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄
 - **アプリの設定:** `next.config.ts`
 - **守りが書いてある文書:** [コードの作り](../specs/architecture.md)、[レビューの前提](review-context.md)、[AI レビューへの案内](../../.github/ai-review.md)
-- **検査の強さを決める設定:** `package.json` の `scripts`（`check` と、その中の検査の並び）、[eslint.config.mjs](../../eslint.config.mjs)、[tsconfig.json](../../tsconfig.json) の `strict`、[vitest.config.mts](../../vitest.config.mts) の対象と除外、[Dependabot の設定](../../.github/dependabot.yml) の `labels` と `ignore`
+- **検査の強さと対象を決める設定:** `package.json` の `scripts`（`check` と、その中の検査の並び）、[eslint.config.mjs](../../eslint.config.mjs)、[tsconfig.json](../../tsconfig.json) の `compilerOptions` と `include`、`exclude`、[vitest.config.mts](../../vitest.config.mts)、[.prettierignore](../../.prettierignore)、[Dependabot の設定](../../.github/dependabot.yml) の全体、`.github/workflows/` のジョブとステップ。この行と上の行に書いた設定のほかも、検査の強さや対象を変えるものは当たる
 - **このリポジトリだけで足す項目:** なし
 
 ## データベースの変更
