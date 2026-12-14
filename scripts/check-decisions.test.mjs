@@ -175,7 +175,7 @@ describe("checkDecisions", () => {
     write("docs/decisions/spec/0001-a.md", record("0001", "A", "status: 保留\ndate: 2026-13-01"));
     write(
       "docs/decisions/spec/0002-b.md",
-      record("0002", "B", 'status: 決定\nchanged_by: ["0003"]\ndate: 2026/12/13'),
+      record("0002", "B", 'status: 決定\nchanged_by: ["0003"]\ndate: 2026-12'),
     );
     write(
       "docs/decisions/spec/0003-c.md",
@@ -273,14 +273,25 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0002-b.md",
       "---\nstatus: 決定\ndate: 2026-12-13\n---\n\n本文だけ\n",
     );
+    write("docs/decisions/spec/0003-c.md", record("0003", "C", "status: 保留\ndate: 2026-12-13"));
+    write(
+      "docs/decisions/spec/0004-d.md",
+      record("0004", "D", 'status: 決定\nchanged_by: ["0005"]\ndate: 2026-12-13'),
+    );
+    write("docs/decisions/spec/0005-e.md", record("0005", "E", "status: 決定\ndate: 2026-12-13"));
     write(
       "docs/decisions/README.md",
       "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0002） | x |\n" +
-        "| [0002](spec/0002-b.md) | B | 決定 | y |\n",
+        "| [0002](spec/0002-b.md) | B | 決定 | y |\n" +
+        "| [0003](spec/0003-c.md) | C | 決定 | z |\n" +
+        "| [0004](spec/0004-d.md) | D | 決定 | w |\n" +
+        "| [0005](spec/0005-e.md) | E | 決定 | v |\n",
     );
     expect(checkDecisions(root())).toEqual([
       "docs/decisions/spec/0001-a.md:1 changed_by に同じ番号が重なっています",
       "docs/decisions/spec/0002-b.md 最初の見出しは「# 0002. 題」にします",
+      "docs/decisions/spec/0003-c.md:1 status は 決定、一部変更、置き換え のどれかにします",
+      "docs/decisions/spec/0004-d.md:1 status が 決定 のときは changed_by を書きません",
     ]);
   });
 });
