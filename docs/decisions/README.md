@@ -56,3 +56,4 @@
 | [0015](0015-review-roles-always-in-parallel.md)   | AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る     | 決定（置き場所は 0017 で ai-review に移した）                                                           |
 | [0016](0016-commit-bodies-and-finding-replies.md) | コミットに箇条書きの本文を書き、AI レビューの指摘にはすべて返信する | 決定（返信と報告の置き場所は 0017 で ai-review に移した）                                               |
 | [0017](0017-shared-ai-review-repository.md)       | AI レビューの共通の部分を、共通のリポジトリ ai-review に移す        | 決定                                                                                                    |
+| [0018](0018-docs-layout-as-model.md)              | 文書の置き方を、ほかの開発リポジトリの見本にする                    | 決定                                                                                                    |
