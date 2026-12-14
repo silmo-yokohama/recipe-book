@@ -115,9 +115,9 @@ describe("checkRepository", () => {
     expect(checkRepository(root)).toEqual([]);
   });
 
-  it("ないファイル、ない節、ない仕様の行、muse の外の問題を見つける", () => {
+  it("ないファイル、ない節、ない仕様の行、archive の外の問題を見つける", () => {
     write("docs/a.md", "# A\n[b](b.md)\n[節](#ない節)");
-    write("docs/muse/old.md", "[消えた](gone.md)");
+    write("docs/archive/old.md", "[消えた](gone.md)");
     write("docs/specs/out/deep.md", "[深い場所](gone.md)");
     write("src/x.ts", "// 仕様: docs/a.md#ない節\n");
     write("vitest.config.mts", "// 仕様: docs/gone.md\n");
@@ -162,7 +162,7 @@ describe("git の中で動かしたとき", () => {
     write(".gitignore", "/build\n.vercel\n");
     write("build/notes.md", "[壊れた](gone.md)");
     write(".vercel/output/x.js", "// 仕様: docs/old.md\n");
-    write("docs/muse/old.md", "[消えた](gone.md)");
+    write("docs/archive/old.md", "[消えた](gone.md)");
     write("docs/new.md", "[まだ足していない](gone.md)");
     expect(checkRepository(root)).toEqual(["docs/new.md:1 指す先がない: gone.md"]);
   });

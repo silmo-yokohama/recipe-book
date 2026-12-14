@@ -1,5 +1,5 @@
 # 記録として残すだけで、書式をそろえない
-docs/muse/
+docs/archive/
 # 自動で作られるもの
 package-lock.json
 next-env.d.ts

@@ -5,8 +5,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** 見ないフォルダ（根からの道筋）。muse は記録として残すだけで、中のリンクは当時のままにする */
-const IGNORED_PATHS = ["docs/muse"];
+/** 見ないフォルダ（根からの道筋）。archive は記録として残すだけで、中のリンクは当時のままにする */
+const IGNORED_PATHS = ["docs/archive"];
 /** git の外でたどるときに、どの深さでも見ないフォルダ。git の中では .gitignore が決める */
 const IGNORED_NAMES_OUTSIDE_GIT = new Set([".git", "node_modules"]);
 
