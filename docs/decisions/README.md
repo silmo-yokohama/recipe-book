@@ -37,21 +37,22 @@
 
 ## 一覧
 
-| 番号                                              | 題                                                                  | 状態                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [0001](0001-supabase-and-static-pages.md)         | レシピは Supabase に置き、画面は書き出しで作る                      | 決定（閲覧数の数え方は [0014](0014-count-every-view.md) で置き換え）     |
-| [0002](0002-step3-scope.md)                       | 手順 3 は 3 画面だけにする                                          | 決定                                                                     |
-| [0003](0003-pr-and-ai-review.md)                  | アプリの変更は PR にし、Routines の AI がレビューする               | 決定（動かす場所は 0008、きっかけは 0011、担当の回し方は 0015 で変えた） |
-| [0004](0004-specs-in-repo-current-only.md)        | 仕様書はリポジトリに置き、今の仕様だけを書く                        | 決定                                                                     |
-| [0005](0005-checks-and-tools.md)                  | 自動の検査と、そのための道具                                        | 決定                                                                     |
-| [0006](0006-kitchen-log-is-reference-only.md)     | kitchen-log は参考にとどめる                                        | 決定                                                                     |
-| [0007](0007-how-ai-handles-review-findings.md)    | AI レビューの指摘には、作業する AI が判断して対応する               | 決定（理由を返す場所は 0015 で足し、返信と報告は 0016 で変えた）         |
-| [0008](0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 決定                                                                     |
-| [0009](0009-hold-major-updates.md)                | 対応が追いつかない部品の大きい版上げは止める                        | 決定                                                                     |
-| [0010](0010-unit-notation-in-units-table.md)      | 分量の書き方は単位ごとに units テーブルで決める                     | 決定                                                                     |
-| [0011](0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 決定（手で流す入口は 0015 で足した）                                     |
-| [0012](0012-phase-stage-and-step-tip.md)          | 区切りはフェーズの stage に、手順の補足は tip に持つ                | 決定                                                                     |
-| [0013](0013-badges-by-opened-time.md)             | NEW と更新の印は、端末でサイトを開いた時刻で決める                  | 決定                                                                     |
-| [0014](0014-count-every-view.md)                  | 閲覧数は、料理の詳細を開くたびに数える                              | 決定                                                                     |
-| [0015](0015-review-roles-always-in-parallel.md)   | AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る     | 決定                                                                     |
-| [0016](0016-commit-bodies-and-finding-replies.md) | コミットに箇条書きの本文を書き、AI レビューの指摘にはすべて返信する | 決定                                                                     |
+| 番号                                              | 題                                                                  | 状態                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [0001](0001-supabase-and-static-pages.md)         | レシピは Supabase に置き、画面は書き出しで作る                      | 決定（閲覧数の数え方は [0014](0014-count-every-view.md) で置き換え）                                 |
+| [0002](0002-step3-scope.md)                       | 手順 3 は 3 画面だけにする                                          | 決定                                                                                                 |
+| [0003](0003-pr-and-ai-review.md)                  | アプリの変更は PR にし、Routines の AI がレビューする               | 決定（動かす場所は 0008、きっかけは 0011、担当の回し方は 0015 で変えた。共通の部分は 0017 で移した） |
+| [0004](0004-specs-in-repo-current-only.md)        | 仕様書はリポジトリに置き、今の仕様だけを書く                        | 決定                                                                                                 |
+| [0005](0005-checks-and-tools.md)                  | 自動の検査と、そのための道具                                        | 決定                                                                                                 |
+| [0006](0006-kitchen-log-is-reference-only.md)     | kitchen-log は参考にとどめる                                        | 決定                                                                                                 |
+| [0007](0007-how-ai-handles-review-findings.md)    | AI レビューの指摘には、作業する AI が判断して対応する               | 決定（理由を返す場所は 0015 で足し、返信と報告は 0016 で変えた）                                     |
+| [0008](0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 決定                                                                                                 |
+| [0009](0009-hold-major-updates.md)                | 対応が追いつかない部品の大きい版上げは止める                        | 決定                                                                                                 |
+| [0010](0010-unit-notation-in-units-table.md)      | 分量の書き方は単位ごとに units テーブルで決める                     | 決定                                                                                                 |
+| [0011](0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 決定（手で流す入口は 0015 で足した）                                                                 |
+| [0012](0012-phase-stage-and-step-tip.md)          | 区切りはフェーズの stage に、手順の補足は tip に持つ                | 決定                                                                                                 |
+| [0013](0013-badges-by-opened-time.md)             | NEW と更新の印は、端末でサイトを開いた時刻で決める                  | 決定                                                                                                 |
+| [0014](0014-count-every-view.md)                  | 閲覧数は、料理の詳細を開くたびに数える                              | 決定                                                                                                 |
+| [0015](0015-review-roles-always-in-parallel.md)   | AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る     | 決定                                                                                                 |
+| [0016](0016-commit-bodies-and-finding-replies.md) | コミットに箇条書きの本文を書き、AI レビューの指摘にはすべて返信する | 決定                                                                                                 |
+| [0017](0017-shared-ai-review-repository.md)       | AI レビューの共通の部分を、共通のリポジトリ ai-review に移す        | 決定                                                                                                 |
