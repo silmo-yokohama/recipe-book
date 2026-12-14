@@ -17,7 +17,7 @@
 ## SilMo さんの OK
 
 <!--
-マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは docs/development/workflow.md の「マージの条件」にある。迷ったら「要る」にする。
+マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは、共通の決まり（ai-review の rules/approval.md の「OK が要る変更」）と、docs/development/workflow.md の「OK が要る変更の当てはめ」にある。迷ったら「要る」にする。
 要るときは、一覧のどれに当たるかを書く。
 -->
 
@@ -36,7 +36,7 @@ SilMo さんが受け入れてよいと言ったものだけを残してマー�
 
 - [ ] `npm run check` が手元で通る
 - [ ] 仕様が変わるなら、`docs/specs` を同じ PR で直した（今の仕様だけを書き、古い仕様は消した）
-- [ ] 決定記録の書く基準（`docs/decisions/README.md`）に当たる決定があれば、`docs/decisions` に決定記録を足した
+- [ ] 決定記録の書く基準（ai-review の rules/docs.md）に当たる決定があれば、`docs/decisions` に決定記録を足した
 - [ ] 新しいコードのファイルの頭に `// 仕様:` の行がある
 - [ ] 決まりの層と読み出しの層の変更に、テストを足した
 - [ ] データベースを変えるなら、migration を足し、データの仕様と ER 図を直し、型を作り直した

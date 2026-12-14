@@ -1,58 +1,23 @@
 # 決定記録
 
-なぜそう決めたかを、1 つの決定につき 1 つのファイルで残す。ここでの会話を知らない人や AI が、あとから背景を追えるようにするための置き場所。
+なぜそう決めたかを、1 つの決定につき 1 つのファイルで残す。書く基準、置き方、決まり、書き方は、共通の [決定記録](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#決定記録) にある。
+
+共通の決まりと AI レビューの決定は [ai-review の決定記録](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions/README.md) に書く。ここには、このリポジトリだけの決定だけを書く。
 
 ## 書く基準
 
-決定記録を書くのは、次のどれかに当たる決定だけにする。
-
-- 仕様、作り、進め方の方針について、筋の違う案を比べて選んだ（同じ方針の中で、書き方や手順の細部を選んだものは含まない）
-- 理由が長く、PR の本文の一文では追いにくい。たとえば、背景や比べた事情が多い
-- 戻すと手間やお金が大きくかかる。たとえば、データベースの形、使うサービス、画面で動く部品
-
-当たらない手直し（言葉の直し、手順の細かい足し引き、コミットや返信の書き方の決まりなど）は、決まりの文書や仕様書を直すだけにし、理由は PR の本文に書く。理由は PR と git の履歴で追える。
-
-開発リポジトリで共有する AI レビューの手順、ワークフロー、指摘への応え方の決定は、共通のリポジトリの [ai-review の決めたこと](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions.md) に書く。このリポジトリには、このリポジトリだけの部分（観点の [`.github/ai-review.md`](../../.github/ai-review.md)、ラベル、きっかけ）の決定だけを書く。
+共通の [書く基準](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#書く基準) のとおり。
 
 ## 決まり
 
-- 記録は、下の一覧の分類のディレクトリに置く。分類はディレクトリだけで表し、ファイルの中には書かない
-- ファイル名は `番号-内容.md`。番号は 4 けたで、分類をまたいで通しにし、前の番号の次を使う
-- どの分類か迷う決定は、いちばん影響の大きい分類に置き、ほかの分類に関わることは本文の背景に書く
-- 一度マージした記録は書き換えない。誤字と、フロントマターの `status` と `changed_by` だけは直してよい（例外として、[0022](process/0022-decision-records-by-category.md) で、すべての記録を今の置き場所と書き方に移した。中身は変えていない）
-- 決定の一部を変えるときは、新しい記録を書き、古い記録の `status` を `一部変更`、`changed_by` に新しい番号を足す。すべてを変えるときは `置き換え` にする。何を変えたかは新しい記録に書く
-- 分類を変えたいときも、ファイルは動かさない。リンクが切れるため。新しい分類で新しい記録を書き、古い記録を `置き換え` にする
-- 仕様書には今の仕様だけを書く。変わった理由と前の形は、書く基準に当たればここに、当たらなければ PR の本文に書く
-- 新しい記録を書いたら、下の一覧の分類の表に足し、「今の形」に今の仕様書や決まりの文書を書く。一覧の「状態」は、フロントマターの `status` と `changed_by` と同じにする（`一部変更（0014）` のように、番号は「、」で区切る）
-- フロントマター、置き場所、番号、一覧が食い違っていないかは、`npm run check:docs` が確かめる
+共通の決まりに足す、このリポジトリだけの決まり。
 
-## 書き方
-
-```markdown
----
-status: 決定 # 決定 / 一部変更 / 置き換え
-changed_by: ["0023"] # 一部変更と置き換えのときだけ。変えた記録の番号
-date: 2026-12-14 # 決めた日
----
-
-# 番号. 題
-
-## 背景
-
-何に困っていて、何を決める必要があったか。
-
-## 決定
-
-何に決めたか。
-
-## ほかの案
-
-比べた案と、選ばなかった理由。
-
-## 結果
-
-この決定で、何がよくなり、何をあきらめたか。
-```
+- 分野のフォルダは、下の一覧の 5 つ（`spec/`、`tech/`、`ops/`、`process/`、`review/`）。`review/` には、このリポジトリだけの AI レビューの部分（観点の [`.github/ai-review.md`](../../.github/ai-review.md)、ラベル、きっかけ）の決定だけを書く
+- どの分野か迷う決定は、いちばん影響の大きい分野に置き、ほかの分野に関わることは本文の背景に書く
+- 分野を変えたいときも、ファイルは動かさない。リンクが切れるため。新しい分野で新しい記録を書き、古い記録を置き換えにする
+- 一覧の「状態」は、記録の先頭の `状態` と同じ文字にする
+- 置き場所、先頭の書き方、番号、`状態` と `変えた記録` の両側のつながり、一覧が食い違っていないかは、`npm run check:docs`（[scripts/check-decisions.mjs](../../scripts/check-decisions.mjs)）が確かめる
+- 例外として、[0022](process/0022-decision-records-by-category.md) ですべての記録を今の置き場所に、[0023](process/0023-follow-shared-development-rules.md) で先頭を今の書き方に移した。中身は変えていない
 
 ## 一覧
 
@@ -92,25 +57,26 @@ date: 2026-12-14 # 決めた日
 
 誰が何を決めるか、文書をどこに書くかなど、開発の進め方の決定。
 
-| 番号                                                 | 題                                                                 | 状態             | 今の形                                                                                                                                         |
-| ---------------------------------------------------- | ------------------------------------------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0004](process/0004-specs-in-repo-current-only.md)   | 仕様書はリポジトリに置き、今の仕様だけを書く                       | 一部変更（0020） | [仕様書の決まり](../README.md#仕様書の決まり)                                                                                                  |
-| [0018](process/0018-docs-layout-as-model.md)         | 文書の置き方を、ほかの開発リポジトリの見本にする                   | 決定             | [文書の地図](../README.md)                                                                                                                     |
-| [0019](process/0019-ai-merges-when-ready.md)         | マージの条件がそろったら、作業する AI がマージする                 | 一部変更（0021） | [マージの条件](../development/workflow.md#マージの条件)                                                                                        |
-| [0020](process/0020-decision-records-criteria.md)    | 決定記録は書く基準に当たるものだけにし、一覧で今の形を指す         | 一部変更（0022） | この文書                                                                                                                                       |
-| [0021](process/0021-narrow-what-needs-silmo-ok.md)   | SilMo さんの OK を、SilMo さんにしか決められない変更に絞る         | 決定             | [マージの条件](../development/workflow.md#マージの条件)、[SilMo さんに OK を頼むとき](../development/ai-conduct.md#silmo-さんに-ok-を頼むとき) |
-| [0022](process/0022-decision-records-by-category.md) | 決定記録を分類ごとのディレクトリに分け、状態をフロントマターに持つ | 決定             | この文書                                                                                                                                       |
+| 番号                                                    | 題                                                                 | 状態                   | 今の形                                                                                                                                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0004](process/0004-specs-in-repo-current-only.md)      | 仕様書はリポジトリに置き、今の仕様だけを書く                       | 一部変更（0020）       | [共通: 仕様書の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#仕様書の決まり)                                                                                  |
+| [0018](process/0018-docs-layout-as-model.md)            | 文書の置き方を、ほかの開発リポジトリの見本にする                   | 一部変更（0023）       | [文書の地図](../README.md)                                                                                                                                                                |
+| [0019](process/0019-ai-merges-when-ready.md)            | マージの条件がそろったら、作業する AI がマージする                 | 一部変更（0021）       | [共通: マージの条件](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#マージの条件)                                                                                  |
+| [0020](process/0020-decision-records-criteria.md)       | 決定記録は書く基準に当たるものだけにし、一覧で今の形を指す         | 一部変更（0022、0023） | [共通: 決定記録](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#決定記録)                                                                                              |
+| [0021](process/0021-narrow-what-needs-silmo-ok.md)      | SilMo さんの OK を、SilMo さんにしか決められない変更に絞る         | 一部変更（0023）       | [共通: OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更)、[OK が要る変更の当てはめ](../development/workflow.md#ok-が要る変更の当てはめ) |
+| [0022](process/0022-decision-records-by-category.md)    | 決定記録を分類ごとのディレクトリに分け、状態をフロントマターに持つ | 一部変更（0023）       | この文書                                                                                                                                                                                  |
+| [0023](process/0023-follow-shared-development-rules.md) | 開発の共通の決まりに従い、このリポジトリには当てはめだけを置く     | 決定                   | [共通の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/README.md)、[変更の進め方](../development/workflow.md)                                                           |
 
 ### AI レビュー（`review/`）
 
-AI レビューの決定。共通の部分の今の形は [ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md) にあり、そのあとの決定は [ai-review の決めたこと](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions.md) に書く。ここにある記録は、共通のリポジトリに移す前に、このリポジトリで決めたもの。
+AI レビューの決定。共通の部分の今の形は [ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md) にあり、そのあとの決定は [ai-review の決定記録](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions/README.md) に書く。ここにある記録は、共通のリポジトリに移す前に、このリポジトリで決めたもの。
 
-| 番号                                                     | 題                                                                  | 状態                                     | 今の形                                                                                                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0003](review/0003-pr-and-ai-review.md)                  | アプリの変更は PR にし、Routines の AI がレビューする               | 一部変更（0008、0011、0015、0017、0019） | [2つの入口](../development/workflow.md#2つの入口)、[AI レビュー](../development/review.md)                                                   |
-| [0007](review/0007-how-ai-handles-review-findings.md)    | AI レビューの指摘には、作業する AI が判断して対応する               | 一部変更（0015、0016、0017）             | [AI レビューの指摘を受けたとき](../development/ai-conduct.md#ai-レビューの指摘を受けたとき)                                                  |
-| [0008](review/0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 一部変更（0017）                         | [AI レビュー](../development/review.md)                                                                                                      |
-| [0011](review/0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 一部変更（0015、0017）                   | [AI レビュー](../development/review.md)                                                                                                      |
-| [0015](review/0015-review-roles-always-in-parallel.md)   | AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る     | 一部変更（0017）                         | [AI レビュー](../development/review.md)                                                                                                      |
-| [0016](review/0016-commit-bodies-and-finding-replies.md) | コミットに箇条書きの本文を書き、AI レビューの指摘にはすべて返信する | 一部変更（0017）                         | [コミット](../development/workflow.md#コミット)、[AI レビューの指摘を受けたとき](../development/ai-conduct.md#ai-レビューの指摘を受けたとき) |
-| [0017](review/0017-shared-ai-review-repository.md)       | AI レビューの共通の部分を、共通のリポジトリ ai-review に移す        | 決定                                     | [AI レビュー](../development/review.md)                                                                                                      |
+| 番号                                                     | 題                                                                  | 状態                                     | 今の形                                                                                                                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0003](review/0003-pr-and-ai-review.md)                  | アプリの変更は PR にし、Routines の AI がレビューする               | 一部変更（0008、0011、0015、0017、0019） | [変更の入口](../development/workflow.md#変更の入口)、[AI レビュー](../development/review.md)                                                                                                              |
+| [0007](review/0007-how-ai-handles-review-findings.md)    | AI レビューの指摘には、作業する AI が判断して対応する               | 一部変更（0015、0016、0017）             | [共通: 指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)                                                                                                   |
+| [0008](review/0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 一部変更（0017）                         | [AI レビュー](../development/review.md)                                                                                                                                                                   |
+| [0011](review/0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 一部変更（0015、0017）                   | [AI レビュー](../development/review.md)                                                                                                                                                                   |
+| [0015](review/0015-review-roles-always-in-parallel.md)   | AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る     | 一部変更（0017）                         | [AI レビュー](../development/review.md)                                                                                                                                                                   |
+| [0016](review/0016-commit-bodies-and-finding-replies.md) | コミットに箇条書きの本文を書き、AI レビューの指摘にはすべて返信する | 一部変更（0017）                         | [共通: コミット](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#コミット)、[共通: 指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) |
+| [0017](review/0017-shared-ai-review-repository.md)       | AI レビューの共通の部分を、共通のリポジトリ ai-review に移す        | 決定                                     | [AI レビュー](../development/review.md)                                                                                                                                                                   |

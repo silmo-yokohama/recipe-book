@@ -9,17 +9,22 @@ const DECISIONS_DIR = "docs/decisions";
 const INDEX_FILE = `${DECISIONS_DIR}/README.md`;
 /** 分類のディレクトリ。README の一覧の見出しにも `spec/` のように同じ名前を書く */
 export const CATEGORIES = ["spec", "tech", "ops", "process", "review"];
-/** 記録の状態。一部変更と置き換えには changed_by が要る */
-const STATUS = { decided: "決定", partlyChanged: "一部変更", replaced: "置き換え" };
-const STATUSES = new Set(Object.values(STATUS));
-const KEYS = new Set(["status", "changed_by", "date"]);
+/** フロントマターの項目。どれも 1 行で書き、すべて要る */
+const KEY = { status: "状態", date: "日付", changes: "変えた記録" };
+const KEYS = new Set(Object.values(KEY));
 /** 記録の番号。4 けた */
 const NUMBER = String.raw`\d{4}`;
 const FILE_NAME = new RegExp(String.raw`^(${NUMBER})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$`);
 const TITLE = new RegExp(String.raw`^# (${NUMBER})\. (.+)$`);
 const FIRST_HEADING = /^# .*$/m;
 const INDEX_ROW = new RegExp(String.raw`^\|\s*\[(${NUMBER})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|`);
-const ONLY_NUMBER = new RegExp(`^${NUMBER}$`);
+/** 状態。決定、一部変更（番号）、置き換え（番号）。番号はこの記録を変えた新しい記録で、「、」で区切る */
+const STATUS = new RegExp(
+  String.raw`^(?:決定|(?:一部変更|置き換え)（(${NUMBER}(?:、${NUMBER})*)）)$`,
+);
+/** 変えた記録。なし、または、この記録が変えた古い記録の番号をカンマで区切る */
+const NONE = "なし";
+const CHANGES = new RegExp(String.raw`^${NUMBER}(?:,\s*${NUMBER})*$`);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -29,61 +34,58 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  *   number: string,
  *   category: string,
  *   title: string | null,
- *   statusLabel: string | null,
- *   changedBy: string[] | undefined,
+ *   status: string | null,
+ *   changedBy: string[] | null,
+ *   changes: string[] | null,
  * }} DecisionRecord
  * file はリポジトリの根から、relativePath は docs/decisions/ からの道筋。
- * title と statusLabel は、記録の側に問題があって決められないとき null にし、一覧のその欄は確かめない
+ * changedBy は状態に書いた、この記録を変えた新しい記録。changes は変えた記録に書いた、この記録が変えた古い記録。
+ * title、status、changedBy、changes は、記録の側に問題があって決められないとき null にし、ほかの記録や一覧と比べない
  */
 
 /**
- * 決定記録のフロントマターを読む。値は 1 行で書き、行頭か空白のあとの `#` から後ろは注釈として読まない。
- * changed_by は `["0014"]` のような JSON の配列で書く。Prettier が長い配列を複数行に折ったものも読む。
+ * 決定記録のフロントマターを読む。項目は「名前: 値」の 1 行で書く。
  * @param {string} text ファイルの中身
- * @returns {{ data: Record<string, unknown>, body: string } | { error: string }}
+ * @returns {{ data: Record<string, string>, body: string } | { error: string }}
  */
 export function parseFrontMatter(text) {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
   if (!match) return { error: "先頭にフロントマター（--- で囲んだ行）がありません" };
-  /** @type {Record<string, unknown>} */
+  /** @type {Record<string, string>} */
   const data = {};
-  const lines = match[1].split("\n");
-  for (let index = 0; index < lines.length; index++) {
-    const raw = lines[index];
-    const line = withoutComment(raw);
+  for (const raw of match[1].split("\n")) {
+    const line = raw.trim();
     if (line === "") continue;
-    const pair = /^([a-z_]+):\s*(.*)$/.exec(line);
+    const pair = /^([^\s:]+):\s*(.*)$/.exec(line);
     if (!pair) return { error: `フロントマターの行が読めません: ${raw}` };
-    const [, key] = pair;
-    let value = pair[2];
+    const [, key, value] = pair;
     if (!KEYS.has(key)) return { error: `フロントマターに知らない項目があります: ${key}` };
     if (key in data) return { error: `フロントマターの ${key} が 2 回あります` };
-    if (key !== "changed_by") {
-      data[key] = value;
-      continue;
-    }
-    // 折られた配列は、] の行までをつなぐ
-    if (value === "" || (value.startsWith("[") && !value.endsWith("]"))) {
-      while (!value.endsWith("]") && index + 1 < lines.length) {
-        value += withoutComment(lines[++index]);
-      }
-    }
-    try {
-      data[key] = JSON.parse(value.replace(/,\s*]$/, "]"));
-    } catch {
-      return { error: `changed_by は ["0014"] のような配列で書きます: ${value}` };
-    }
+    data[key] = value.trim();
   }
   return { data, body: text.slice(match[0].length) };
 }
 
 /**
- * 一覧の「状態」の欄に書く文字。例: 一部変更（0014、0017）
+ * 状態から、この記録を変えた新しい記録の番号を読む。
  * @param {string} status
- * @param {string[] | undefined} changedBy
+ * @returns {string[] | null} 決定なら空の配列。形が違えば null
  */
-export function statusLabel(status, changedBy) {
-  return changedBy && changedBy.length > 0 ? `${status}（${changedBy.join("、")}）` : status;
+export function changedByOf(status) {
+  const match = STATUS.exec(status);
+  if (!match) return null;
+  return match[1] ? match[1].split("、") : [];
+}
+
+/**
+ * 変えた記録から、この記録が変えた古い記録の番号を読む。
+ * @param {string} changes
+ * @returns {string[] | null} なしなら空の配列。形が違えば null
+ */
+export function changesOf(changes) {
+  if (changes === NONE) return [];
+  if (!CHANGES.test(changes)) return null;
+  return changes.split(",").map((item) => item.trim());
 }
 
 /**
@@ -142,7 +144,7 @@ export function checkDecisions(root) {
     records.set(place.number, { ...place, ...fields.record });
   }
 
-  problems.push(...checkChangedByRefs(records, located));
+  problems.push(...checkLinks(records, located));
   problems.push(...checkIndex(root, records, located));
   return problems;
 }
@@ -181,20 +183,21 @@ function locateRecord(file, located) {
  * フロントマターの項目と、最初の見出しを確かめる。
  * @param {string} file
  * @param {string} number
- * @param {{ data: Record<string, unknown>, body: string }} parsed
+ * @param {{ data: Record<string, string>, body: string }} parsed
  */
 function checkFields(file, number, { data, body }) {
   const problems = [];
-  const status = String(data.status ?? "");
-  const validStatus = STATUSES.has(status);
-  if (!validStatus) {
-    problems.push(`${file}:1 status は ${[...STATUSES].join("、")} のどれかにします`);
+  for (const key of KEYS) {
+    if (!(key in data)) problems.push(`${file}:1 フロントマターに ${key} がありません`);
   }
-  if (typeof data.date !== "string" || !isValidDate(data.date)) {
-    problems.push(`${file}:1 date は 2026-12-14 のような実在する日付にします`);
+  const status = data[KEY.status];
+  const changedBy = readRefs(file, number, KEY.status, status, changedByOf);
+  const changes = readRefs(file, number, KEY.changes, data[KEY.changes], changesOf);
+  const date = data[KEY.date];
+  if (date !== undefined && !isValidDate(date)) {
+    problems.push(`${file}:1 ${KEY.date} は 2026-12-14 のような実在する日付にします`);
   }
-  const changedBy = checkChangedBy(file, status, data.changed_by);
-  problems.push(...changedBy.problems);
+  problems.push(...changedBy.problems, ...changes.problems);
   const title = TITLE.exec(FIRST_HEADING.exec(body)?.[0] ?? "");
   if (!title || title[1] !== number) {
     problems.push(`${file} 最初の見出しは「# ${number}. 題」にします`);
@@ -203,66 +206,83 @@ function checkFields(file, number, { data, body }) {
     problems,
     record: {
       title: title ? title[2].trim() : null,
-      statusLabel: validStatus && changedBy.ok ? statusLabel(status, changedBy.value) : null,
+      status: changedBy.value ? status : null,
       changedBy: changedBy.value,
+      changes: changes.value,
     },
   };
 }
 
+/** 状態と変えた記録の形が違うときの知らせ */
+const FORMAT = {
+  [KEY.status]: `${KEY.status} は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします`,
+  [KEY.changes]: `${KEY.changes} は ${NONE} か、0003, 0007 のようにカンマで区切った 4 けたの番号にします`,
+};
+
 /**
- * changed_by の形と、status との組み合わせを確かめる。
+ * 状態か変えた記録の番号を読み、形、重なり、前後を確かめる。
+ * 状態にはこの記録より後の番号を、変えた記録には前の番号を書く。
  * @param {string} file
- * @param {string} status
- * @param {unknown} changedBy
- * @returns {{ problems: string[], ok: boolean, value: string[] | undefined }}
- *   value は形の正しい、重なりのない番号の配列。ok は status との組み合わせまで正しいとき true
+ * @param {string} number この記録の番号
+ * @param {string} key KEY.status か KEY.changes
+ * @param {string | undefined} text フロントマターの値。ないときは何も確かめない（ないことは別に知らせる）
+ * @param {(text: string) => string[] | null} parse
+ * @returns {{ problems: string[], value: string[] | null }} value は問題がないときだけの番号の配列
  */
-function checkChangedBy(file, status, changedBy) {
+function readRefs(file, number, key, text, parse) {
+  if (text === undefined) return { problems: [], value: null };
+  const numbers = parse(text);
+  if (numbers === null) return { problems: [`${file}:1 ${FORMAT[key]}`], value: null };
   const problems = [];
-  if (status === STATUS.decided && changedBy !== undefined) {
-    problems.push(`${file}:1 status が ${STATUS.decided} のときは changed_by を書きません`);
+  if (new Set(numbers).size !== numbers.length) {
+    problems.push(`${file}:1 ${key} に同じ番号が重なっています`);
   }
-  if ((status === STATUS.partlyChanged || status === STATUS.replaced) && changedBy === undefined) {
-    problems.push(`${file}:1 status が ${status} のときは changed_by に変えた記録の番号を書きます`);
+  const newer = key === KEY.status;
+  for (const other of numbers) {
+    if (newer ? other <= number : other >= number) {
+      problems.push(
+        `${file}:1 ${key} には、この記録より${newer ? "後" : "前"}の番号を書きます（${other}）`,
+      );
+    }
   }
-  const wellFormed =
-    Array.isArray(changedBy) &&
-    changedBy.length > 0 &&
-    changedBy.every((item) => typeof item === "string" && ONLY_NUMBER.test(item));
-  if (changedBy !== undefined && !wellFormed) {
-    problems.push(`${file}:1 changed_by は ["0014"] のような、4 けたの番号の文字の配列にします`);
-  }
-  const unique = wellFormed && new Set(changedBy).size === changedBy.length;
-  if (wellFormed && !unique) {
-    problems.push(`${file}:1 changed_by に同じ番号が重なっています`);
-  }
-  return {
-    problems,
-    ok: problems.length === 0,
-    value: unique ? /** @type {string[]} */ (changedBy) : undefined,
-  };
+  return { problems, value: problems.length === 0 ? numbers : null };
 }
 
 /**
- * changed_by が、この記録より後の、ある記録を指しているかを確かめる。
+ * 状態と変えた記録が指す記録があるか、両側の書き方が合っているかを確かめる。
+ * 古い記録の状態が新しい記録を指していれば、新しい記録の変えた記録も古い記録を指す。逆も同じ。
  * @param {Map<string, DecisionRecord>} records
  * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む
  */
-function checkChangedByRefs(records, located) {
+function checkLinks(records, located) {
+  /** 片側の項目と、向こう側で同じつながりを書く項目 */
+  const sides = [
+    { key: KEY.status, refs: changedByIn, backKey: KEY.changes, back: changesIn },
+    { key: KEY.changes, refs: changesIn, backKey: KEY.status, back: changedByIn },
+  ];
   const problems = [];
   for (const [number, record] of records) {
-    for (const other of record.changedBy ?? []) {
-      if (!located.has(other)) {
-        problems.push(`${record.file}:1 changed_by の ${other} の記録がありません`);
-      } else if (other <= number) {
-        problems.push(
-          `${record.file}:1 changed_by には、この記録より後の番号を書きます（${other}）`,
-        );
+    for (const { key, refs, backKey, back } of sides) {
+      for (const other of refs(record) ?? []) {
+        const theirs = records.get(other);
+        const backRefs = theirs ? back(theirs) : null;
+        if (!located.has(other)) {
+          problems.push(`${record.file}:1 ${key} の ${other} の記録がありません`);
+        } else if (theirs && backRefs && !backRefs.includes(number)) {
+          problems.push(
+            `${theirs.file}:1 ${backKey} に ${number} を書きます（${number} の ${key} が ${other} を指しています）`,
+          );
+        }
       }
     }
   }
   return problems;
 }
+
+/** @param {DecisionRecord} record */
+const changedByIn = (record) => record.changedBy;
+/** @param {DecisionRecord} record */
+const changesIn = (record) => record.changes;
 
 /**
  * README の一覧が、記録のファイルと食い違っていないかを確かめる。
@@ -301,21 +321,14 @@ function checkIndex(root, records, located) {
     if (record.title !== null && row.title !== record.title) {
       problems.push(`${at} ${row.number} の題を記録の見出しと同じにします（${record.title}）`);
     }
-    if (record.statusLabel !== null && row.status !== record.statusLabel) {
-      problems.push(
-        `${at} ${row.number} の状態をフロントマターと同じにします（${record.statusLabel}）`,
-      );
+    if (record.status !== null && row.status !== record.status) {
+      problems.push(`${at} ${row.number} の状態をフロントマターと同じにします（${record.status}）`);
     }
   }
   for (const [number, record] of records) {
     if (!seen.has(number)) problems.push(`${record.file} ${number} が一覧にありません`);
   }
   return problems;
-}
-
-/** 行から `#` の注釈を外す。行頭か空白のあとの # から後ろを外し、値の中の前に空白のない # は残す */
-function withoutComment(line) {
-  return line.replace(/(?:^|\s+)#.*$/, "").trim();
 }
 
 /** @param {string} text YYYY-MM-DD */

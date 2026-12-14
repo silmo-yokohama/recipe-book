@@ -1,30 +1,16 @@
-# 作業する AI の決まり
+# 作業する AI の決まり（recipe-book）
 
-このリポジトリでコードや文書を書く AI が守る所作。どのモデルが担当しても同じように動けるように、SilMo さんと決めたことをここに書きためる。
-
-変更の進め方そのものは [変更の進め方](workflow.md)、品質の決まりは [品質の決まり](quality.md) が正本。ここには、それを使って作業する AI がどう動くかだけを書く。
+作業する AI の役割と決定権は共通の [役割と決定権](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/roles.md) にある。ここには、このリポジトリだけのことを書く。
 
 ## 作り始める前
 
-- 保守性を第一にし、DRY の原則を守る。技術的負債が残らない設計を考えてから書き始める
-- [マージの条件](workflow.md#マージの条件) で SilMo さんの OK が要る変更になる作業は、作る前に、何をどう作るかのメモを SilMo さんに見せ、OK をもらう。それ以外の作業は、メモを見せずに作り始める
+- 共通の [作業する AI](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/roles.md#作業する-ai) のとおり。OK が要る変更かどうかは [OK が要る変更の当てはめ](workflow.md#ok-が要る変更の当てはめ) で見る
 - kitchen-log のコードは参考にとどめ、写さない（[決定記録 0006](../decisions/tech/0006-kitchen-log-is-reference-only.md)）
 
 ## SilMo さんに OK を頼むとき
 
-作る前のメモ、マージ、受け入れる警告など、SilMo さんに OK か NG を決めてもらうときは、その一通だけで決められるように書く。会話は流れていくので、前の発言を遡らないと分からない頼み方にしない。決まりだから一応聞く、という頼み方にもしない。
-
-- 最初の一文に、何の変更について決めてほしいかを言葉で書く。PR の番号だけにしない
-- SilMo さんに判断してほしい点を、1〜3 点に絞って書く。OK を出すと SilMo さんが何を引き受けるか（AI に任せること、残る心配、戻しにくいこと）を、具体的に書く
-- それぞれの点に、どうなると困るか、困ったときにどう戻すかを書く
-- OK のとき、NG のときに、それぞれ何が起きるかを書く
-- 作業する AI のおすすめと、その理由を書く
-- 画面が変わるときは、プレビューのどこを見ればよいかを書く
-
-判断してほしい点が書けないときは、頼む前に、本当に OK が要るかを [マージの条件](workflow.md#マージの条件) で見直す。
+共通の [OK の頼み方](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-の頼み方) のとおり。
 
 ## AI レビューの指摘を受けたとき
 
-開発リポジトリで共有する決まり [ai-review の指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) に従う。コミットメッセージの書き方は [コミット](workflow.md#コミット) に、警告を直さずに残すときの書き方とマージの条件は [PR の流れ](workflow.md#pr-の流れ) にある。
-
-決めた理由は [決定記録 0007](../decisions/review/0007-how-ai-handles-review-findings.md) と [0016](../decisions/review/0016-commit-bodies-and-finding-replies.md) にあり、共通のリポジトリに移した理由は [0017](../decisions/review/0017-shared-ai-review-repository.md) にある。
+共通の [指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) のとおり。
