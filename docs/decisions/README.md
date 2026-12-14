@@ -49,7 +49,7 @@
 | [0008](0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 決定（置き場所は 0017 で ai-review に移した）                                                           |
 | [0009](0009-hold-major-updates.md)                | 対応が追いつかない部品の大きい版上げは止める                        | 決定                                                                                                    |
 | [0010](0010-unit-notation-in-units-table.md)      | 分量の書き方は単位ごとに units テーブルで決める                     | 決定                                                                                                    |
-| [0011](0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 決定（手で流す入口は 0015 で足した）                                                                    |
+| [0011](0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 決定（手で流す入口は 0015 で足した。絞り込みは 0017 で ai-review に移した）                             |
 | [0012](0012-phase-stage-and-step-tip.md)          | 区切りはフェーズの stage に、手順の補足は tip に持つ                | 決定                                                                                                    |
 | [0013](0013-badges-by-opened-time.md)             | NEW と更新の印は、端末でサイトを開いた時刻で決める                  | 決定                                                                                                    |
 | [0014](0014-count-every-view.md)                  | 閲覧数は、料理の詳細を開くたびに数える                              | 決定                                                                                                    |

@@ -28,7 +28,7 @@
 
 共通の権限は [ai-review の README の権限](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#権限) にある。このリポジトリだけのこと:
 
-- 検査のコマンドとして `npm ci --ignore-scripts` と `npm run test:coverage` を使ってよい道具に足している（インストールスクリプトを動かさない `npm ci` だけを許す）。`npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）、Claude のトークン、AWS の一時的な鍵（1 時間で切れ、トークンのパラメータを読むことしかできない）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- 検査のコマンドとして `npm ci --ignore-scripts` と `npm run test:coverage` を使ってよい道具に足している（`npm ci` は、インストールスクリプトを動かさないこの形だけを、後ろに何も足さない完全一致で許す。`npm run test:coverage` は前方一致なので後ろに引数を足せるが、どちらにしても PR のコードを動かすので、下の理由で受け入れている）。`npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）、Claude のトークン、AWS の一時的な鍵（1 時間で切れ、トークンのパラメータを読むことしかできない）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
 - PR の中で呼び出し口を書き換えると、その PR のレビューは書き換えた設定（`uses:` の参照先、`extra-allowed-tools`）で動く。これも同じ理由で受け入れている
 - PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
 

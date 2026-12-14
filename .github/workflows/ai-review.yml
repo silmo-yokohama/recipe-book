@@ -28,4 +28,4 @@ jobs:
     with:
       label: app-change
       # .github/ai-review.md の検査のコマンドを流すための道具
-      extra-allowed-tools: Bash(npm ci --ignore-scripts:*),Bash(npm run test:coverage:*)
+      extra-allowed-tools: Bash(npm ci --ignore-scripts),Bash(npm run test:coverage:*)
