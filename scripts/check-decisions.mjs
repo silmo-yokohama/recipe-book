@@ -1,5 +1,6 @@
 // 仕様: docs/decisions/README.md#決まり
-// 決定記録の置き場所、フロントマター、番号、一覧が食い違っていないかを確かめる。
+// 決定記録の書き方の正本は、共通の決まり https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#決定記録
+// 決定記録の置き場所、フロントマター、番号、両側のつながり、一覧が食い違っていないかを確かめる。
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { listFiles } from "./lib/files.mjs";
@@ -7,7 +8,7 @@ import { runCheck } from "./lib/run-check.mjs";
 
 const DECISIONS_DIR = "docs/decisions";
 const INDEX_FILE = `${DECISIONS_DIR}/README.md`;
-/** 分類のディレクトリ。README の一覧の見出しにも `spec/` のように同じ名前を書く */
+/** 分野のフォルダ。README の一覧の見出しにも `spec/` のように同じ名前を書く */
 export const CATEGORIES = ["spec", "tech", "ops", "process", "review"];
 /** フロントマターの項目。どれも 1 行で書き、すべて要る */
 const KEY = { status: "状態", date: "日付", changes: "変えた記録" };
@@ -18,14 +19,20 @@ const FILE_NAME = new RegExp(String.raw`^(${NUMBER})-[a-z0-9]+(?:-[a-z0-9]+)*\.m
 const TITLE = new RegExp(String.raw`^# (${NUMBER})\. (.+)$`);
 const FIRST_HEADING = /^# .*$/m;
 const INDEX_ROW = new RegExp(String.raw`^\|\s*\[(${NUMBER})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|`);
-/** 状態。決定、一部変更（番号）、置き換え（番号）。番号はこの記録を変えた新しい記録で、「、」で区切る */
+/** 状態の語。一部変更と置き換えには、この記録を変えた新しい記録の番号を（）に書く */
+const STATUS_WORD = { decided: "決定", partlyChanged: "一部変更", replaced: "置き換え" };
+/** 状態の（）の中で番号を区切る文字 */
+const STATUS_SEPARATOR = "、";
 const STATUS = new RegExp(
-  String.raw`^(?:決定|(?:一部変更|置き換え)（(${NUMBER}(?:、${NUMBER})*)）)$`,
+  String.raw`^(?:${STATUS_WORD.decided}|(?:${STATUS_WORD.partlyChanged}|${STATUS_WORD.replaced})（(${NUMBER}(?:${STATUS_SEPARATOR}${NUMBER})*)）)$`,
 );
-/** 変えた記録。なし、または、この記録が変えた古い記録の番号をカンマで区切る */
+/** 変えた記録。なし、または、この記録が変えた古い記録の番号を区切り文字で並べる */
 const NONE = "なし";
-const CHANGES = new RegExp(String.raw`^${NUMBER}(?:,\s*${NUMBER})*$`);
+const CHANGES_SEPARATOR = ",";
+const CHANGES = new RegExp(String.raw`^${NUMBER}(?:${CHANGES_SEPARATOR}\s*${NUMBER})*$`);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** @typedef {"changedBy" | "changes"} RefName */
 
 /**
  * @typedef {{
@@ -74,7 +81,7 @@ export function parseFrontMatter(text) {
 export function changedByOf(status) {
   const match = STATUS.exec(status);
   if (!match) return null;
-  return match[1] ? match[1].split("、") : [];
+  return match[1] ? match[1].split(STATUS_SEPARATOR) : [];
 }
 
 /**
@@ -85,11 +92,34 @@ export function changedByOf(status) {
 export function changesOf(changes) {
   if (changes === NONE) return [];
   if (!CHANGES.test(changes)) return null;
-  return changes.split(",").map((item) => item.trim());
+  return changes.split(CHANGES_SEPARATOR).map((item) => item.trim());
 }
 
 /**
- * README の一覧の行を読む。行は「| [番号](分類/ファイル名) | 題 | 状態 | 今の形 |」の形。
+ * 番号でほかの記録を指す項目。同じつながりを、古い記録の状態と新しい記録の変えた記録の両側に書く。
+ * 名前は DecisionRecord の項目の名前、back は向こう側で同じつながりを書く項目の名前。
+ * newer は、この記録より後の番号を書くか（状態）、前の番号を書くか（変えた記録）。
+ * @type {Record<RefName, { key: string, parse: (text: string) => string[] | null, newer: boolean, format: string, back: RefName }>}
+ */
+const REFS = {
+  changedBy: {
+    key: KEY.status,
+    parse: changedByOf,
+    newer: true,
+    format: `${KEY.status} は ${STATUS_WORD.decided}、${STATUS_WORD.partlyChanged}（0014）、${STATUS_WORD.replaced}（${["0014", "0017"].join(STATUS_SEPARATOR)}） のどれかの形にします`,
+    back: "changes",
+  },
+  changes: {
+    key: KEY.changes,
+    parse: changesOf,
+    newer: false,
+    format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように区切った 4 けたの番号にします`,
+    back: "changedBy",
+  },
+};
+
+/**
+ * README の一覧の行を読む。行は「| [番号](分野/ファイル名) | 題 | 状態 | 今の形 |」の形。
  * @param {string} text README の中身
  * @returns {{ number: string, target: string, title: string, status: string, category: string | null, line: number }[]}
  */
@@ -160,13 +190,13 @@ function locateRecord(file, located) {
   const parts = relativePath.split("/");
   if (parts.length !== 2) {
     return {
-      problem: `${file} 決定記録は分類のディレクトリ（${CATEGORIES.join("、")}）に置きます`,
+      problem: `${file} 決定記録は分野のフォルダ（${CATEGORIES.join("、")}）に置きます`,
     };
   }
   const [category, name] = parts;
   if (!CATEGORIES.includes(category)) {
     return {
-      problem: `${file} 知らない分類のディレクトリです（${CATEGORIES.join("、")} のどれか）`,
+      problem: `${file} 知らない分野のフォルダです（${CATEGORIES.join("、")} のどれか）`,
     };
   }
   const nameMatch = FILE_NAME.exec(name);
@@ -191,8 +221,8 @@ function checkFields(file, number, { data, body }) {
     if (!(key in data)) problems.push(`${file}:1 フロントマターに ${key} がありません`);
   }
   const status = data[KEY.status];
-  const changedBy = readRefs(file, number, KEY.status, status, changedByOf);
-  const changes = readRefs(file, number, KEY.changes, data[KEY.changes], changesOf);
+  const changedBy = readRefs(file, number, REFS.changedBy, status);
+  const changes = readRefs(file, number, REFS.changes, data[KEY.changes]);
   const date = data[KEY.date];
   if (date !== undefined && !isValidDate(date)) {
     problems.push(`${file}:1 ${KEY.date} は 2026-12-14 のような実在する日付にします`);
@@ -213,31 +243,23 @@ function checkFields(file, number, { data, body }) {
   };
 }
 
-/** 状態と変えた記録の形が違うときの知らせ */
-const FORMAT = {
-  [KEY.status]: `${KEY.status} は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします`,
-  [KEY.changes]: `${KEY.changes} は ${NONE} か、0003, 0007 のようにカンマで区切った 4 けたの番号にします`,
-};
-
 /**
  * 状態か変えた記録の番号を読み、形、重なり、前後を確かめる。
  * 状態にはこの記録より後の番号を、変えた記録には前の番号を書く。
  * @param {string} file
  * @param {string} number この記録の番号
- * @param {string} key KEY.status か KEY.changes
+ * @param {(typeof REFS)[RefName]} field
  * @param {string | undefined} text フロントマターの値。ないときは何も確かめない（ないことは別に知らせる）
- * @param {(text: string) => string[] | null} parse
  * @returns {{ problems: string[], value: string[] | null }} value は問題がないときだけの番号の配列
  */
-function readRefs(file, number, key, text, parse) {
+function readRefs(file, number, { key, parse, newer, format }, text) {
   if (text === undefined) return { problems: [], value: null };
   const numbers = parse(text);
-  if (numbers === null) return { problems: [`${file}:1 ${FORMAT[key]}`], value: null };
+  if (numbers === null) return { problems: [`${file}:1 ${format}`], value: null };
   const problems = [];
   if (new Set(numbers).size !== numbers.length) {
     problems.push(`${file}:1 ${key} に同じ番号が重なっています`);
   }
-  const newer = key === KEY.status;
   for (const other of numbers) {
     if (newer ? other <= number : other >= number) {
       problems.push(
@@ -255,22 +277,22 @@ function readRefs(file, number, key, text, parse) {
  * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む
  */
 function checkLinks(records, located) {
-  /** 片側の項目と、向こう側で同じつながりを書く項目 */
-  const sides = [
-    { key: KEY.status, refs: changedByIn, backKey: KEY.changes, back: changesIn },
-    { key: KEY.changes, refs: changesIn, backKey: KEY.status, back: changedByIn },
-  ];
   const problems = [];
   for (const [number, record] of records) {
-    for (const { key, refs, backKey, back } of sides) {
-      for (const other of refs(record) ?? []) {
-        const theirs = records.get(other);
-        const backRefs = theirs ? back(theirs) : null;
+    for (const [name, { key, back }] of /** @type {[RefName, (typeof REFS)[RefName]][]} */ (
+      Object.entries(REFS)
+    )) {
+      for (const other of record[name] ?? []) {
         if (!located.has(other)) {
           problems.push(`${record.file}:1 ${key} の ${other} の記録がありません`);
-        } else if (theirs && backRefs && !backRefs.includes(number)) {
+          continue;
+        }
+        // 向こうの記録が読めないか、向こうの項目の形が誤っていれば、そちらの知らせに任せる
+        const theirs = records.get(other);
+        const backRefs = theirs?.[back];
+        if (theirs && backRefs && !backRefs.includes(number)) {
           problems.push(
-            `${theirs.file}:1 ${backKey} に ${number} を書きます（${number} の ${key} が ${other} を指しています）`,
+            `${theirs.file}:1 ${REFS[back].key} に ${number} を書きます（${number} の ${key} が ${other} を指しています）`,
           );
         }
       }
@@ -278,11 +300,6 @@ function checkLinks(records, located) {
   }
   return problems;
 }
-
-/** @param {DecisionRecord} record */
-const changedByIn = (record) => record.changedBy;
-/** @param {DecisionRecord} record */
-const changesIn = (record) => record.changes;
 
 /**
  * README の一覧が、記録のファイルと食い違っていないかを確かめる。

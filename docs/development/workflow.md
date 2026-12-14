@@ -35,6 +35,7 @@
 - **migration:** `supabase/migrations/`
 - **依存の定義と lock、取り込みの設定:** `package.json` の依存（`dependencies`、`devDependencies`、`overrides`）、`package-lock.json`、`.npmrc`、[Dependabot の設定](../../.github/dependabot.yml) の `cooldown`
 - **CI のワークフローの外の部品の参照先:** `.github/workflows/` の `uses:`
+- **CI と AI レビューの設定:** [.gitleaks.toml](../../.gitleaks.toml)、`.github/workflows/` の `on:`、`permissions:`、`persist-credentials`、`npm ci` の `--ignore-scripts`、[ai-review.yml](../../.github/workflows/ai-review.yml) の `extra-allowed-tools`、[PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄
 - **アプリの設定:** `next.config.ts`
 - **守りが書いてある文書:** [コードの作り](../specs/architecture.md)、[レビューの前提](review-context.md)、[AI レビューへの案内](../../.github/ai-review.md)
 - **このリポジトリだけで足す項目:** なし

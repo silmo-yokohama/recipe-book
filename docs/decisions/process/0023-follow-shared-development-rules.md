@@ -19,8 +19,8 @@
 - 共通の決まりは写さず、`https://github.com/silmo-yokohama/ai-review/blob/v1/rules/…` で指す。このリポジトリには、共通の決まりの技術への当てはめ（OK が要る変更に当たる部品やファイル、検査のコマンド、データベースの変更の手順、部品の更新の設定、大きい版上げを止めている部品）と、このリポジトリだけの決まりだけを置く
 - 文書の形は、ai-review の [新しいプロジェクトのひな形](https://github.com/silmo-yokohama/ai-review/blob/v1/templates/project/README.md) にそろえる。新しいプロジェクトは、このリポジトリを写すのではなく、そのひな形から始める。このリポジトリは、ひな形を埋めた例として読む
 - Supabase の公開用の鍵を `src/data/supabase.ts` に置くことと、gitleaks にその値だけを見逃させることは、共通の [秘密](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#秘密) の決まりで SilMo さんの OK が要る。2026-12-15 に SilMo さんが OK を出し、今のまま残す
-- 決定記録の先頭は共通の書き方にそろえる。今までの 22 件の先頭も、一度だけ共通の書き方に移した。中身は変えていない。この移し替えは「一度マージした記録は書き換えない」の例外とする
-- 分類のディレクトリ（`spec/`、`tech/`、`ops/`、`process/`、`review/`）と、食い違いを確かめる検査（`npm run check:docs`）は残す
+- 決定記録の先頭は共通の書き方にそろえる。今までの 22 件の先頭も、一度だけ共通の書き方に移した。中身は変えていない。ただし、[0001](../tech/0001-supabase-and-static-pages.md) の日付に付けていた注釈（書いた日で、決めた日ではない）は、新しい先頭に注釈を書けないので、本文の背景に 1 文で移した。この移し替えは「一度マージした記録は書き換えない」の例外とする
+- 分野のフォルダ（`spec/`、`tech/`、`ops/`、`process/`、`review/`）と、食い違いを確かめる検査（`npm run check:docs`）は残す
 
 [0018](0018-docs-layout-as-model.md) の写し方の置き場所、[0020](0020-decision-records-criteria.md) の書く基準の置き場所、[0021](0021-narrow-what-needs-silmo-ok.md) の OK が要る変更の一覧の置き場所、[0022](0022-decision-records-by-category.md) のフロントマターの項目を、この形に変える。今の形は [変更の進め方](../../development/workflow.md) と [決定記録の README](../README.md) にある。
 
@@ -31,6 +31,7 @@
 
 ## 結果
 
+- 共通の [部品の取り込み](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#部品の取り込み) に従い、CI の `npm ci` にも `--ignore-scripts` を付ける。インストールスクリプトを持つ部品は、macOS だけで使う `fsevents` だけで、CI では入らないため、例外は要らない
 - 共通の決まりを直せば、このリポジトリにもそのまま効く。ai-review を直す PR はすべて SilMo さんの OK が要るので、OK が要る範囲がいつの間にかゆるむことはない
 - 作業する AI と AI レビューは、作業の前に共通の決まりも読む必要がある
 - 古い PR のコメントにある、決定記録の先頭の書き方は今と違う

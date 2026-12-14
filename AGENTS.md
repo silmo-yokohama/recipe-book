@@ -6,7 +6,7 @@
 
 ## 共通の決まり
 
-SilMo さんの開発リポジトリで共通の決まりは、非公開のリポジトリ [silmo-yokohama/ai-review の rules/](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/README.md) にある。作業の前に読む。このリポジトリの決まりと共通の決まりの関係は、共通の [各リポジトリとの関係](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/README.md#各リポジトリとの関係) のとおり。
+SilMo さんの開発リポジトリで共通の決まりは、非公開のリポジトリ [silmo-yokohama/ai-review の rules/](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/README.md) にある。作業の前に読む。このリポジトリの決まりと共通の決まりの関係は、共通の [各リポジトリとの関係](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/README.md#各リポジトリとの関係) のとおり。共通の決まりを読めないときは、作業を始めずに SilMo さんに伝える。
 
 ```bash
 gh api "repos/silmo-yokohama/ai-review/contents/rules/README.md?ref=v1" -H "Accept: application/vnd.github.raw"

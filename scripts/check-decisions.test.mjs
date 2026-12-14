@@ -77,7 +77,7 @@ describe("changesOf", () => {
 });
 
 describe("indexRowsOf", () => {
-  it("表の行を、直前の分類の見出しと一緒に読む", () => {
+  it("表の行を、直前の分野の見出しと一緒に読む", () => {
     const text = [
       "## 一覧",
       "### 仕様（`spec/`）",
@@ -134,7 +134,7 @@ describe("checkDecisions", () => {
 
   it("置き場所とファイル名の誤り、番号の重なり、読めないフロントマターを見つける", () => {
     write("docs/decisions/0001-top.md", record("0001", "直下", head("決定")));
-    write("docs/decisions/misc/0002-x.md", record("0002", "知らない分類", head("決定")));
+    write("docs/decisions/misc/0002-x.md", record("0002", "知らない分野", head("決定")));
     write("docs/decisions/spec/deep/0003-x.md", record("0003", "深い", head("決定")));
     write("docs/decisions/spec/4-Bad.md", record("0004", "名前", head("決定")));
     write("docs/decisions/spec/0005-a.md", record("0005", "A", head("決定")));
@@ -149,10 +149,10 @@ describe("checkDecisions", () => {
         "| [0004](tech/0004-e.md) | E | 一部変更（0006） | z |\n",
     );
     expect(checkDecisions(root())).toEqual([
-      "docs/decisions/0001-top.md 決定記録は分類のディレクトリ（spec、tech、ops、process、review）に置きます",
-      "docs/decisions/misc/0002-x.md 知らない分類のディレクトリです（spec、tech、ops、process、review のどれか）",
+      "docs/decisions/0001-top.md 決定記録は分野のフォルダ（spec、tech、ops、process、review）に置きます",
+      "docs/decisions/misc/0002-x.md 知らない分野のフォルダです（spec、tech、ops、process、review のどれか）",
       "docs/decisions/spec/4-Bad.md ファイル名は「4 けたの番号-英小文字とハイフン.md」にします",
-      "docs/decisions/spec/deep/0003-x.md 決定記録は分類のディレクトリ（spec、tech、ops、process、review）に置きます",
+      "docs/decisions/spec/deep/0003-x.md 決定記録は分野のフォルダ（spec、tech、ops、process、review）に置きます",
       "docs/decisions/tech/0005-b.md 番号 0005 が docs/decisions/spec/0005-a.md と重なっています",
       "docs/decisions/tech/0006-c.md:1 先頭にフロントマター（--- で囲んだ行）がありません",
       "docs/decisions/tech/0006-d.md 番号 0006 が docs/decisions/tech/0006-c.md と重なっています",
@@ -175,7 +175,7 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0001-a.md:1 日付 は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0001-a.md:1 状態 は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします",
       "docs/decisions/spec/0002-b.md:1 日付 は 2026-12-14 のような実在する日付にします",
-      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のようにカンマで区切った 4 けたの番号にします",
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
       "docs/decisions/spec/0003-c.md:1 フロントマターに 状態 がありません",
       "docs/decisions/spec/0003-c.md:1 フロントマターに 変えた記録 がありません",
       "docs/decisions/spec/0003-c.md:1 日付 は 2026-12-14 のような実在する日付にします",
@@ -187,6 +187,49 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0008-h.md 最初の見出しは「# 0008. 題」にします",
       "docs/decisions/spec/0009-i.md 最初の見出しは「# 0009. 題」にします",
       "docs/decisions/README.md 決定記録の一覧がありません",
+    ]);
+  });
+
+  it("日付だけの抜けは 1 件だけ知らせ、空の値はそれぞれの形の誤りとして知らせる", () => {
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", "状態: 決定\n変えた記録: なし"));
+    write("docs/decisions/spec/0002-b.md", record("0002", "B", "状態:\n日付:\n変えた記録:"));
+    write(
+      "docs/decisions/README.md",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 決定 | x |\n" +
+        "| [0002](spec/0002-b.md) | B | 決定 | y |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/spec/0001-a.md:1 フロントマターに 日付 がありません",
+      "docs/decisions/spec/0002-b.md:1 日付 は 2026-12-14 のような実在する日付にします",
+      "docs/decisions/spec/0002-b.md:1 状態 は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします",
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
+    ]);
+  });
+
+  it("状態に前の番号を、変えた記録に自分の番号を書いたときを見つける", () => {
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", head("決定")));
+    write("docs/decisions/spec/0010-j.md", record("0010", "J", head("一部変更（0001）", "0010")));
+    write(
+      "docs/decisions/README.md",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 決定 | x |\n" +
+        "| [0010](spec/0010-j.md) | J | 一部変更（0001） | y |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/spec/0010-j.md:1 状態 には、この記録より後の番号を書きます（0001）",
+      "docs/decisions/spec/0010-j.md:1 変えた記録 には、この記録より前の番号を書きます（0010）",
+    ]);
+  });
+
+  it("向こうの項目の形が誤っていれば、つながりの食い違いは重ねて知らせない", () => {
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0002）")));
+    write("docs/decisions/spec/0002-b.md", record("0002", "B", head("決定", "0001,")));
+    write(
+      "docs/decisions/README.md",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0002） | x |\n" +
+        "| [0002](spec/0002-b.md) | B | 決定 | y |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
     ]);
   });
 
@@ -210,7 +253,7 @@ describe("checkDecisions", () => {
     ]);
   });
 
-  it("一覧の載せ忘れ、ない記録、重なり、リンク、分類、題、状態の食い違いを見つける", () => {
+  it("一覧の載せ忘れ、ない記録、重なり、リンク、分野、題、状態の食い違いを見つける", () => {
     write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0002）")));
     write("docs/decisions/tech/0002-b.md", record("0002", "B", head("決定", "0001")));
     write("docs/decisions/tech/0003-c.md", record("0003", "C", head("決定")));
