@@ -18,7 +18,7 @@
 - `状態` の（）に番号を 2 つ以上書くときは、`一部変更（0022、0023）` のように「、」で区切る。共通の決まりに区切りの書き方がないため、ここで決める
 - 一覧の「状態」は、記録の先頭の `状態` と同じ文字にする
 - 置き場所、先頭の書き方、番号、`状態` と `変えた記録` の両側のつながり、一覧が食い違っていないかは、`npm run check:docs`（[scripts/check-decisions.mjs](../../scripts/check-decisions.mjs)）が確かめる
-- 例外として、[0022](process/0022-decision-records-by-category.md) ですべての記録を今の置き場所に、[0023](process/0023-follow-shared-development-rules.md) で先頭を今の書き方に移した。中身は変えていない
+- 例外として、[0022](process/0022-decision-records-by-category.md) ですべての記録を今の置き場所に、[0023](process/0023-follow-shared-development-rules.md) で先頭を今の書き方に移した。中身は変えていない。ただし、0001 の日付の注釈だけは、新しい先頭に書けないので本文に移した（0023 を参照）
 
 ## 一覧
 

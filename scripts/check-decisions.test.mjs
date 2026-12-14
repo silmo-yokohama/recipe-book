@@ -175,7 +175,7 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0001-a.md:1 日付 は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0001-a.md:1 状態 は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします",
       "docs/decisions/spec/0002-b.md:1 日付 は 2026-12-14 のような実在する日付にします",
-      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように「,」で区切った 4 けたの番号にします",
       "docs/decisions/spec/0003-c.md:1 フロントマターに 状態 がありません",
       "docs/decisions/spec/0003-c.md:1 フロントマターに 変えた記録 がありません",
       "docs/decisions/spec/0003-c.md:1 日付 は 2026-12-14 のような実在する日付にします",
@@ -202,7 +202,7 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/0001-a.md:1 フロントマターに 日付 がありません",
       "docs/decisions/spec/0002-b.md:1 日付 は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0002-b.md:1 状態 は 決定、一部変更（0014）、置き換え（0014、0017） のどれかの形にします",
-      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように「,」で区切った 4 けたの番号にします",
     ]);
   });
 
@@ -229,7 +229,7 @@ describe("checkDecisions", () => {
         "| [0002](spec/0002-b.md) | B | 決定 | y |\n",
     );
     expect(checkDecisions(root())).toEqual([
-      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように区切った 4 けたの番号にします",
+      "docs/decisions/spec/0002-b.md:1 変えた記録 は なし か、0003, 0007 のように「,」で区切った 4 けたの番号にします",
     ]);
   });
 

@@ -1,6 +1,6 @@
 // 仕様: docs/decisions/README.md#決まり
 // 決定記録の書き方の正本は、共通の決まり https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#決定記録
-// 決定記録の置き場所、フロントマター、番号、両側のつながり、一覧が食い違っていないかを確かめる。
+// 決定記録が README の決まりと共通の書き方のとおりかを確かめる。
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { listFiles } from "./lib/files.mjs";
@@ -21,15 +21,30 @@ const FIRST_HEADING = /^# .*$/m;
 const INDEX_ROW = new RegExp(String.raw`^\|\s*\[(${NUMBER})\]\(([^)]+)\)\s*\|([^|]*)\|([^|]*)\|`);
 /** 状態の語。一部変更と置き換えには、この記録を変えた新しい記録の番号を（）に書く */
 const STATUS_WORD = { decided: "決定", partlyChanged: "一部変更", replaced: "置き換え" };
-/** 状態の（）の中で番号を区切る文字 */
+/** 状態の番号を囲む文字と、番号を区切る文字 */
+const STATUS_OPEN = "（";
+const STATUS_CLOSE = "）";
 const STATUS_SEPARATOR = "、";
+/**
+ * 状態の文字を作る。知らせの例文に使い、STATUS と同じ形になる。
+ * @param {string} word STATUS_WORD のどれか
+ * @param {string[]} numbers この記録を変えた新しい記録の番号。決定なら空
+ */
+const statusText = (word, numbers = []) =>
+  numbers.length === 0
+    ? word
+    : `${word}${STATUS_OPEN}${numbers.join(STATUS_SEPARATOR)}${STATUS_CLOSE}`;
+/** @param {string} text 正規表現に埋め込む文字 */
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const STATUS = new RegExp(
-  String.raw`^(?:${STATUS_WORD.decided}|(?:${STATUS_WORD.partlyChanged}|${STATUS_WORD.replaced})（(${NUMBER}(?:${STATUS_SEPARATOR}${NUMBER})*)）)$`,
+  String.raw`^(?:${escapeRegExp(STATUS_WORD.decided)}|(?:${escapeRegExp(STATUS_WORD.partlyChanged)}|${escapeRegExp(STATUS_WORD.replaced)})${escapeRegExp(STATUS_OPEN)}(${NUMBER}(?:${escapeRegExp(STATUS_SEPARATOR)}${NUMBER})*)${escapeRegExp(STATUS_CLOSE)})$`,
 );
 /** 変えた記録。なし、または、この記録が変えた古い記録の番号を区切り文字で並べる */
 const NONE = "なし";
 const CHANGES_SEPARATOR = ",";
-const CHANGES = new RegExp(String.raw`^${NUMBER}(?:${CHANGES_SEPARATOR}\s*${NUMBER})*$`);
+const CHANGES = new RegExp(
+  String.raw`^${NUMBER}(?:${escapeRegExp(CHANGES_SEPARATOR)}\s*${NUMBER})*$`,
+);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** @typedef {"changedBy" | "changes"} RefName */
@@ -106,14 +121,18 @@ const REFS = {
     key: KEY.status,
     parse: changedByOf,
     newer: true,
-    format: `${KEY.status} は ${STATUS_WORD.decided}、${STATUS_WORD.partlyChanged}（0014）、${STATUS_WORD.replaced}（${["0014", "0017"].join(STATUS_SEPARATOR)}） のどれかの形にします`,
+    format: `${KEY.status} は ${[
+      statusText(STATUS_WORD.decided),
+      statusText(STATUS_WORD.partlyChanged, ["0014"]),
+      statusText(STATUS_WORD.replaced, ["0014", "0017"]),
+    ].join("、")} のどれかの形にします`,
     back: "changes",
   },
   changes: {
     key: KEY.changes,
     parse: changesOf,
     newer: false,
-    format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように区切った 4 けたの番号にします`,
+    format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように「${CHANGES_SEPARATOR}」で区切った 4 けたの番号にします`,
     back: "changedBy",
   },
 };
@@ -220,14 +239,21 @@ function checkFields(file, number, { data, body }) {
   for (const key of KEYS) {
     if (!(key in data)) problems.push(`${file}:1 フロントマターに ${key} がありません`);
   }
-  const status = data[KEY.status];
-  const changedBy = readRefs(file, number, REFS.changedBy, status);
-  const changes = readRefs(file, number, REFS.changes, data[KEY.changes]);
+  /** @type {Record<RefName, string[] | null>} */
+  const refs = { changedBy: null, changes: null };
+  const refProblems = [];
+  for (const [name, field] of /** @type {[RefName, (typeof REFS)[RefName]][]} */ (
+    Object.entries(REFS)
+  )) {
+    const result = readRefs(file, number, field, data[field.key]);
+    refProblems.push(...result.problems);
+    refs[name] = result.value;
+  }
   const date = data[KEY.date];
   if (date !== undefined && !isValidDate(date)) {
     problems.push(`${file}:1 ${KEY.date} は 2026-12-14 のような実在する日付にします`);
   }
-  problems.push(...changedBy.problems, ...changes.problems);
+  problems.push(...refProblems);
   const title = TITLE.exec(FIRST_HEADING.exec(body)?.[0] ?? "");
   if (!title || title[1] !== number) {
     problems.push(`${file} 最初の見出しは「# ${number}. 題」にします`);
@@ -236,9 +262,9 @@ function checkFields(file, number, { data, body }) {
     problems,
     record: {
       title: title ? title[2].trim() : null,
-      status: changedBy.value ? status : null,
-      changedBy: changedBy.value,
-      changes: changes.value,
+      // 状態の形が誤っていれば、一覧の状態とは比べない
+      status: refs.changedBy ? data[KEY.status] : null,
+      ...refs,
     },
   };
 }
