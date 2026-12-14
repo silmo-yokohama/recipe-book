@@ -38,7 +38,7 @@
 - 「受け入れる警告」に書いた警告は、SilMo さんが受け入れてよいと言っている
 - 仕様が変わる変更は、同じ PR で仕様書を直している。決めたことがあれば決定記録がある
 - 次の変更は、SilMo さんがマージに OK を出している。画面が変わるときは、Vercel のプレビューを SilMo さんがスマホで見て OK を出している
-  - 仕様や設計が変わる変更。`next.config.ts`（応答のヘッダーや画像を読む先）を変える変更も含む
+  - 仕様や設計が変わる変更。`next.config.ts`（画面の作り方や応答を決める設定）を変える変更も含む
   - 機能、画面の見た目や使い勝手が変わる変更
   - 開発の決まり（`docs/development/`、`AGENTS.md`、`CLAUDE.md`）を変える変更
   - 自動の検査、AI レビュー、部品の取り込みの動きを決める設定ファイルと検査のスクリプトを変える変更。たとえば `.github/` の全部、`.gitleaks.toml`、`.npmrc`、`.nvmrc`、`tsconfig.json`、`package.json` の `scripts`、ESLint、Prettier（`.prettierignore` を含む）、Vitest の設定、`scripts/` の検査。`.github/workflows/` を書き換える GitHub Actions の更新も含む。アプリのコードとテストのファイルは含まない。部品の版は下の npm の項目で扱う
@@ -60,7 +60,7 @@
 
 ## 部品の更新
 
-Dependabot が毎週、npm の部品と GitHub Actions の更新を PR で出す。出たばかりの版は 7 日待ってから出す。`app-change` ラベルが付いて出るので、ふつうの PR と同じ流れで検査とレビューを通す。Dependabot の PR は、作った人が `dependabot[bot]` で、`dependencies` ラベルが付いていて、コミットがすべて `dependabot[bot]` のものを言う。本文に「SilMo さんの OK」の欄はないので、OK が要るかは、変わったファイルから [マージの条件](#マージの条件) に当てはめる。AI レビューの確かめ方は [AI レビューへの案内](../../.github/ai-review.md) にある。Dependabot のほかの人がコミットを足したら、ふつうの PR として本文に「SilMo さんの OK」の欄を書く。Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）はレビューし直さない。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す。レビューが始まっていないときも同じ。
+Dependabot が毎週、npm の部品と GitHub Actions の更新を PR で出す。出たばかりの版は 7 日待ってから出す。`app-change` ラベルが付いて出るので、ふつうの PR と同じ流れで検査とレビューを通す。Dependabot の PR は、作った人が `dependabot[bot]` で、`dependencies` ラベルが付いていて、コミットがすべて Dependabot のもの（作者が `dependabot[bot]`、コミットした人が GitHub の `web-flow`、署名が Verified）を言う。AI レビューは、PR のコミットの一覧（`pulls/{番号}/commits`）の `author.login`、`committer.login`、`commit.verification.verified` で確かめる。本文に「SilMo さんの OK」の欄はないので、OK が要るかは、変わったファイルから [マージの条件](#マージの条件) に当てはめる。AI レビューの確かめ方は [AI レビューへの案内](../../.github/ai-review.md) にある。Dependabot のほかの人が、コミットを足す、rebase する、ぶつかりを直して force push するなど、ブランチに手で push したら、ふつうの PR として本文に「SilMo さんの OK」の欄を書く。ブランチを最新にするときは、画面の「Update branch」ではなく、PR に `@dependabot rebase` とコメントして Dependabot に作り直させる。Dependabot が自分で push したとき（ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき）はレビューし直さない。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に `app-change` ラベルを外して付け直す。レビューが始まっていないときも同じ。
 
 マージしない更新の PR は、理由をコメントに書いてから閉じる。
 
