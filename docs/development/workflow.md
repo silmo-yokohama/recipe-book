@@ -41,12 +41,14 @@
   - 仕様や設計が変わる変更
   - 機能、画面の見た目や使い勝手が変わる変更
   - 開発の決まり（`docs/development/` と `AGENTS.md`）を変える変更
-  - 自動の検査や AI レビューの設定を変える変更
+  - 自動の検査や AI レビューの設定を変える変更。`.github/workflows/` を書き換える GitHub Actions の更新も含む
+  - データベースの形を変える変更（`supabase/migrations/` を足す PR。RLS、権限、関数を含む）
+  - npm の依存の大きい版上げ
   - SilMo さんが「マージの前に見たい」と言った PR
 
-文書の整理、作りの直し（リファクタ）、依存の更新などで、上の OK が要らない変更は、SilMo さんの OK を待たない。マージしたら、どの PR をマージしたかを SilMo さんに伝える。
+文書の言い回しや誤字の直し、仕様の変わらないコードの作りの直し（リファクタ）、npm の依存の小さい版上げは、SilMo さんの OK を待たない。上のどれかに当たるか迷ったら OK を待つ。OK が要るかどうかは PR の本文に書き、AI レビューでも確かめる。マージしたら、どの PR をマージしたかを SilMo さんに伝える。
 
-このリポジトリは非公開で GitHub の無料プランなので、GitHub はこの条件を強制しない。マージする人が条件を確かめる（[決定記録 0003](../decisions/0003-pr-and-ai-review.md)、[0019](../decisions/0019-ai-merges-when-ready.md)）。
+今の GitHub のプラン（[使っているサービス](../operations/environments.md#使っているサービス)）では、非公開のリポジトリでブランチの保護が使えないので、GitHub はこの条件を強制しない。マージする人が条件を確かめる（[決定記録 0003](../decisions/0003-pr-and-ai-review.md)、[0019](../decisions/0019-ai-merges-when-ready.md)）。
 
 ## データベースの変更
 
