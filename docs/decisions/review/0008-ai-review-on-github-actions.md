@@ -1,7 +1,10 @@
-# 0008. AI レビューを GitHub Actions で動かす
+---
+status: 一部変更
+changed_by: ["0017"]
+date: 2026-12-13
+---
 
-- 状態: 一部変更（[0017](0017-shared-ai-review-repository.md)）
-- 日付: 2026-12-13
+# 0008. AI レビューを GitHub Actions で動かす
 
 ## 背景
 
@@ -10,7 +13,7 @@
 ## 決定
 
 - AI レビューは、GitHub Actions で Claude Code の公式の Action（`anthropics/claude-code-action`）を動かして行う。認証は `claude setup-token` で作る SilMo さんのサブスクの OAuth トークンにする
-- きっかけ、手順、出力の形は 0003 のまま変えない。`app-change` ラベルが付いた下書きでない PR で動き、[レビューの手順](../development/review-prompt.md) どおりに `COMMENT` のレビュー 1 回を出す
+- きっかけ、手順、出力の形は 0003 のまま変えない。`app-change` ラベルが付いた下書きでない PR で動き、[レビューの手順](../../development/review-prompt.md) どおりに `COMMENT` のレビュー 1 回を出す
 - 共通の手順は、PR のブランチではなく main から読み、Action への指示にそのまま渡す。指示の欄に貼り直す作業はなくなり、正本と実際の指示がずれない
 - Action は、Claude の GitHub アプリではなく、ジョブだけの GitHub のトークンで動かす。権限は、コードを読む、PR に書き込む、検査の結果を読む、の 3 つに絞る
 - トークンは GitHub の秘密に置かず、AWS の Systems Manager のパラメータストアに 1 つだけ置く。ワークフローは OIDC で AWS にログインして読む。ログインの入口と役割は silmo-yokohama/infra の Terraform で作り、役割はこのトークンを読むことしかできない

@@ -1,6 +1,6 @@
 # AI レビュー
 
-アプリの変更の PR は、開発リポジトリで共有する AI レビュー（[silmo-yokohama/ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md)）でレビューする。GitHub Actions で動く Claude Code の公式の Action が、まとめ役 1 人と観点ごとの担当 5 人でレビューする。決めた理由は [決定記録 0003](../decisions/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [0008](../decisions/0008-ai-review-on-github-actions.md)、きっかけを決めた [0011](../decisions/0011-ai-review-on-ready-and-push.md)、担当の回し方を決めた [0015](../decisions/0015-review-roles-always-in-parallel.md)、共通のリポジトリに移した [0017](../decisions/0017-shared-ai-review-repository.md) にある。
+アプリの変更の PR は、開発リポジトリで共有する AI レビュー（[silmo-yokohama/ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md)）でレビューする。GitHub Actions で動く Claude Code の公式の Action が、まとめ役 1 人と観点ごとの担当 5 人でレビューする。決めた理由は [決定記録 0003](../decisions/review/0003-pr-and-ai-review.md)、動かす場所を Actions に移した [0008](../decisions/review/0008-ai-review-on-github-actions.md)、きっかけを決めた [0011](../decisions/review/0011-ai-review-on-ready-and-push.md)、担当の回し方を決めた [0015](../decisions/review/0015-review-roles-always-in-parallel.md)、共通のリポジトリに移した [0017](../decisions/review/0017-shared-ai-review-repository.md) にある。
 
 ## 作り
 

@@ -4,15 +4,15 @@
 
 PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が `npm run check` で次を回す。全部が合格しないとマージしない。検査の並びは [package.json](../../package.json) の `check` が正本で、CI はそれを呼ぶだけにしている。
 
-| 検査           | コマンド                | 確かめること                                                                                           |
-| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| フォーマット   | `npm run format:check`  | Prettier の書式にそろっているか。直すときは `npm run format`                                           |
-| Lint           | `npm run lint`          | ESLint（Next.js の推奨設定）の決まりを守っているか                                                     |
-| 型             | `npm run typecheck`     | TypeScript の型が合っているか                                                                          |
-| 単体テスト     | `npm run test:coverage` | Vitest のテストが通るか。カバレッジ（テストが通った行の割合）を出す                                    |
-| 文書のつながり | `npm run check:docs`    | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか                                              |
-| 組み立て       | `npm run build`         | 画面を組み立てられるか                                                                                 |
-| 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml) |
+| 検査           | コマンド                | 確かめること                                                                                                        |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| フォーマット   | `npm run format:check`  | Prettier の書式にそろっているか。直すときは `npm run format`                                                        |
+| Lint           | `npm run lint`          | ESLint（Next.js の推奨設定）の決まりを守っているか                                                                  |
+| 型             | `npm run typecheck`     | TypeScript の型が合っているか                                                                                       |
+| 単体テスト     | `npm run test:coverage` | Vitest のテストが通るか。カバレッジ（テストが通った行の割合）を出す                                                 |
+| 文書のつながり | `npm run check:docs`    | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか。決定記録の置き場所、フロントマター、一覧がそろっているか |
+| 組み立て       | `npm run build`         | 画面を組み立てられるか                                                                                              |
+| 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml)              |
 
 手元でも `npm run check` で、秘密の鍵の検査以外を CI と同じ並びで回せる。
 
@@ -39,7 +39,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 - 本当に要るかを先に考え、足す理由を PR に書く
 - 画面で動く部品を足すときは、決定記録を書く
 - 版は固定する（`.npmrc` の `save-exact`）。更新は Dependabot の PR で行う
-- GitHub Actions の部品は、GitHub 公式（`actions/`）ならタグでよい。それ以外の作者のものは、タグを付け替えられても中身が変わらないよう、コミットの SHA で固定し、版を注記する。例外は、同じ持ち主の silmo-yokohama/ai-review の再利用ワークフローで、[決定記録 0017](../decisions/0017-shared-ai-review-repository.md) のとおり大きい版のタグで呼ぶ
+- GitHub Actions の部品は、GitHub 公式（`actions/`）ならタグでよい。それ以外の作者のものは、タグを付け替えられても中身が変わらないよう、コミットの SHA で固定し、版を注記する。例外は、同じ持ち主の silmo-yokohama/ai-review の再利用ワークフローで、[決定記録 0017](../decisions/review/0017-shared-ai-review-repository.md) のとおり大きい版のタグで呼ぶ
 
 ## 秘密と個人情報
 

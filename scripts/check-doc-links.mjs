@@ -1,14 +1,12 @@
 // 仕様: docs/README.md#コードと文書の行き来
 // 文書の中のリンクと、コードの「仕様:」の行が指す先が実在するかを確かめる。
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { listFiles } from "./lib/files.mjs";
+import { runCheck } from "./lib/run-check.mjs";
 
 /** 見ないフォルダ（根からの道筋）。archive は記録として残すだけで、中のリンクは当時のままにする */
 const IGNORED_PATHS = ["docs/archive"];
-/** git の外でたどるときに、どの深さでも見ないフォルダ。git の中では .gitignore が決める */
-const IGNORED_NAMES_OUTSIDE_GIT = new Set([".git", "node_modules"]);
 
 /** 「仕様:」の行を探すファイル */
 const SPEC_REF_EXTENSIONS = new Set([
@@ -185,7 +183,9 @@ export function problemOf(root, fromFile, target, base, getAnchors) {
  * @returns {string[]}
  */
 export function checkRepository(root) {
-  const files = listFiles(root);
+  const files = listFiles(root).filter(
+    (file) => !IGNORED_PATHS.some((ignored) => file.startsWith(`${ignored}/`)),
+  );
   const anchorCache = new Map();
   const getAnchors = (file) => {
     if (!anchorCache.has(file)) {
@@ -215,49 +215,6 @@ export function checkRepository(root) {
   return problems;
 }
 
-/**
- * 確かめるファイルの一覧（根からの道筋）。git の中では、git が管理するファイルとまだ足していないファイルを
- * .gitignore に従って集める。git の外（テストの一時フォルダなど）では、フォルダをたどる。
- * @param {string} root
- */
-function listFiles(root) {
-  const files = gitFiles(root) ?? walkFiles(root);
-  return files
-    .filter((file) => !IGNORED_PATHS.some((ignored) => file.startsWith(`${ignored}/`)))
-    .sort();
-}
-
-/** @param {string} root @returns {string[] | null} git の中でなければ null */
-function gitFiles(root) {
-  const result = spawnSync(
-    "git",
-    ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    { encoding: "utf8" },
-  );
-  if (result.status !== 0) return null;
-  // 消したがまだコミットしていないファイルは --cached に残るので外す
-  return result.stdout
-    .split("\0")
-    .filter((file) => file !== "" && existsSync(path.join(root, file)));
-}
-
-/** @param {string} root */
-function walkFiles(root) {
-  const result = [];
-  const walk = (dir) => {
-    for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
-      const rel = dir === "" ? entry.name : `${dir}/${entry.name}`;
-      if (entry.isDirectory()) {
-        if (!IGNORED_NAMES_OUTSIDE_GIT.has(entry.name)) walk(rel);
-      } else if (entry.isFile()) {
-        result.push(rel);
-      }
-    }
-  };
-  walk("");
-  return result;
-}
-
 function splitOnce(text, separator) {
   const index = text.indexOf(separator);
   return index === -1 ? [text, undefined] : [text.slice(0, index), text.slice(index + 1)];
@@ -271,16 +228,4 @@ function safeDecode(text) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  // 引数がなければ、このファイルの 1 つ上（リポジトリの根）を確かめる
-  const root = path.resolve(
-    process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."),
-  );
-  const problems = checkRepository(root);
-  if (problems.length > 0) {
-    console.error(`文書のつながりに ${problems.length} 件の問題があります。`);
-    for (const problem of problems) console.error(`- ${problem}`);
-    process.exit(1);
-  }
-  console.log("文書のつながりに問題はありません。");
-}
+runCheck(import.meta.url, checkRepository, "文書のつながり");

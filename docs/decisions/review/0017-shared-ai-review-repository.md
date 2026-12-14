@@ -1,7 +1,9 @@
-# 0017. AI レビューの共通の部分を、共通のリポジトリ ai-review に移す
+---
+status: 決定
+date: 2026-12-14
+---
 
-- 状態: 決定
-- 日付: 2026-12-14
+# 0017. AI レビューの共通の部分を、共通のリポジトリ ai-review に移す
 
 ## 背景
 
@@ -11,7 +13,7 @@ AI レビューは、共通の手順（review-prompt.md）とこのリポジト�
 
 - 共通の手順、再利用ワークフロー、指摘を受けた AI の応え方を、非公開の共通のリポジトリ [silmo-yokohama/ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md) に置く。中身は、このリポジトリにあったものを変えずに移した
 - このリポジトリは、呼び出し口の `.github/workflows/ai-review.yml` で、ai-review の再利用ワークフローを `@v1` の版で呼ぶ。`app-change` ラベルと、検査のコマンドに使う道具は、呼び出し口から渡す
-- このリポジトリだけの部分（`.github/ai-review.md`、[レビューの前提](../development/review-context.md)）は、ここに残す
+- このリポジトリだけの部分（`.github/ai-review.md`、[レビューの前提](../../development/review-context.md)）は、ここに残す
 - 前の決定記録からのリンクを切らないため、`docs/development/review-prompt.md` は移した先を示すだけのファイルとして残す
 - AWS の役割とトークンの置き場所は変えない
 
@@ -25,4 +27,4 @@ AI レビューは、共通の手順（review-prompt.md）とこのリポジト�
 - 共通の手順の変更は、ai-review の PR 1 つで、このリポジトリを含む全部の開発リポジトリに効く
 - ai-review の変更が、このリポジトリの PR を待たずにレビューの動きを変える。変更は ai-review の決定記録で追う
 - `v1` を動かせる人は、全部の開発リポジトリで、レビューのトークンと PR への書き込みを使える。ai-review に書き込めるのは SilMo さんのアカウントだけなので、これを受け入れている。共同作業者を足すときは見直す
-- 共通の手順とワークフローの説明は ai-review の README を読む。このリポジトリの [review.md](../development/review.md) には、このリポジトリだけのことを書く
+- 共通の手順とワークフローの説明は ai-review の README を読む。このリポジトリの [review.md](../../development/review.md) には、このリポジトリだけのことを書く

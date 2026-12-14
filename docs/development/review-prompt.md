@@ -1,3 +1,3 @@
 # PR レビューの手順（移した先）
 
-AI レビューの共通の手順は、共通のリポジトリ [silmo-yokohama/ai-review の prompt/review-prompt.md](https://github.com/silmo-yokohama/ai-review/blob/v1/prompt/review-prompt.md) に移した（[決定記録 0017](../decisions/0017-shared-ai-review-repository.md)）。このファイルは、前の決定記録からのリンクを切らないために残している。中身はここに書かない。
+AI レビューの共通の手順は、共通のリポジトリ [silmo-yokohama/ai-review の prompt/review-prompt.md](https://github.com/silmo-yokohama/ai-review/blob/v1/prompt/review-prompt.md) に移した（[決定記録 0017](../decisions/review/0017-shared-ai-review-repository.md)）。このファイルは、前の決定記録からのリンクを切らないために残している。中身はここに書かない。

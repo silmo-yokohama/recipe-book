@@ -1,7 +1,9 @@
-# 0005. 自動の検査と、そのための道具
+---
+status: 決定
+date: 2026-12-13
+---
 
-- 状態: 決定
-- 日付: 2026-12-13
+# 0005. 自動の検査と、そのための道具
 
 ## 背景
 
@@ -9,7 +11,7 @@
 
 ## 決定
 
-PR と main への push のたびに、GitHub Actions で次を走らせる。中身は [品質の決まり](../development/quality.md) にある。
+PR と main への push のたびに、GitHub Actions で次を走らせる。中身は [品質の決まり](../../development/quality.md) にある。
 
 - **書式:** Prettier
 - **リンター:** ESLint（Next.js が用意する設定）
@@ -33,4 +35,4 @@ E2E（ブラウザで画面を動かす検査）は、画面ができる手順 5
 ## 結果
 
 - 検査はすべて無料の範囲で動く（非公開のリポジトリの GitHub Actions は、無料の契約で月 2,000 分まで）
-- 検査が通ることはマージの条件だが、GitHub では強制できない（[0003](0003-pr-and-ai-review.md)）
+- 検査が通ることはマージの条件だが、GitHub では強制できない（[0003](../review/0003-pr-and-ai-review.md)）
