@@ -1,6 +1,6 @@
 # 0011. AI レビューを下書きを外したときと push で動かす
 
-- 状態: 決定（Actions から手で流す入口を [0015](0015-review-roles-always-in-parallel.md) で足した。絞り込みの置き場所は [0017](0017-shared-ai-review-repository.md) で共通のリポジトリ ai-review に移した）
+- 状態: 一部変更（[0015](0015-review-roles-always-in-parallel.md)、[0017](0017-shared-ai-review-repository.md)）
 - 日付: 2026-12-14
 
 ## 背景

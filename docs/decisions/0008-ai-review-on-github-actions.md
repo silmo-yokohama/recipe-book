@@ -1,6 +1,6 @@
 # 0008. AI レビューを GitHub Actions で動かす
 
-- 状態: 決定（共通の手順とワークフローの置き場所は [0017](0017-shared-ai-review-repository.md) で共通のリポジトリ ai-review に移した）
+- 状態: 一部変更（[0017](0017-shared-ai-review-repository.md)）
 - 日付: 2026-12-13
 
 ## 背景

@@ -1,6 +1,6 @@
 # 0015. AI レビューの担当は必ず並べて回し、再レビューでも PR 全体を見る
 
-- 状態: 決定（手順と、手で流す止めの置き場所は [0017](0017-shared-ai-review-repository.md) で共通のリポジトリ ai-review に移した）
+- 状態: 一部変更（[0017](0017-shared-ai-review-repository.md)）
 - 日付: 2026-12-14
 
 ## 背景
