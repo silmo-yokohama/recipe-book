@@ -46,7 +46,7 @@
 | [0005](0005-checks-and-tools.md)                  | 自動の検査と、そのための道具                                        | 決定                                                                                                 |
 | [0006](0006-kitchen-log-is-reference-only.md)     | kitchen-log は参考にとどめる                                        | 決定                                                                                                 |
 | [0007](0007-how-ai-handles-review-findings.md)    | AI レビューの指摘には、作業する AI が判断して対応する               | 決定（理由を返す場所は 0015 で足し、返信と報告は 0016 で変えた）                                     |
-| [0008](0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 決定                                                                                                 |
+| [0008](0008-ai-review-on-github-actions.md)       | AI レビューを GitHub Actions で動かす                               | 決定（置き場所は 0017 で ai-review に移した）                                                        |
 | [0009](0009-hold-major-updates.md)                | 対応が追いつかない部品の大きい版上げは止める                        | 決定                                                                                                 |
 | [0010](0010-unit-notation-in-units-table.md)      | 分量の書き方は単位ごとに units テーブルで決める                     | 決定                                                                                                 |
 | [0011](0011-ai-review-on-ready-and-push.md)       | AI レビューを下書きを外したときと push で動かす                     | 決定（手で流す入口は 0015 で足した）                                                                 |

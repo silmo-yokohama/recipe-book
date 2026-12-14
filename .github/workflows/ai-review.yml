@@ -1,13 +1,12 @@
 # 仕様: docs/development/review.md
-# AI レビューの呼び出し口。中身は silmo-yokohama/ai-review の再利用ワークフローにある（@v1 の版）。
-# app-change ラベルが付いた下書きでない PR を、作ったとき、開き直したとき、下書きを外したとき、push したとき、
-# ラベルを付けたときにレビューする。Dependabot が自分で push したときは動かない。
-# 指摘に理由を返しただけで push する直しがないときは、Actions から PR の番号を渡して手で流す（main からだけ）。
+# AI レビューの呼び出し口。このファイルが持つのは、きっかけ（on:）、渡すラベルと道具、権限だけ。
+# 絞り込みと動き方は silmo-yokohama/ai-review の README にある（@v1 の版）。
 name: AI review
 
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize, labeled]
+  # 手で流すときの PR の番号は with: で渡さない。ai-review 側が github.event.inputs.pr_number から読む
   workflow_dispatch:
     inputs:
       pr_number:

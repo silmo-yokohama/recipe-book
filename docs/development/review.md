@@ -28,9 +28,10 @@
 
 共通の権限は [ai-review の README の権限](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#権限) にある。このリポジトリだけのこと:
 
-- 検査のコマンドとして `npm ci` と `npm run test:coverage` を使ってよい道具に足している。`npm run test:coverage` は PR のコードを動かす
+- 検査のコマンドとして `npm ci` と `npm run test:coverage` を使ってよい道具に足している。`npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）、Claude のトークン、AWS の一時的な鍵（1 時間で切れ、トークンのパラメータを読むことしかできない）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- PR の中で呼び出し口を書き換えると、その PR のレビューは書き換えた設定（`uses:` の参照先、`extra-allowed-tools`）で動く。これも同じ理由で受け入れている
 - PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
 
 ## 最初に一度だけする設定
 
-SilMo さんが行う。トークンを AWS に置くこと、Actions の予算を決めること、ai-review をほかのリポジトリから使えるようにすることは、[ai-review の README の最初に一度だけする設定](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#最初に一度だけする設定) と、infra の手順書（`docs/runbooks/claude-code-oauth-token.md`）にある。このリポジトリでは `app-change` ラベルを作るだけ（[変更の進め方の設定](workflow.md)）。
+SilMo さんが行う。トークンを AWS に置くこと、Actions の予算を決めること、ai-review をほかのリポジトリから使えるようにすることは、[ai-review の README の最初に一度だけする設定](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#最初に一度だけする設定) と、infra の手順書（`docs/runbooks/claude-code-oauth-token.md`）にある。このリポジトリでは `app-change` ラベルを作るだけ（[変更の進め方の設定](workflow.md#最初に一度だけする設定)）。
