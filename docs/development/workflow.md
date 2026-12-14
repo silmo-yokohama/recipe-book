@@ -42,7 +42,7 @@
   - データベースの形を変える変更（`supabase/migrations/` を足す、書き換える、消す PR。RLS、権限、関数を含む）
   - お金がかかるようになる変更、新しい外部のサービスを使い始める変更、利用規約への同意が要る変更
   - npm の部品を足す、消す変更と、Dependabot のコミットのほかで `package.json` の依存（`dependencies`、`devDependencies`、`overrides`）、`package-lock.json`、`.npmrc` を変える変更。Dependabot のコミットのほかで `.github/workflows/` の `uses:` の参照先（Actions の版や SHA、AI レビューの呼び出し先）を変える変更も含む
-  - 安全を弱める変更。たとえば、自動の検査や AI レビューを外す、止める、ゆるめる（観点を減らす、通る基準を下げる、対象から外すファイルを増やす）。GitHub Actions の権限（`permissions`）や秘密の値を使える範囲を広げる。作者が GitHub 公式でも silmo-yokohama でもない Actions を新しく使う。`next.config.ts` の応答のヘッダーなど、安全のための設定をゆるめる。部品の取り込みの守り（Dependabot の `cooldown`、`--ignore-scripts`、`.npmrc` の `save-exact`、外の作者の Actions の SHA 固定、`persist-credentials: false`）をゆるめる、外す。AI レビューに渡す道具を広げる。ワークフローのきっかけを変える。鍵や個人的なことを守る決まりをゆるめる
+  - 安全を弱める変更。たとえば、自動の検査や AI レビューを外す、止める、ゆるめる（観点を減らす、通る基準を下げる、対象から外すファイルを増やす）。GitHub Actions の権限（`permissions`）や秘密の値を使える範囲を広げる。作者が GitHub 公式でも silmo-yokohama でもない Actions を新しく使う。`next.config.ts` で、応答のヘッダーをゆるめる、既定の守りを外す設定を足す（画像を取ってよい先を広げる、SVG を許す、ソースマップを公開する、`env` で値を画面の JS に埋め込むなど）。部品の取り込みの守り（Dependabot の `cooldown`、`--ignore-scripts`、`.npmrc` の `save-exact`、外の作者の Actions の SHA 固定、`persist-credentials: false`）をゆるめる、外す。AI レビューに渡す道具を広げる。ワークフローのきっかけを変える。鍵や個人的なことを守る決まりをゆるめる
   - 作業する AI が SilMo さんを通さずに main に入れられる範囲を広げる変更。マージの条件とこの一覧を変える変更、main に直接 push しない決まりをゆるめる変更、Dependabot の PR の見分け方や PR のひな形の「SilMo さんの OK」欄を変える変更、[AI レビューへの案内](../../.github/ai-review.md) と [判断の基準](review-context.md) で OK が要るかや安全の見分け方をゆるめる変更、AI レビューの呼び出し先の大きい版上げを含む。AI が自分でマージできる範囲を、AI が自分で広げないため
   - SilMo さんが「マージの前に見たい」と言った PR
 
