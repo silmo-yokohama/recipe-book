@@ -1,6 +1,6 @@
 # 0007. AI レビューの指摘には、作業する AI が判断して対応する
 
-- 状態: 決定（行に付かない指摘へ理由を返す場所は [0015](0015-review-roles-always-in-parallel.md) で足した。指摘への返信と SilMo さんへの報告は [0016](0016-commit-bodies-and-finding-replies.md) で変えた。指摘への応え方の置き場所は [0017](0017-shared-ai-review-repository.md) で共通のリポジトリ ai-review に移した）
+- 状態: 一部変更（[0015](0015-review-roles-always-in-parallel.md)、[0016](0016-commit-bodies-and-finding-replies.md)、[0017](0017-shared-ai-review-repository.md)）
 - 日付: 2026-12-13
 
 ## 背景
