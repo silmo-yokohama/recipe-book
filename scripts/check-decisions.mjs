@@ -28,15 +28,16 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  *   relativePath: string,
  *   number: string,
  *   category: string,
- *   title: string,
- *   status: string,
+ *   title: string | null,
+ *   statusLabel: string | null,
  *   changedBy: string[] | undefined,
  * }} DecisionRecord
- * file はリポジトリの根から、relativePath は docs/decisions/ からの道筋
+ * file はリポジトリの根から、relativePath は docs/decisions/ からの道筋。
+ * title と statusLabel は、記録の側に問題があって決められないとき null にし、一覧のその欄は確かめない
  */
 
 /**
- * 決定記録のフロントマターを読む。値は 1 行で書き、`#` から後ろは注釈として読まない。
+ * 決定記録のフロントマターを読む。値は 1 行で書き、行頭か空白のあとの `#` から後ろは注釈として読まない。
  * changed_by は `["0014"]` のような JSON の配列で書く。Prettier が長い配列を複数行に折ったものも読む。
  * @param {string} text ファイルの中身
  * @returns {{ data: Record<string, unknown>, body: string } | { error: string }}
@@ -122,8 +123,6 @@ export function checkDecisions(root) {
   const records = new Map();
   /** 置き場所と番号を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む */
   const located = new Map();
-  /** 置き場所と番号は正しいが、中身を読めなかった記録の番号 */
-  const unreadable = new Set();
 
   for (const file of listFiles(root)) {
     if (!file.startsWith(`${DECISIONS_DIR}/`) || file === INDEX_FILE) continue;
@@ -136,7 +135,6 @@ export function checkDecisions(root) {
     const parsed = parseFrontMatter(readFileSync(path.join(root, file), "utf8"));
     if ("error" in parsed) {
       problems.push(`${file}:1 ${parsed.error}`);
-      unreadable.add(place.number);
       continue;
     }
     const fields = checkFields(file, place.number, parsed);
@@ -145,7 +143,7 @@ export function checkDecisions(root) {
   }
 
   problems.push(...checkChangedByRefs(records, located));
-  problems.push(...checkIndex(root, records, unreadable));
+  problems.push(...checkIndex(root, records, located));
   return problems;
 }
 
@@ -188,30 +186,15 @@ function locateRecord(file, located) {
 function checkFields(file, number, { data, body }) {
   const problems = [];
   const status = String(data.status ?? "");
-  if (!STATUSES.has(status)) {
+  const validStatus = STATUSES.has(status);
+  if (!validStatus) {
     problems.push(`${file}:1 status は ${[...STATUSES].join("、")} のどれかにします`);
   }
   if (typeof data.date !== "string" || !isValidDate(data.date)) {
     problems.push(`${file}:1 date は 2026-12-14 のような実在する日付にします`);
   }
-  const changedBy = data.changed_by;
-  if (status === STATUS.decided && changedBy !== undefined) {
-    problems.push(`${file}:1 status が ${STATUS.decided} のときは changed_by を書きません`);
-  }
-  if ((status === STATUS.partlyChanged || status === STATUS.replaced) && changedBy === undefined) {
-    problems.push(`${file}:1 status が ${status} のときは changed_by に変えた記録の番号を書きます`);
-  }
-  const validChangedBy =
-    Array.isArray(changedBy) &&
-    changedBy.length > 0 &&
-    changedBy.every((item) => typeof item === "string" && ONLY_NUMBER.test(item));
-  if (changedBy !== undefined && !validChangedBy) {
-    problems.push(`${file}:1 changed_by は ["0014"] のような、4 けたの番号の文字の配列にします`);
-  }
-  const uniqueChangedBy = validChangedBy && new Set(changedBy).size === changedBy.length;
-  if (validChangedBy && !uniqueChangedBy) {
-    problems.push(`${file}:1 changed_by に同じ番号が重なっています`);
-  }
+  const changedBy = checkChangedBy(file, status, data.changed_by);
+  problems.push(...changedBy.problems);
   const title = TITLE.exec(FIRST_HEADING.exec(body)?.[0] ?? "");
   if (!title || title[1] !== number) {
     problems.push(`${file} 最初の見出しは「# ${number}. 題」にします`);
@@ -219,10 +202,44 @@ function checkFields(file, number, { data, body }) {
   return {
     problems,
     record: {
-      title: title?.[2].trim() ?? "",
-      status,
-      changedBy: uniqueChangedBy ? changedBy : undefined,
+      title: title ? title[2].trim() : null,
+      statusLabel: validStatus && changedBy.ok ? statusLabel(status, changedBy.value) : null,
+      changedBy: changedBy.value,
     },
+  };
+}
+
+/**
+ * changed_by の形と、status との組み合わせを確かめる。
+ * @param {string} file
+ * @param {string} status
+ * @param {unknown} changedBy
+ * @returns {{ problems: string[], ok: boolean, value: string[] | undefined }}
+ *   value は形の正しい、重なりのない番号の配列。ok は status との組み合わせまで正しいとき true
+ */
+function checkChangedBy(file, status, changedBy) {
+  const problems = [];
+  if (status === STATUS.decided && changedBy !== undefined) {
+    problems.push(`${file}:1 status が ${STATUS.decided} のときは changed_by を書きません`);
+  }
+  if ((status === STATUS.partlyChanged || status === STATUS.replaced) && changedBy === undefined) {
+    problems.push(`${file}:1 status が ${status} のときは changed_by に変えた記録の番号を書きます`);
+  }
+  const wellFormed =
+    Array.isArray(changedBy) &&
+    changedBy.length > 0 &&
+    changedBy.every((item) => typeof item === "string" && ONLY_NUMBER.test(item));
+  if (changedBy !== undefined && !wellFormed) {
+    problems.push(`${file}:1 changed_by は ["0014"] のような、4 けたの番号の文字の配列にします`);
+  }
+  const unique = wellFormed && new Set(changedBy).size === changedBy.length;
+  if (wellFormed && !unique) {
+    problems.push(`${file}:1 changed_by に同じ番号が重なっています`);
+  }
+  return {
+    problems,
+    ok: problems.length === 0,
+    value: unique ? /** @type {string[]} */ (changedBy) : undefined,
   };
 }
 
@@ -251,9 +268,9 @@ function checkChangedByRefs(records, located) {
  * README の一覧が、記録のファイルと食い違っていないかを確かめる。
  * @param {string} root
  * @param {Map<string, DecisionRecord>} records
- * @param {Set<string>} unreadable 中身を読めなかった記録の番号。一覧の行は確かめない
+ * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかった記録の行は確かめない
  */
-function checkIndex(root, records, unreadable) {
+function checkIndex(root, records, located) {
   let text;
   try {
     text = readFileSync(path.join(root, INDEX_FILE), "utf8");
@@ -264,7 +281,7 @@ function checkIndex(root, records, unreadable) {
   const seen = new Set();
   for (const row of indexRowsOf(text)) {
     const at = `${INDEX_FILE}:${row.line}`;
-    if (unreadable.has(row.number)) continue;
+    if (located.has(row.number) && !records.has(row.number)) continue;
     const record = records.get(row.number);
     if (!record) {
       problems.push(`${at} ${row.number} の記録がありません`);
@@ -281,13 +298,12 @@ function checkIndex(root, records, unreadable) {
     if (row.category !== record.category) {
       problems.push(`${at} ${row.number} は「${record.category}/」の見出しの表に置きます`);
     }
-    if (row.title !== record.title) {
+    if (record.title !== null && row.title !== record.title) {
       problems.push(`${at} ${row.number} の題を記録の見出しと同じにします（${record.title}）`);
     }
-    const expectedStatus = statusLabel(record.status, record.changedBy);
-    if (row.status !== expectedStatus) {
+    if (record.statusLabel !== null && row.status !== record.statusLabel) {
       problems.push(
-        `${at} ${row.number} の状態をフロントマターと同じにします（${expectedStatus}）`,
+        `${at} ${row.number} の状態をフロントマターと同じにします（${record.statusLabel}）`,
       );
     }
   }
@@ -297,9 +313,9 @@ function checkIndex(root, records, unreadable) {
   return problems;
 }
 
-/** 行から `#` の注釈を外す。値の中の # は、前に空白がなければ残す */
+/** 行から `#` の注釈を外す。行頭か空白のあとの # から後ろを外し、値の中の前に空白のない # は残す */
 function withoutComment(line) {
-  return line.replace(/\s+#.*$/, "").trim();
+  return line.replace(/(?:^|\s+)#.*$/, "").trim();
 }
 
 /** @param {string} text YYYY-MM-DD */

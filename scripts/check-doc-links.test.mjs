@@ -111,6 +111,7 @@ describe("checkRepository", () => {
     write("docs/specs/out/deep.md", "[深い場所](gone.md)");
     write("src/x.ts", "// 仕様: docs/a.md#ない節\n");
     write("vitest.config.mts", "// 仕様: docs/gone.md\n");
+    write("data/x.json", "# 仕様: docs/gone.md\n");
     expect(checkRepository(root())).toEqual([
       "docs/a.md:2 指す先がない: b.md",
       "docs/a.md:3 節がない: #ない節",

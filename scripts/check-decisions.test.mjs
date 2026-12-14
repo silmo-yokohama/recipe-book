@@ -12,9 +12,9 @@ const record = (number, title, frontMatter) =>
 const { root, write } = setupTempRoot("decisions-");
 
 describe("parseFrontMatter", () => {
-  it("項目を読み、# から後ろの注釈と空行は読まない", () => {
+  it("項目を読み、# から後ろの注釈、注釈だけの行、空行は読まない", () => {
     const parsed = parseFrontMatter(
-      '---\nstatus: 一部変更 # 注釈\n\nchanged_by: ["0014", "0017"]\ndate: 2026-12-13\n---\n\n# 本文\n',
+      '---\n# 注釈だけの行\nstatus: 一部変更 # 注釈\n\nchanged_by: ["0014", "0017"]\ndate: 2026-12-13\n---\n\n# 本文\n',
     );
     expect(parsed).toEqual({
       data: { status: "一部変更", changed_by: ["0014", "0017"], date: "2026-12-13" },
@@ -175,7 +175,7 @@ describe("checkDecisions", () => {
     write("docs/decisions/spec/0001-a.md", record("0001", "A", "status: 保留\ndate: 2026-13-01"));
     write(
       "docs/decisions/spec/0002-b.md",
-      record("0002", "B", 'status: 決定\nchanged_by: ["0003"]\ndate: 2026-12-13'),
+      record("0002", "B", 'status: 決定\nchanged_by: ["0003"]\ndate: 2026/12/13'),
     );
     write(
       "docs/decisions/spec/0003-c.md",
@@ -214,6 +214,7 @@ describe("checkDecisions", () => {
     expect(checkDecisions(root())).toEqual([
       "docs/decisions/spec/0001-a.md:1 status は 決定、一部変更、置き換え のどれかにします",
       "docs/decisions/spec/0001-a.md:1 date は 2026-12-14 のような実在する日付にします",
+      "docs/decisions/spec/0002-b.md:1 date は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0002-b.md:1 status が 決定 のときは changed_by を書きません",
       "docs/decisions/spec/0003-c.md:1 date は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0003-c.md:1 status が 一部変更 のときは changed_by に変えた記録の番号を書きます",
@@ -260,6 +261,26 @@ describe("checkDecisions", () => {
       "docs/decisions/README.md:5 0002 は「tech/」の見出しの表に置きます",
       "docs/decisions/README.md:7 0009 の記録がありません",
       "docs/decisions/tech/0003-c.md 0003 が一覧にありません",
+    ]);
+  });
+
+  it("記録の側で誤っている題と状態は、一覧の側で比べない", () => {
+    write(
+      "docs/decisions/spec/0001-a.md",
+      record("0001", "A", 'status: 一部変更\nchanged_by: ["0002", "0002"]\ndate: 2026-12-13'),
+    );
+    write(
+      "docs/decisions/spec/0002-b.md",
+      "---\nstatus: 決定\ndate: 2026-12-13\n---\n\n本文だけ\n",
+    );
+    write(
+      "docs/decisions/README.md",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0002） | x |\n" +
+        "| [0002](spec/0002-b.md) | B | 決定 | y |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/spec/0001-a.md:1 changed_by に同じ番号が重なっています",
+      "docs/decisions/spec/0002-b.md 最初の見出しは「# 0002. 題」にします",
     ]);
   });
 });

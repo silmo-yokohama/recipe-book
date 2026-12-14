@@ -22,8 +22,9 @@ export function setupTempRoot(prefix) {
     at: (file) => path.join(root, file),
     /** フォルダを作ってからファイルを書く @param {string} file @param {string} text */
     write(file, text) {
-      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      writeFileSync(path.join(root, file), text);
+      const target = path.join(root, file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, text);
     },
   };
 }

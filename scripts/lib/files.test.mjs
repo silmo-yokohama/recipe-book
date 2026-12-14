@@ -1,6 +1,6 @@
 // 仕様: docs/README.md#コードと文書の行き来
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { rmSync, symlinkSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { listFiles } from "./files.mjs";
 import { setupTempRoot } from "./temp-root.mjs";
@@ -21,7 +21,9 @@ describe("listFiles", () => {
   });
 
   describe("git の中", () => {
-    const init = () => spawnSync("git", ["init", "-q", root()]);
+    /** git を動かし、うまく動いたことを確かめる @param {string[]} args */
+    const git = (...args) => expect(spawnSync("git", ["-C", root(), ...args]).status).toBe(0);
+    const init = () => git("init", "-q");
 
     it(".gitignore にあるファイルは見ず、まだ足していないファイルは見る", () => {
       init();
@@ -34,10 +36,9 @@ describe("listFiles", () => {
 
     it("git に足したあとで消したファイルは見ない", () => {
       init();
-      mkdirSync(at("docs"));
       write("docs/a.md", "# A");
       write("docs/b.md", "[a](a.md)");
-      spawnSync("git", ["-C", root(), "add", "."]);
+      git("add", ".");
       rmSync(at("docs/a.md"));
       expect(listFiles(root())).toEqual(["docs/b.md"]);
     });
