@@ -3,10 +3,10 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { listFiles } from "./files.mjs";
-import { useTempRoot } from "./temp-root.mjs";
+import { setupTempRoot } from "./temp-root.mjs";
 
 describe("listFiles", () => {
-  const { root, at, write } = useTempRoot("files-");
+  const { root, at, write } = setupTempRoot("files-");
 
   describe("git の外", () => {
     it("どの深さでも .git と node_modules を見ず、ファイルでないものは外し、名前の順に並べる", () => {

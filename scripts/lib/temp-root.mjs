@@ -9,7 +9,7 @@ import { afterEach, beforeEach } from "vitest";
  * 呼んだ describe（またはファイル）の各テストの前に一時フォルダを作り、後に消す。
  * @param {string} prefix 一時フォルダの名前の頭
  */
-export function useTempRoot(prefix) {
+export function setupTempRoot(prefix) {
   let root = "";
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), prefix));

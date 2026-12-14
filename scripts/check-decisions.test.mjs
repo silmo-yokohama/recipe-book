@@ -3,13 +3,13 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkDecisions, indexRowsOf, parseFrontMatter, statusLabel } from "./check-decisions.mjs";
-import { useTempRoot } from "./lib/temp-root.mjs";
+import { setupTempRoot } from "./lib/temp-root.mjs";
 
 /** 決定記録の中身を作る */
 const record = (number, title, frontMatter) =>
   `---\n${frontMatter}\n---\n\n# ${number}. ${title}\n`;
 
-const { root, write } = useTempRoot("decisions-");
+const { root, write } = setupTempRoot("decisions-");
 
 describe("parseFrontMatter", () => {
   it("項目を読み、# から後ろの注釈と空行は読まない", () => {

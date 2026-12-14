@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { anchorsOf, checkRepository, linksOf, slugify, specRefsOf } from "./check-doc-links.mjs";
-import { useTempRoot } from "./lib/temp-root.mjs";
+import { setupTempRoot } from "./lib/temp-root.mjs";
 
 describe("slugify", () => {
   it("GitHub と同じく、英字を小文字にし、空白を - にする", () => {
@@ -90,7 +90,7 @@ describe("specRefsOf", () => {
 });
 
 describe("checkRepository", () => {
-  const { root, write } = useTempRoot("doc-links-");
+  const { root, write } = setupTempRoot("doc-links-");
 
   it("つながりが正しければ問題はない（名前の順で後ろの文書の節も）", () => {
     write(
@@ -138,7 +138,7 @@ describe("checkRepository", () => {
 
 describe("コマンドとして動かしたとき", () => {
   const script = fileURLToPath(new URL("./check-doc-links.mjs", import.meta.url));
-  const { root, write } = useTempRoot("doc-links-");
+  const { root, write } = setupTempRoot("doc-links-");
 
   it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
     write("a.md", "[b](b.md)");
