@@ -106,7 +106,3 @@
 ## 型の定義
 
 画面のコードが使うテーブルの型は [src/data/database.types.ts](../../src/data/database.types.ts) にある。Supabase のコネクタの型づくり（generate_typescript_types）で作り、先頭に `仕様:` の行を付けて Prettier で整える。手で書き換えず、テーブルを変えたら作り直す。材料と手順のような JSON の列の中身は、[読み出しの層](../../src/data/recipes.ts) で形を確かめる。
-
-## 止まらないための工夫
-
-無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。閲覧数の関数が呼ばれるほか、[supabase-keepalive.yml](../../.github/workflows/supabase-keepalive.yml) が毎日 1 回レシピを 1 件読む。リポジトリの変数 `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` が要る。

@@ -35,4 +35,4 @@
 
 ## 最初に一度だけする設定
 
-SilMo さんが行う。トークンを AWS に置くこと、Actions の予算を決めること、ai-review をほかのリポジトリから使えるようにすることは、[ai-review の README の最初に一度だけする設定](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#最初に一度だけする設定) と、infra の手順書（`docs/runbooks/claude-code-oauth-token.md`）にある。このリポジトリでは `app-change` ラベルを作るだけ（[変更の進め方の設定](workflow.md#最初に一度だけする設定)）。
+SilMo さんが行う。トークンを AWS に置くこと、Actions の予算を決めること、ai-review をほかのリポジトリから使えるようにすることは、[ai-review の README の最初に一度だけする設定](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#最初に一度だけする設定) と、infra の手順書（`docs/runbooks/claude-code-oauth-token.md`）にある。このリポジトリでは `app-change` ラベルを作るだけ（[運用の手順の設定](../operations/runbook.md#最初に一度だけする設定)）。

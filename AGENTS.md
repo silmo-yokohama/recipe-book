@@ -12,6 +12,7 @@
 | 画面                                                     | [docs/specs/screens.md](docs/specs/screens.md)                                                          |
 | データ（Supabase のテーブル、材料と手順の形）            | [docs/specs/data.md](docs/specs/data.md)                                                                |
 | コードの作り（層の分け方、Supabase の読み方）            | [docs/specs/architecture.md](docs/specs/architecture.md)                                                |
+| 環境とサービス、鍵の置き場所、運用の手順                 | [docs/operations/](docs/operations/environments.md)                                                     |
 | 作る順番と未決のこと                                     | [docs/roadmap.md](docs/roadmap.md)                                                                      |
 | 変更の進め方（PR、レビュー、マージ、DB の変更）          | [docs/development/workflow.md](docs/development/workflow.md)                                            |
 | 品質の決まり（検査、テスト、書き方）                     | [docs/development/quality.md](docs/development/quality.md)                                              |

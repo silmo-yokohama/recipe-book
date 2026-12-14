@@ -5,7 +5,7 @@
 - **入れる:** Claude Duet との会話でレシピを読み取り、練って、Supabase に保存する
 - **見せる:** Next.js の画面を Vercel に載せる。画面は見るだけ
 
-何を作っているかは [docs/specs/overview.md](docs/specs/overview.md)、文書の一覧は [docs/README.md](docs/README.md) にある。
+何を作っているかは [docs/specs/overview.md](docs/specs/overview.md)、使っているサービスと運用は [docs/operations/](docs/operations/environments.md)、文書の一覧は [docs/README.md](docs/README.md) にある。
 
 ## 動かし方
 

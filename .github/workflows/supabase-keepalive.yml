@@ -1,3 +1,4 @@
+# 仕様: docs/operations/runbook.md#supabase-を止めない
 # Supabase の無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。
 # 画面は静的なので、毎日 1 回だけ公開用の鍵でレシピを 1 件読み、止まらないようにする。
 # リポジトリの変数（Settings > Secrets and variables > Actions > Variables）に
