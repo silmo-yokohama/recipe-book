@@ -15,7 +15,7 @@
 
 - 共通の仕組みは `@v1` の版で呼ぶ。ai-review の変更は、マージしてタグが進むと、このリポジトリのレビューにもそのまま効く
 - レビューは、`app-change` ラベルが付いた下書きでない PR で動く（[PR の流れ](workflow.md#pr-の流れ)）。作業中は下書きにしておき、レビューしてほしいときに下書きを外す
-- 指摘への応え方と、手で流す再レビューは [作業する AI の決まり](ai-conduct.md#ai-レビューの指摘を受けたとき) にある
+- 指摘への応え方は [作業する AI の決まり](ai-conduct.md#ai-レビューの指摘を受けたとき)、手で流す再レビューのやり方は [ai-review の指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) にある
 - Dependabot が自分で push したときはレビューが動かない。マージの前に `app-change` ラベルを外して付け直す
 
 ## トークンの置き場所
