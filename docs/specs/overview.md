@@ -8,7 +8,7 @@
 
 - レシピの書き込みはすべて Claude Duet との会話から行う。画面は見るだけで、ほかの入口は作らない
 - 画面はログインなしで開けるが、検索エンジンには出さない（`src/app/layout.tsx` の `robots` と `next.config.ts` のヘッダー）
-- 契約中のサブスク以外にお金をかけない。使うのは Vercel Hobby、Supabase の無料プラン、Gemini API の無料枠、GitHub の無料プラン
+- 契約中のサブスク以外にお金をかけない。使うサービスとプランは [環境とサービス](../operations/environments.md#使っているサービス) にある
 
 ## 全体の構成
 
