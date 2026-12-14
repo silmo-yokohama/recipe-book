@@ -11,6 +11,16 @@ import { checkDecisions, indexRowsOf, parseFrontMatter, statusLabel } from "./ch
 const record = (number, title, frontMatter) =>
   `---\n${frontMatter}\n---\n\n# ${number}. ${title}\n`;
 
+let root;
+const write = (file, text) => {
+  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  writeFileSync(path.join(root, file), text);
+};
+beforeEach(() => {
+  root = mkdtempSync(path.join(tmpdir(), "decisions-"));
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
 describe("parseFrontMatter", () => {
   it("項目を読み、# から後ろの注釈と空行は読まない", () => {
     const parsed = parseFrontMatter(
@@ -20,6 +30,18 @@ describe("parseFrontMatter", () => {
       data: { status: "一部変更", changed_by: ["0014", "0017"], date: "2026-12-13" },
       body: "\n# 本文\n",
     });
+  });
+
+  it("Prettier が複数行に折った changed_by も読む", () => {
+    const folded = parseFrontMatter(
+      '---\nstatus: 一部変更\nchanged_by:\n  [\n    "0014",\n    "0017",\n  ]\ndate: 2026-12-13\n---\n',
+    );
+    expect(folded).toEqual({
+      data: { status: "一部変更", changed_by: ["0014", "0017"], date: "2026-12-13" },
+      body: "",
+    });
+    const opened = parseFrontMatter('---\nchanged_by: ["0014",\n  "0017"]\n---\n');
+    expect(opened).toEqual({ data: { changed_by: ["0014", "0017"] }, body: "" });
   });
 
   it("フロントマターがない、読めない行、知らない項目、重なった項目、配列でない changed_by を知らせる", () => {
@@ -37,6 +59,9 @@ describe("parseFrontMatter", () => {
     });
     expect(parseFrontMatter("---\nchanged_by: 0014\n---\n")).toEqual({
       error: 'changed_by は ["0014"] のような配列で書きます: 0014',
+    });
+    expect(parseFrontMatter('---\nchanged_by: ["0014",\n---\n')).toEqual({
+      error: 'changed_by は ["0014"] のような配列で書きます: ["0014",',
     });
   });
 });
@@ -82,17 +107,6 @@ describe("indexRowsOf", () => {
 });
 
 describe("checkDecisions", () => {
-  let root;
-  const write = (file, text) => {
-    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    writeFileSync(path.join(root, file), text);
-  };
-
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "decisions-"));
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
-
   it("置き場所、フロントマター、一覧がそろっていれば問題はない", () => {
     write(
       "docs/decisions/spec/0001-first.md",
@@ -136,9 +150,11 @@ describe("checkDecisions", () => {
     write("docs/decisions/spec/0005-a.md", record("0005", "A", "status: 決定\ndate: 2026-12-13"));
     write("docs/decisions/tech/0005-b.md", record("0005", "B", "status: 決定\ndate: 2026-12-13"));
     write("docs/decisions/tech/0006-c.md", "# 0006. フロントマターなし\n");
+    write("docs/decisions/tech/0006-d.md", record("0006", "D", "status: 決定\ndate: 2026-12-13"));
     write(
       "docs/decisions/README.md",
-      "### 仕様（`spec/`）\n| [0005](spec/0005-a.md) | A | 決定 | x |\n",
+      "### 仕様（`spec/`）\n| [0005](spec/0005-a.md) | A | 決定 | x |\n" +
+        "### 技術（`tech/`）\n| [0006](tech/0006-c.md) | 読めない | 決定 | y |\n",
     );
     expect(checkDecisions(root)).toEqual([
       "docs/decisions/0001-top.md 決定記録は分類のディレクトリ（spec、tech、ops、process、review）に置きます",
@@ -147,6 +163,7 @@ describe("checkDecisions", () => {
       "docs/decisions/spec/deep/0003-x.md 決定記録は分類のディレクトリ（spec、tech、ops、process、review）に置きます",
       "docs/decisions/tech/0005-b.md 番号 0005 が docs/decisions/spec/0005-a.md と重なっています",
       "docs/decisions/tech/0006-c.md:1 先頭にフロントマター（--- で囲んだ行）がありません",
+      "docs/decisions/tech/0006-d.md 番号 0006 が docs/decisions/tech/0006-c.md と重なっています",
     ]);
   });
 
@@ -173,6 +190,11 @@ describe("checkDecisions", () => {
       record("0006", "F", 'status: 一部変更\nchanged_by: ["0001", "0009"]\ndate: 2026-12-13'),
     );
     write("docs/decisions/spec/0007-g.md", record("0008", "番号違い", "status: 決定"));
+    write(
+      "docs/decisions/spec/0008-h.md",
+      record("0008", "自分", 'status: 一部変更\nchanged_by: ["0008"]\ndate: 2026-12-13'),
+    );
+    write("docs/decisions/spec/0010-j.md", "---\ndate: 2026-12-13\n---\n\n本文だけ\n");
     expect(checkDecisions(root)).toEqual([
       "docs/decisions/spec/0001-a.md:1 status は 決定、一部変更、置き換え のどれかにします",
       "docs/decisions/spec/0001-a.md:1 date は 2026-12-14 のような実在する日付にします",
@@ -183,8 +205,11 @@ describe("checkDecisions", () => {
       'docs/decisions/spec/0005-e.md:1 changed_by は ["0014"] のような、4 けたの番号の文字の配列にします',
       "docs/decisions/spec/0007-g.md:1 date は 2026-12-14 のような実在する日付にします",
       "docs/decisions/spec/0007-g.md 最初の見出しは「# 0007. 題」にします",
+      "docs/decisions/spec/0010-j.md:1 status は 決定、一部変更、置き換え のどれかにします",
+      "docs/decisions/spec/0010-j.md 最初の見出しは「# 0010. 題」にします",
       "docs/decisions/spec/0006-f.md:1 changed_by には、この記録より後の番号を書きます（0001）",
       "docs/decisions/spec/0006-f.md:1 changed_by の 0009 の記録がありません",
+      "docs/decisions/spec/0008-h.md:1 changed_by には、この記録より後の番号を書きます（0008）",
       "docs/decisions/README.md 決定記録の一覧がありません",
     ]);
   });
@@ -222,23 +247,15 @@ describe("checkDecisions", () => {
 
 describe("コマンドとして動かしたとき", () => {
   const script = fileURLToPath(new URL("./check-decisions.mjs", import.meta.url));
-  let root;
-
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), "decisions-"));
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it("問題があれば終了コード 1 で一覧を出し、なければ 0 で終わる", () => {
-    const file = path.join(root, "docs/decisions/spec/0001-a.md");
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, record("0001", "A", "status: 決定\ndate: 2026-12-13"));
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", "status: 決定\ndate: 2026-12-13"));
     const failed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain("- docs/decisions/README.md 決定記録の一覧がありません");
 
-    writeFileSync(
-      path.join(root, "docs/decisions/README.md"),
+    write(
+      "docs/decisions/README.md",
       "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 決定 | x |\n",
     );
     const passed = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
