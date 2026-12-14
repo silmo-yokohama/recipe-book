@@ -220,7 +220,7 @@ export function checkRepository(root) {
  * .gitignore に従って集める。git の外（テストの一時フォルダなど）では、フォルダをたどる。
  * @param {string} root
  */
-function listFiles(root) {
+export function listFiles(root) {
   const files = gitFiles(root) ?? walkFiles(root);
   return files
     .filter((file) => !IGNORED_PATHS.some((ignored) => file.startsWith(`${ignored}/`)))

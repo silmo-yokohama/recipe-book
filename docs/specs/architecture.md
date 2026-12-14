@@ -42,4 +42,4 @@
 
 ## kitchen-log との関係
 
-前に作った kitchen-log（Astro）の考え方は参考にするが、コードは写さない。理由は [決定記録 0006](../decisions/0006-kitchen-log-is-reference-only.md) にある。
+前に作った kitchen-log（Astro）の考え方は参考にするが、コードは写さない。理由は [決定記録 0006](../decisions/tech/0006-kitchen-log-is-reference-only.md) にある。
