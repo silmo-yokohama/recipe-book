@@ -38,13 +38,14 @@
 
 使うサービスや部品、データの形、検査の道具など、どう作るかの決定。
 
-| 番号                                               | 題                                                   | 状態             | 今の形                                                                                                   |
-| -------------------------------------------------- | ---------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| [0001](tech/0001-supabase-and-static-pages.md)     | レシピは Supabase に置き、画面は書き出しで作る       | 一部変更（0014） | [全体の構成](../specs/overview.md#全体の構成)、[ページの作り方](../specs/architecture.md#ページの作り方) |
-| [0005](tech/0005-checks-and-tools.md)              | 自動の検査と、そのための道具                         | 決定             | [自動の検査](../development/quality.md#自動の検査)                                                       |
-| [0006](tech/0006-kitchen-log-is-reference-only.md) | kitchen-log は参考にとどめる                         | 決定             | [kitchen-log との関係](../specs/architecture.md#kitchen-log-との関係)                                    |
-| [0010](tech/0010-unit-notation-in-units-table.md)  | 分量の書き方は単位ごとに units テーブルで決める      | 決定             | [単位](../specs/data.md#単位)                                                                            |
-| [0012](tech/0012-phase-stage-and-step-tip.md)      | 区切りはフェーズの stage に、手順の補足は tip に持つ | 決定             | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
+| 番号                                                 | 題                                                                       | 状態             | 今の形                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| [0001](tech/0001-supabase-and-static-pages.md)       | レシピは Supabase に置き、画面は書き出しで作る                           | 一部変更（0014） | [全体の構成](../specs/overview.md#全体の構成)、[ページの作り方](../specs/architecture.md#ページの作り方) |
+| [0005](tech/0005-checks-and-tools.md)                | 自動の検査と、そのための道具                                             | 決定             | [自動の検査](../development/quality.md#自動の検査)                                                       |
+| [0006](tech/0006-kitchen-log-is-reference-only.md)   | kitchen-log は参考にとどめる                                             | 決定             | [kitchen-log との関係](../specs/architecture.md#kitchen-log-との関係)                                    |
+| [0010](tech/0010-unit-notation-in-units-table.md)    | 分量の書き方は単位ごとに units テーブルで決める                          | 決定             | [単位](../specs/data.md#単位)                                                                            |
+| [0012](tech/0012-phase-stage-and-step-tip.md)        | 区切りはフェーズの stage に、手順の補足は tip に持つ                     | 決定             | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
+| [0024](tech/0024-rebuild-after-save-by-connector.md) | レシピを保存したら、保存した AI が Vercel のコネクタで画面を組み立て直す | 決定             | [レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)                        |
 
 ### 運用（`ops/`）
 
