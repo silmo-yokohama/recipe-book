@@ -28,7 +28,7 @@ AI レビューのまとめ役が、共通の手順のあとに読むファイ�
 - `src/` のファイルの先頭に `// 仕様:` の行がない、は提案
 - PR の本文の「SilMo さんの OK」が、共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) とこのリポジトリの [当てはめ](../docs/development/workflow.md#ok-が要る変更の当てはめ) に照らして要るのに「要らない」になっている、または書かれていない（ひな形の「要る／要らない:」のまま、または理由がない）、は警告。[Dependabot の PR](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#pr-に書くこと) は欄がなくてよい。変わったファイルと上がる版から、OK が要る変更と当てはめに照らして要るかどうかを判断し、結果（要る／要らないと理由）をレビュー結果の「その他」に書く
 - データベースの変更が [データベースの変更](../docs/development/workflow.md#データベースの変更) の手順を守っていない、RLS を緩めている、は警告以上
-- 家族の好みや体のことなど、個人的なことが画面やリポジトリに入っている、はクリティカル
+- 共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと) に当たることが画面やリポジトリに入っている、はクリティカル
 
 ## 検査のコマンド
 
