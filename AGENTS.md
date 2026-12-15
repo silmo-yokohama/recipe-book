@@ -35,6 +35,7 @@ gh api "repos/silmo-yokohama/ai-review/contents/rules/README.md?ref=v1" -H "Acce
 | AI レビューの作りと設定                                  | [docs/development/review.md](docs/development/review.md)                                                    |
 | このリポジトリだけのレビューの観点                       | [.github/ai-review.md](.github/ai-review.md)                                                                |
 | AI レビューの前提（技術、版、使う人、制約）              | [docs/development/review-context.md](docs/development/review-context.md)                                    |
+| OK が要るファイルと部品、回す担当                        | [.github/ai-review-rules.yml](.github/ai-review-rules.yml)                                                  |
 | なぜそう決めたか                                         | [docs/decisions/](docs/decisions/README.md)                                                                 |
 
 文書の一覧は [docs/README.md](docs/README.md) にある。

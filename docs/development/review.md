@@ -4,14 +4,15 @@
 
 ## 作り
 
-共通の手順は、下の表の ai-review の review-prompt.md が正本。動き方、権限、使用量は ai-review の README が正本。このリポジトリに置くのは、呼び出し口、このリポジトリだけの部分（`.github/ai-review.md`）、前提の資料（review-context.md）だけ。
+共通の手順は、下の表の ai-review の review-prompt.md が正本。動き方、権限、使用量は ai-review の README が正本。このリポジトリに置くのは、呼び出し口、担当と OK の一覧（`.github/ai-review-rules.yml`）、このリポジトリだけの部分（`.github/ai-review.md`）、前提の資料（review-context.md）だけ。
 
-| 部分                     | 置き場所                                                                                                     | 中身                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| 共通の手順               | [ai-review の review-prompt.md](https://github.com/silmo-yokohama/ai-review/blob/v1/prompt/review-prompt.md) | 指摘のレベル、マージ可かどうか、担当と観点、手順、出力の形             |
-| 呼び出し口               | [ai-review.yml](../../.github/workflows/ai-review.yml)                                                       | きっかけ、`app-change` ラベル、検査のコマンドに使う道具                |
-| このリポジトリだけの部分 | [.github/ai-review.md](../../.github/ai-review.md)                                                           | 先に読む文書、担当を回すとき、このリポジトリだけの観点、検査のコマンド |
-| 前提の資料               | [review-context.md](review-context.md)                                                                       | 技術と版、使う人、安全の前提                                           |
+| 部分                     | 置き場所                                                                                                     | 中身                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 共通の手順               | [ai-review の review-prompt.md](https://github.com/silmo-yokohama/ai-review/blob/v1/prompt/review-prompt.md) | 指摘のレベル、マージ可かどうか、担当と観点、手順、出力の形                                    |
+| 呼び出し口               | [ai-review.yml](../../.github/workflows/ai-review.yml)                                                       | きっかけ、`app-change` ラベル、検査のコマンドに使う道具                                       |
+| 担当と OK の一覧         | [ai-review-rules.yml](../../.github/ai-review-rules.yml)                                                     | 担当を回すときと、ファイルの場所や部品の版で決まる OK が要る変更。AI レビューが機械で判定する |
+| このリポジトリだけの部分 | [.github/ai-review.md](../../.github/ai-review.md)                                                           | 先に読む文書、このリポジトリだけの観点、検査のコマンド                                        |
+| 前提の資料               | [review-context.md](review-context.md)                                                                       | 技術と版、使う人、安全の前提                                                                  |
 
 - 共通の仕組みは `@v1` の版で呼ぶ。ai-review の変更は、マージしてタグが進むと、このリポジトリのレビューにもそのまま効く
 - レビューは、`app-change` ラベルが付いた下書きでない PR で動く（[PR の流れ](workflow.md#pr-の流れ)）。作業中は下書きにしておき、レビューしてほしいときに下書きを外す
