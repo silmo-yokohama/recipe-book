@@ -31,6 +31,7 @@
 
 - 検査のコマンドとして `npm ci --ignore-scripts` と `npm run test:coverage` を使ってよい道具に足している。`npm ci` はインストールスクリプトを動かさないこの形だけを完全一致で許す。`npm run test:coverage` は前方一致で、後ろに引数を足せる
 - `npm run test:coverage` は PR のコードを動かすので、PR のコードからは、このジョブの GitHub のトークン（PR に書き込める）、Claude のトークン、AWS の一時的な鍵（1 時間で切れ、トークンのパラメータを読むことしかできない）が見える。PR を出すのは SilMo さんと作業する AI と Dependabot だけなので、これを受け入れている
+- 同じ理由で、PR のコードは、このジョブのトークンで AI レビューと同じ名前（`github-actions[bot]`）のレビューを書ける。ai-review の道具は書いた人の名前で AI レビューを見分けるので、その前提を満たしていない。今は上と同じ理由で受け入れているが、続けるかは issue #48 で決める
 - PR の中で呼び出し口を書き換えると、その PR のレビューは書き換えた設定（`uses:` の参照先、`extra-allowed-tools`）で動く。これも同じ理由で受け入れている
 - PR を書いた人に書き込みの権限がないとき（Dependabot など）、Action は `npm` を止める。そのときのテストは CI の結果で見る
 
