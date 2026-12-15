@@ -31,7 +31,7 @@ gh api "repos/silmo-yokohama/ai-review/contents/rules/README.md?ref=v1" -H "Acce
 | 作る順番と未決のこと                                     | [docs/roadmap.md](docs/roadmap.md)                                                                          |
 | このリポジトリの進め方（入口、OK の当てはめ、DB の変更） | [docs/development/workflow.md](docs/development/workflow.md)                                                |
 | このリポジトリの品質の決まり（検査、テスト、書き方）     | [docs/development/quality.md](docs/development/quality.md)                                                  |
-| このリポジトリで作業する AI の決まり                     | [docs/development/ai-conduct.md](docs/development/ai-conduct.md)                                            |
+| このリポジトリで作業する AI の決まり（道具の使い方）     | [docs/development/ai-conduct.md](docs/development/ai-conduct.md)                                            |
 | AI レビューの作りと設定                                  | [docs/development/review.md](docs/development/review.md)                                                    |
 | このリポジトリだけのレビューの観点                       | [.github/ai-review.md](.github/ai-review.md)                                                                |
 | AI レビューの前提（技術、版、使う人、制約）              | [docs/development/review-context.md](docs/development/review-context.md)                                    |
