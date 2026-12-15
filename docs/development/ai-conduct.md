@@ -14,3 +14,10 @@
 ## AI レビューの指摘を受けたとき
 
 共通の [指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) のとおり。
+
+## PR を出す、指摘に返信する、マージするとき
+
+共通の [作業する AI の道具](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#作業する-ai-の道具)（PR を出す、指摘に返信して畳む、提案を issue に回す、PR の状態を見る、条件を確かめてマージする）を使う。手順を文書から毎回組み立てない。
+
+- `merge-pr.mjs` の `--ok` に渡すのは、SilMo さんから受けた OK の言葉だけ。OK が要る PR は、OK がなければマージしない
+- 道具は、書き込みの権限で PR のコードを動かすワークフローがないことを前提に、AI レビューを見分ける。このリポジトリの [CI](../../.github/workflows/ci.yml) は読むだけの権限で動くので、今は前提を満たしている。ワークフローを足したり変えたりするときは、PR のコードを動かすジョブに書き込みの権限を渡さない
