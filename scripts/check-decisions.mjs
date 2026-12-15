@@ -26,14 +26,17 @@ const STATUS_OPEN = "（";
 const STATUS_CLOSE = "）";
 const STATUS_SEPARATOR = "、";
 /**
+ * 状態の（）の中の番号の並べ方。
+ * @param {string[]} numbers
+ */
+const statusNumbers = (numbers) => numbers.join(STATUS_SEPARATOR);
+/**
  * 状態の文字を作る。知らせの例文に使い、STATUS と同じ形になる。
  * @param {string} word STATUS_WORD のどれか
  * @param {string[]} numbers この記録を変えた新しい記録の番号。決定なら空
  */
 const statusText = (word, numbers = []) =>
-  numbers.length === 0
-    ? word
-    : `${word}${STATUS_OPEN}${numbers.join(STATUS_SEPARATOR)}${STATUS_CLOSE}`;
+  numbers.length === 0 ? word : `${word}${STATUS_OPEN}${statusNumbers(numbers)}${STATUS_CLOSE}`;
 /** @param {string} text 正規表現に埋め込む文字 */
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const STATUS = new RegExp(
@@ -45,6 +48,11 @@ const CHANGES_SEPARATOR = ",";
 const CHANGES = new RegExp(
   String.raw`^${NUMBER}(?:${escapeRegExp(CHANGES_SEPARATOR)}\s*${NUMBER})*$`,
 );
+/**
+ * 変えた記録の番号の並べ方。知らせの例文と直し方に使い、CHANGES と同じ形になる。
+ * @param {string[]} numbers
+ */
+const changesText = (numbers) => numbers.join(`${CHANGES_SEPARATOR} `);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** @typedef {"changedBy" | "changes"} RefName */
@@ -128,7 +136,7 @@ const REFS = {
       statusText(STATUS_WORD.replaced, ["0014", "0017"]),
     ].join("、")} のどれかの形にします`,
     back: "changes",
-    list: (numbers) => numbers.join(STATUS_SEPARATOR),
+    list: statusNumbers,
     replacement: (numbers) =>
       [STATUS_WORD.partlyChanged, STATUS_WORD.replaced]
         .map((word) => statusText(word, numbers))
@@ -138,10 +146,10 @@ const REFS = {
     key: KEY.changes,
     parse: changesOf,
     newer: false,
-    format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように「${CHANGES_SEPARATOR}」で区切った 4 けたの番号にします`,
+    format: `${KEY.changes} は ${NONE} か、${changesText(["0003", "0007"])} のように「${CHANGES_SEPARATOR}」で区切った 4 けたの番号にします`,
     back: "changedBy",
-    list: (numbers) => numbers.join(`${CHANGES_SEPARATOR} `),
-    replacement: (numbers) => numbers.join(`${CHANGES_SEPARATOR} `),
+    list: changesText,
+    replacement: changesText,
   },
 };
 
@@ -323,47 +331,43 @@ function readRefs(file, number, { key, parse, newer, format }, text) {
  * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む
  */
 function checkLinks(records, located) {
-  /** @type {(string | { file: string, back: RefName, refs: string[], key: string, other: string, numbers: string[] })[]} */
+  /** 知らせを見つけた順に積む。片側だけのつながりは、番号をまとめ終わってから文にする */
+  /** @type {(() => string)[]} */
   const problems = [];
-  /** 同じ記録の同じ項目への知らせを 1 件にまとめるための置き場（最初に見つけた位置に出す） */
+  /** 同じ記録の同じ項目に足りない番号の置き場 */
+  /** @type {Map<string, string[]>} */
   const missing = new Map();
   for (const [number, record] of records) {
     for (const [name, { key, back }] of REF_ENTRIES) {
       for (const other of record[name] ?? []) {
         if (!located.has(other)) {
-          problems.push(`${record.file}:1 ${key} の ${other} の記録がありません`);
+          problems.push(() => `${record.file}:1 ${key} の ${other} の記録がありません`);
           continue;
         }
         // 向こうの記録が読めないか、向こうの項目の形が誤っていれば、そちらの知らせに任せる
         const theirs = records.get(other);
         const backRefs = theirs?.[back];
-        if (theirs && backRefs && !backRefs.includes(number)) {
-          const id = `${other} ${back}`;
-          const found = missing.get(id);
-          if (found) {
-            found.numbers.push(number);
-          } else {
-            const entry = {
-              file: theirs.file,
-              back,
-              refs: backRefs,
-              key,
-              other,
-              numbers: [number],
-            };
-            missing.set(id, entry);
-            problems.push(entry);
-          }
+        if (!theirs || !backRefs || backRefs.includes(number)) continue;
+        const id = `${other} ${back}`;
+        const found = missing.get(id);
+        if (found) {
+          found.push(number);
+          continue;
         }
+        const numbers = [number];
+        missing.set(id, numbers);
+        problems.push(() => {
+          // 記録は分野のフォルダの順に回るので、番号の小さい順に並べ直す
+          const sorted = [...numbers].sort();
+          return (
+            `${theirs.file}:1 ${linkFix(REFS[back], backRefs, sorted)}` +
+            `（${sorted.join("、")} の ${key} が ${other} を指しています）`
+          );
+        });
       }
     }
   }
-  return problems.map((problem) =>
-    typeof problem === "string"
-      ? problem
-      : `${problem.file}:1 ${linkFix(REFS[problem.back], problem.refs, problem.numbers)}` +
-        `（${problem.numbers.join("、")} の ${problem.key} が ${problem.other} を指しています）`,
-  );
+  return problems.map((make) => make());
 }
 
 /**

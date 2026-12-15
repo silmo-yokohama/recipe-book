@@ -254,24 +254,50 @@ describe("checkDecisions", () => {
   });
 
   it("番号がすでにある側には、足りない番号を書き足すよう知らせる", () => {
-    write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0003）")));
-    write("docs/decisions/spec/0002-b.md", record("0002", "B", head("一部変更（0003）")));
-    write("docs/decisions/spec/0003-c.md", record("0003", "C", head("決定", "0001")));
-    write("docs/decisions/spec/0004-d.md", record("0004", "D", head("一部変更（0005）")));
-    write("docs/decisions/spec/0005-e.md", record("0005", "E", head("決定", "0004")));
-    write("docs/decisions/spec/0006-f.md", record("0006", "F", head("決定", "0004")));
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0004）")));
+    write("docs/decisions/spec/0002-b.md", record("0002", "B", head("一部変更（0004）")));
+    write("docs/decisions/spec/0003-c.md", record("0003", "C", head("一部変更（0004）")));
+    write("docs/decisions/spec/0004-d.md", record("0004", "D", head("決定", "0001")));
+    write("docs/decisions/spec/0005-e.md", record("0005", "E", head("一部変更（0006）")));
+    write("docs/decisions/spec/0006-f.md", record("0006", "F", head("決定", "0005")));
+    write("docs/decisions/spec/0007-g.md", record("0007", "G", head("決定", "0005")));
+    write("docs/decisions/spec/0008-h.md", record("0008", "H", head("決定", "0005")));
+    write("docs/decisions/spec/0009-i.md", record("0009", "I", head("一部変更（0010）")));
+    write("docs/decisions/spec/0010-j.md", record("0010", "J", head("決定", "0009")));
+    write("docs/decisions/spec/0011-k.md", record("0011", "K", head("決定", "0009")));
     write(
       "docs/decisions/README.md",
-      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0003） | x |\n" +
-        "| [0002](spec/0002-b.md) | B | 一部変更（0003） | y |\n" +
-        "| [0003](spec/0003-c.md) | C | 決定 | z |\n" +
-        "| [0004](spec/0004-d.md) | D | 一部変更（0005） | w |\n" +
-        "| [0005](spec/0005-e.md) | E | 決定 | v |\n" +
-        "| [0006](spec/0006-f.md) | F | 決定 | u |\n",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0004） | x |\n" +
+        "| [0002](spec/0002-b.md) | B | 一部変更（0004） | x |\n" +
+        "| [0003](spec/0003-c.md) | C | 一部変更（0004） | x |\n" +
+        "| [0004](spec/0004-d.md) | D | 決定 | x |\n" +
+        "| [0005](spec/0005-e.md) | E | 一部変更（0006） | x |\n" +
+        "| [0006](spec/0006-f.md) | F | 決定 | x |\n" +
+        "| [0007](spec/0007-g.md) | G | 決定 | x |\n" +
+        "| [0008](spec/0008-h.md) | H | 決定 | x |\n" +
+        "| [0009](spec/0009-i.md) | I | 一部変更（0010） | x |\n" +
+        "| [0010](spec/0010-j.md) | J | 決定 | x |\n" +
+        "| [0011](spec/0011-k.md) | K | 決定 | x |\n",
     );
     expect(checkDecisions(root())).toEqual([
-      "docs/decisions/spec/0003-c.md:1 変えた記録 に 0002 を書きます（0002 の 状態 が 0003 を指しています）",
-      "docs/decisions/spec/0004-d.md:1 状態 に 0006 を書きます（0006 の 変えた記録 が 0004 を指しています）",
+      "docs/decisions/spec/0004-d.md:1 変えた記録 に 0002, 0003 を書きます（0002、0003 の 状態 が 0004 を指しています）",
+      "docs/decisions/spec/0005-e.md:1 状態 に 0007、0008 を書きます（0007、0008 の 変えた記録 が 0005 を指しています）",
+      "docs/decisions/spec/0009-i.md:1 状態 に 0011 を書きます（0011 の 変えた記録 が 0009 を指しています）",
+    ]);
+  });
+
+  it("分野をまたいでまとめた番号は、小さい順に並べて知らせる", () => {
+    write("docs/decisions/tech/0001-a.md", record("0001", "A", head("決定")));
+    write("docs/decisions/spec/0002-b.md", record("0002", "B", head("決定", "0001")));
+    write("docs/decisions/process/0004-d.md", record("0004", "D", head("決定", "0001")));
+    write(
+      "docs/decisions/README.md",
+      "### 進め方（`process/`）\n| [0004](process/0004-d.md) | D | 決定 | x |\n" +
+        "### 仕様（`spec/`）\n| [0002](spec/0002-b.md) | B | 決定 | x |\n" +
+        "### 技術（`tech/`）\n| [0001](tech/0001-a.md) | A | 決定 | x |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/tech/0001-a.md:1 状態 を 一部変更（0002、0004） か 置き換え（0002、0004） にします（0002、0004 の 変えた記録 が 0001 を指しています）",
     ]);
   });
 
