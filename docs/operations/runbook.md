@@ -29,4 +29,4 @@
 | ラベル `app-change`、`dependencies` を作る                                                                                 | Claude                            | 済み                                                                        |
 | Claude の GitHub アプリをリポジトリに入れる（作業する AI が使う。レビューには使わない）                                    | SilMo さん                        | 済み                                                                        |
 | AI レビューのトークンを AWS に置き、Actions の予算を決める                                                                 | SilMo さん（Claude が手順を書く） | [AI レビューの設定](../development/review.md#最初に一度だけする設定) にある |
-| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` を入れる（[Supabase を止めない](#supabase-を止めない) で使う） | SilMo さん                        | 未確認。Settings > Secrets and variables > Actions > Variables で確かめる   |
+| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` を入れる（[Supabase を止めない](#supabase-を止めない) で使う） | SilMo さん                        | 済み                                                                        |
