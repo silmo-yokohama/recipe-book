@@ -275,6 +275,28 @@ describe("checkDecisions", () => {
     ]);
   });
 
+  it("番号のない語の記録を 2 つの記録が指すときは、足りない番号をまとめて 1 件で知らせる", () => {
+    write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0003）")));
+    write("docs/decisions/spec/0002-b.md", record("0002", "B", head("置き換え（0003）")));
+    write("docs/decisions/spec/0003-c.md", record("0003", "C", head("決定")));
+    write("docs/decisions/spec/0004-d.md", record("0004", "D", head("決定")));
+    write("docs/decisions/spec/0005-e.md", record("0005", "E", head("決定", "0004")));
+    write("docs/decisions/spec/0006-f.md", record("0006", "F", head("決定", "0004")));
+    write(
+      "docs/decisions/README.md",
+      "### 仕様（`spec/`）\n| [0001](spec/0001-a.md) | A | 一部変更（0003） | x |\n" +
+        "| [0002](spec/0002-b.md) | B | 置き換え（0003） | y |\n" +
+        "| [0003](spec/0003-c.md) | C | 決定 | z |\n" +
+        "| [0004](spec/0004-d.md) | D | 決定 | w |\n" +
+        "| [0005](spec/0005-e.md) | E | 決定 | v |\n" +
+        "| [0006](spec/0006-f.md) | F | 決定 | u |\n",
+    );
+    expect(checkDecisions(root())).toEqual([
+      "docs/decisions/spec/0003-c.md:1 変えた記録 を 0001, 0002 にします（0001、0002 の 状態 が 0003 を指しています）",
+      "docs/decisions/spec/0004-d.md:1 状態 を 一部変更（0005、0006） か 置き換え（0005、0006） にします（0005、0006 の 変えた記録 が 0004 を指しています）",
+    ]);
+  });
+
   it("一覧の載せ忘れ、ない記録、重なり、リンク、分野、題、状態の食い違いを見つける", () => {
     write("docs/decisions/spec/0001-a.md", record("0001", "A", head("一部変更（0002）")));
     write("docs/decisions/tech/0002-b.md", record("0002", "B", head("決定", "0001")));

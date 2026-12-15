@@ -111,20 +111,11 @@ export function changesOf(changes) {
 }
 
 /**
- * 番号がすでにある項目に、足りない番号を書き足す知らせ。
- * @param {string} key
- * @param {string} number
- */
-function addRef(key, number) {
-  return `${key} に ${number} を書きます`;
-}
-
-/**
  * 番号でほかの記録を指す項目。同じつながりを、古い記録の状態と新しい記録の変えた記録の両側に書く。
  * 名前は DecisionRecord の項目の名前、back は向こう側で同じつながりを書く項目の名前。
  * newer は、この記録より後の番号を書くか（状態）、前の番号を書くか（変えた記録）。
- * fix は、片側だけのつながりの直し方。今の値が番号のない語（決定、なし）なら、番号を足すのではなく語を置き換える。
- * @type {Record<RefName, { key: string, parse: (text: string) => string[] | null, newer: boolean, format: string, back: RefName, fix: (refs: string[], number: string) => string }>}
+ * list は番号の並べ方、replacement は今の値が番号のない語（決定、なし）のときに置き換える値。
+ * @type {Record<RefName, { key: string, parse: (text: string) => string[] | null, newer: boolean, format: string, back: RefName, list: (numbers: string[]) => string, replacement: (numbers: string[]) => string }>}
  */
 const REFS = {
   changedBy: {
@@ -137,12 +128,11 @@ const REFS = {
       statusText(STATUS_WORD.replaced, ["0014", "0017"]),
     ].join("、")} のどれかの形にします`,
     back: "changes",
-    fix: (refs, number) =>
-      refs.length === 0
-        ? `${KEY.status} を ${[STATUS_WORD.partlyChanged, STATUS_WORD.replaced]
-            .map((word) => statusText(word, [number]))
-            .join(" か ")} にします`
-        : addRef(KEY.status, number),
+    list: (numbers) => numbers.join(STATUS_SEPARATOR),
+    replacement: (numbers) =>
+      [STATUS_WORD.partlyChanged, STATUS_WORD.replaced]
+        .map((word) => statusText(word, numbers))
+        .join(" か "),
   },
   changes: {
     key: KEY.changes,
@@ -150,10 +140,23 @@ const REFS = {
     newer: false,
     format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように「${CHANGES_SEPARATOR}」で区切った 4 けたの番号にします`,
     back: "changedBy",
-    fix: (refs, number) =>
-      refs.length === 0 ? `${KEY.changes} を ${number} にします` : addRef(KEY.changes, number),
+    list: (numbers) => numbers.join(`${CHANGES_SEPARATOR} `),
+    replacement: (numbers) => numbers.join(`${CHANGES_SEPARATOR} `),
   },
 };
+
+/**
+ * 片側だけのつながりの直し方。今の値が番号のない語（決定、なし）なら語を置き換え、番号があれば書き足す。
+ * 足りない番号はまとめて 1 件にする。別々に置き換えると、後の値が前の値を上書きするため。
+ * @param {(typeof REFS)[RefName]} field 直す側の項目
+ * @param {string[]} refs 直す側に今書いてある番号
+ * @param {string[]} numbers 足りない番号
+ */
+function linkFix({ key, list, replacement }, refs, numbers) {
+  return refs.length === 0
+    ? `${key} を ${replacement(numbers)} にします`
+    : `${key} に ${list(numbers)} を書きます`;
+}
 
 /** REFS を項目の名前と一緒に回すための一覧 */
 const REF_ENTRIES = /** @type {[RefName, (typeof REFS)[RefName]][]} */ (Object.entries(REFS));
@@ -320,7 +323,10 @@ function readRefs(file, number, { key, parse, newer, format }, text) {
  * @param {Map<string, string>} located 置き場所を確かめた記録のファイル（番号ごと）。中身を読めなかったものも含む
  */
 function checkLinks(records, located) {
+  /** @type {(string | { file: string, back: RefName, refs: string[], key: string, other: string, numbers: string[] })[]} */
   const problems = [];
+  /** 同じ記録の同じ項目への知らせを 1 件にまとめるための置き場（最初に見つけた位置に出す） */
+  const missing = new Map();
   for (const [number, record] of records) {
     for (const [name, { key, back }] of REF_ENTRIES) {
       for (const other of record[name] ?? []) {
@@ -332,13 +338,32 @@ function checkLinks(records, located) {
         const theirs = records.get(other);
         const backRefs = theirs?.[back];
         if (theirs && backRefs && !backRefs.includes(number)) {
-          const reason = `（${number} の ${key} が ${other} を指しています）`;
-          problems.push(`${theirs.file}:1 ${REFS[back].fix(backRefs, number)}${reason}`);
+          const id = `${other} ${back}`;
+          const found = missing.get(id);
+          if (found) {
+            found.numbers.push(number);
+          } else {
+            const entry = {
+              file: theirs.file,
+              back,
+              refs: backRefs,
+              key,
+              other,
+              numbers: [number],
+            };
+            missing.set(id, entry);
+            problems.push(entry);
+          }
         }
       }
     }
   }
-  return problems;
+  return problems.map((problem) =>
+    typeof problem === "string"
+      ? problem
+      : `${problem.file}:1 ${linkFix(REFS[problem.back], problem.refs, problem.numbers)}` +
+        `（${problem.numbers.join("、")} の ${problem.key} が ${problem.other} を指しています）`,
+  );
 }
 
 /**
