@@ -26,7 +26,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # 部品のインストールスクリプトを動かさない（共通の safety.md の部品の取り込み）
+      - run: npm ci --ignore-scripts
       # next build のキャッシュを次の実行に引き継ぐ（Next.js の CI の案内どおり）
       - uses: actions/cache@v6
         with:
