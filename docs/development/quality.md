@@ -42,7 +42,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## 秘密と個人情報
 
-共通の [安全とお金](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md) のとおり。このリポジトリで置いてよい公開用の鍵は、Supabase の公開用の鍵（publishable key）だけ。置き場所は [Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方) にあり、gitleaks には [.gitleaks.toml](../../.gitleaks.toml) でその値だけを見逃させる。SilMo さんが OK を出している（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
+共通の [安全とお金](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md) のとおり。このリポジトリで置いてよい鍵は、[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方) に書いたものだけ。gitleaks には [.gitleaks.toml](../../.gitleaks.toml) でその値だけを見逃させる。SilMo さんが OK を出している（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
 
 ## レビュー
 
