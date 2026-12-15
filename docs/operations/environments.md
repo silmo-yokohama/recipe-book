@@ -10,7 +10,7 @@
 | Vercel   | Hobby                   | 画面を載せる。プロジェクト recipe-book。main に入ると本番を、ほかのブランチではプレビューを作る |
 | Supabase | 無料プラン（東京）      | データベース。プロジェクト recipe-book（[データの仕様](../specs/data.md)）                      |
 | AWS      | 無料の範囲              | AI レビューのトークンを置く。作りは infra リポジトリで管理する                                  |
-| Claude   | 契約中のサブスク（Max） | Claude Duet の会話でのレシピの登録と、AI レビュー                                               |
+| Claude   | 契約中のサブスク（Max） | Claude Duet の会話でのレシピの登録と、保存のあとの画面の組み立て直し、AI レビュー               |
 | Gemini   | API の無料枠            | 動画のレシピの読み取りと、写真の生成（[作る順番](../roadmap.md) で使い始める）                  |
 
 - Vercel のプレビューは、Vercel にログインした状態でないと開けない
@@ -22,6 +22,7 @@
 | ----------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Supabase の公開用の鍵と URL                                 | [src/data/supabase.ts](../../src/data/supabase.ts) | 公開してよい種類の鍵なのでコードに置く（[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方)） |
 | Supabase の書き込みの鍵                                     | どこにも置かない                                   | 書き込みは Claude Duet が Supabase のコネクタで行う                                                               |
+| Vercel の本番のデプロイを作る権限                           | どこにも置かない                                   | 組み立て直しは Claude Duet が Vercel のコネクタで行う（[運用の手順](runbook.md#レシピを保存して画面に出す)）      |
 | リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` | GitHub の Actions の変数                           | Supabase を止めないための読み出しで使う（[運用の手順](runbook.md#supabase-を止めない)）                           |
 | AI レビューのトークン                                       | AWS のパラメータストア                             | 全部の開発リポジトリで 1 つを使う（[トークンの置き場所](../development/review.md#トークンの置き場所)）            |
 | GitHub のトークン                                           | Actions が実行ごとに出す                           | ワークフローごとに、要る権限だけを書く                                                                            |
