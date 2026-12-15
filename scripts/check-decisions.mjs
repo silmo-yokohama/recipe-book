@@ -111,10 +111,20 @@ export function changesOf(changes) {
 }
 
 /**
+ * 番号がすでにある項目に、足りない番号を書き足す知らせ。
+ * @param {string} key
+ * @param {string} number
+ */
+function addRef(key, number) {
+  return `${key} に ${number} を書きます`;
+}
+
+/**
  * 番号でほかの記録を指す項目。同じつながりを、古い記録の状態と新しい記録の変えた記録の両側に書く。
  * 名前は DecisionRecord の項目の名前、back は向こう側で同じつながりを書く項目の名前。
  * newer は、この記録より後の番号を書くか（状態）、前の番号を書くか（変えた記録）。
- * @type {Record<RefName, { key: string, parse: (text: string) => string[] | null, newer: boolean, format: string, back: RefName }>}
+ * fix は、片側だけのつながりの直し方。今の値が番号のない語（決定、なし）なら、番号を足すのではなく語を置き換える。
+ * @type {Record<RefName, { key: string, parse: (text: string) => string[] | null, newer: boolean, format: string, back: RefName, fix: (refs: string[], number: string) => string }>}
  */
 const REFS = {
   changedBy: {
@@ -127,6 +137,12 @@ const REFS = {
       statusText(STATUS_WORD.replaced, ["0014", "0017"]),
     ].join("、")} のどれかの形にします`,
     back: "changes",
+    fix: (refs, number) =>
+      refs.length === 0
+        ? `${KEY.status} を ${[STATUS_WORD.partlyChanged, STATUS_WORD.replaced]
+            .map((word) => statusText(word, [number]))
+            .join(" か ")} にします`
+        : addRef(KEY.status, number),
   },
   changes: {
     key: KEY.changes,
@@ -134,25 +150,10 @@ const REFS = {
     newer: false,
     format: `${KEY.changes} は ${NONE} か、${["0003", "0007"].join(`${CHANGES_SEPARATOR} `)} のように「${CHANGES_SEPARATOR}」で区切った 4 けたの番号にします`,
     back: "changedBy",
+    fix: (refs, number) =>
+      refs.length === 0 ? `${KEY.changes} を ${number} にします` : addRef(KEY.changes, number),
   },
 };
-
-/**
- * 片側だけのつながりの直し方。状態が「決定」のままなら、番号を足すだけでなく語も変える必要がある。
- * @param {string} key 直す側の項目の名前
- * @param {RefName} name 直す側の項目
- * @param {string[]} refs 直す側に今書いてある番号
- * @param {string} number 足す番号
- */
-function linkFix(key, name, refs, number) {
-  if (name === "changedBy" && refs.length === 0) {
-    const forms = [STATUS_WORD.partlyChanged, STATUS_WORD.replaced].map((word) =>
-      statusText(word, [number]),
-    );
-    return `${key} を ${forms.join(" か ")} にします`;
-  }
-  return `${key} に ${number} を書きます`;
-}
 
 /** REFS を項目の名前と一緒に回すための一覧 */
 const REF_ENTRIES = /** @type {[RefName, (typeof REFS)[RefName]][]} */ (Object.entries(REFS));
@@ -332,9 +333,7 @@ function checkLinks(records, located) {
         const backRefs = theirs?.[back];
         if (theirs && backRefs && !backRefs.includes(number)) {
           const reason = `（${number} の ${key} が ${other} を指しています）`;
-          problems.push(
-            `${theirs.file}:1 ${linkFix(REFS[back].key, back, backRefs, number)}${reason}`,
-          );
+          problems.push(`${theirs.file}:1 ${REFS[back].fix(backRefs, number)}${reason}`);
         }
       }
     }
