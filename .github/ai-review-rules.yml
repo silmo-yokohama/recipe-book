@@ -28,6 +28,8 @@ approval:
       - .github/dependabot.yml
   - item: 5. 安全を弱める変更（アプリの設定）
     paths: [next.config.ts]
+  - item: 5. 安全を弱める変更、6. AI の裁量を広げる変更（守りが書いてある仕様書とレビューの前提）
+    paths: [docs/specs/architecture.md, docs/development/review-context.md]
 reviewers:
   # 汎用はいつも回すので書かない。書いた担当は、どれかのパターンに当たるファイルが変わったら回す
   security:

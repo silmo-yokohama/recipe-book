@@ -31,10 +31,9 @@
 
 共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) が、このリポジトリでどれに当たるか。読み方は共通の [各リポジトリが書くこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#各リポジトリが書くこと) のとおり（足すものだけで、ゆるめられない）。
 
-ファイルの場所と部品の版で決まるもの（画面を描く部品、migration、依存の定義と lock、取り込みの設定、CI のワークフロー、検査の設定、アプリの設定、AI レビューへの案内）は、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。ここには、ファイルの場所で決まらないものだけを書く。
+ファイルの場所と部品の版で決まるもの（画面を描く部品、migration、依存の定義と lock、取り込みの設定、CI のワークフロー、検査の設定、アプリの設定、AI レビューへの案内、守りが書いてある仕様書とレビューの前提）は、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。ここには、ファイルの場所で決まらないものだけを書く。
 
 - **PR のひな形の OK の欄:** [PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄を変える変更
-- **守りが書いてある文書:** [コードの作り](../specs/architecture.md) と [レビューの前提](review-context.md) にある守りをゆるめる変更
 - **検査の強さと対象:** 一覧に書いたファイルのほかでも、検査の強さや対象を変えるものは当たる。項目どうしは重なってよく、どれかに当たれば OK が要る
 - **このリポジトリだけで足す項目:** なし
 
