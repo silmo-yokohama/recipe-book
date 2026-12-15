@@ -137,6 +137,23 @@ const REFS = {
   },
 };
 
+/**
+ * 片側だけのつながりの直し方。状態が「決定」のままなら、番号を足すだけでなく語も変える必要がある。
+ * @param {string} key 直す側の項目の名前
+ * @param {RefName} name 直す側の項目
+ * @param {string[]} refs 直す側に今書いてある番号
+ * @param {string} number 足す番号
+ */
+function linkFix(key, name, refs, number) {
+  if (name === "changedBy" && refs.length === 0) {
+    const forms = [STATUS_WORD.partlyChanged, STATUS_WORD.replaced].map((word) =>
+      statusText(word, [number]),
+    );
+    return `${key} を ${forms.join(" か ")} にします`;
+  }
+  return `${key} に ${number} を書きます`;
+}
+
 /** REFS を項目の名前と一緒に回すための一覧 */
 const REF_ENTRIES = /** @type {[RefName, (typeof REFS)[RefName]][]} */ (Object.entries(REFS));
 
@@ -314,8 +331,9 @@ function checkLinks(records, located) {
         const theirs = records.get(other);
         const backRefs = theirs?.[back];
         if (theirs && backRefs && !backRefs.includes(number)) {
+          const reason = `（${number} の ${key} が ${other} を指しています）`;
           problems.push(
-            `${theirs.file}:1 ${REFS[back].key} に ${number} を書きます（${number} の ${key} が ${other} を指しています）`,
+            `${theirs.file}:1 ${linkFix(REFS[back].key, back, backRefs, number)}${reason}`,
           );
         }
       }

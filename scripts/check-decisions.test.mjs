@@ -248,7 +248,7 @@ describe("checkDecisions", () => {
     expect(checkDecisions(root())).toEqual([
       "docs/decisions/spec/0002-b.md:1 変えた記録 に 0001 を書きます（0001 の 状態 が 0002 を指しています）",
       "docs/decisions/spec/0001-a.md:1 状態 の 0009 の記録がありません",
-      "docs/decisions/spec/0003-c.md:1 状態 に 0005 を書きます（0005 の 変えた記録 が 0003 を指しています）",
+      "docs/decisions/spec/0003-c.md:1 状態 を 一部変更（0005） か 置き換え（0005） にします（0005 の 変えた記録 が 0003 を指しています）",
       "docs/decisions/spec/0005-d.md:1 変えた記録 の 0004 の記録がありません",
     ]);
   });
