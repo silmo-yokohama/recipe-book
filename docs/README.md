@@ -26,3 +26,35 @@
 
 - `npm run check:docs` が、文書の中のリンクと、コードの `仕様:` の行が指す先が実在するかを確かめる。PR ごとに自動で回る。見るファイルは git と同じで、`.gitignore` にあるものは見ない。`docs/archive/` も見ない。あわせて、決定記録が [決定記録の決まり](decisions/README.md#決まり) のとおりかも確かめる
 - 検査が見るリンクは、インラインの形（題付きと `<>` で囲んだ先を含む）と参照の形の定義。脚注の定義（`[^1]:`）はリンクとして数えない。`/` で始まるリンクはリポジトリの根から解く。道筋に括弧を含むリンクは使わない
+
+## 用語
+
+文書では技術用語を日本語に言い換えている。英語の名前やコマンドで探すときは、この表を使う。
+
+| 文書での言い方 | 英語の名前、コマンド                                   | 意味                                                                                          |
+| -------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 部品           | npm package、dependency                                | npm で入れるもの。「見た目の部品」は別の意味（下の表の UI component）                         |
+| 部品の取り込み | install（`npm ci`）                                    | 部品をインストールすること。レシピの「取り込み」（外のレシピを元にする）とは別                |
+| 版上げ         | version update、bump                                   | 部品の版を上げること。「大きい版上げ」は major update                                         |
+| 組み立て       | build（`npm run build`）                               | Next.js でアプリを作ること                                                                    |
+| 書き出し       | static generation（SSG、`generateStaticParams`）       | 組み立てのときにページを作っておくこと                                                        |
+| 検査           | check（`npm run check`、CI の `check`）                | 書式、Lint、型、テスト、文書のつながり、組み立て                                              |
+| 書式           | formatting（Prettier）                                 |                                                                                               |
+| 型             | type（TypeScript、`tsc`）                              |                                                                                               |
+| 文書のつながり | link check（`npm run check:docs`）                     | 文書のリンクとコードの `仕様:` の行が実在する先を指しているか。決定記録の形もあわせて確かめる |
+| 秘密           | secret（gitleaks）                                     | 鍵やトークンなど、外に出してはいけないもの                                                    |
+| 公開用の鍵     | publishable key（Supabase）                            | 画面に置いてよい種類の鍵                                                                      |
+| 書き込みの鍵   | secret key、service role key（Supabase）               | リポジトリと画面に置かない鍵                                                                  |
+| コネクタ       | connector（MCP）                                       | Claude が Supabase や GitHub を使う道具                                                       |
+| 決まりの層     | domain layer（`src/domain/`）                          | [コードの作り](specs/architecture.md#層の分け方) の層                                         |
+| 読み出しの層   | data layer（`src/data/`）                              | 同上                                                                                          |
+| 見た目の部品   | UI component（`src/components/`）                      | 同上                                                                                          |
+| 画面           | page、route（`src/app/`）                              | 同上                                                                                          |
+| 本番           | production                                             |                                                                                               |
+| プレビュー     | preview deployment（Vercel）                           | PR ごとに Vercel が作る確かめ用の公開先                                                       |
+| 下書き         | draft PR                                               | AI レビューが動かない PR                                                                      |
+| 仕様書         | spec（`docs/specs/`）                                  | 今の仕様だけを書く文書                                                                        |
+| 決定記録       | ADR（Architecture Decision Record、`docs/decisions/`） | 決めたことと理由の記録                                                                        |
+| 正本           | source of truth                                        | 同じことが何か所かにあるとき、元になる 1 か所                                                 |
+| ひな形         | template                                               |                                                                                               |
+| 当てはめ       | per-repository mapping                                 | 共通の決まり（ai-review）が、このリポジトリのどのファイルや部品に当たるか                     |
