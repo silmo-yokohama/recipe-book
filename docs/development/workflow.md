@@ -31,14 +31,11 @@
 
 共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) が、このリポジトリでどれに当たるか。読み方は共通の [各リポジトリが書くこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#各リポジトリが書くこと) のとおり（足すものだけで、ゆるめられない）。
 
-- **画面を描く部品:** `next`、`react`、`react-dom`、`tailwindcss` と `@tailwindcss/` で始まる部品
-- **migration:** `supabase/migrations/`
-- **依存の定義と lock、取り込みの設定:** `package.json` の依存（`dependencies`、`devDependencies`、`overrides`）、`package-lock.json`、`.npmrc`、[Dependabot の設定](../../.github/dependabot.yml) の `cooldown`
-- **CI のワークフローの外の部品の参照先:** `.github/workflows/` の `uses:`
-- **CI と AI レビューの設定:** [.gitleaks.toml](../../.gitleaks.toml)、`.github/workflows/` の `on:`、`permissions:`、`persist-credentials`、`npm ci` の `--ignore-scripts`、[ai-review.yml](../../.github/workflows/ai-review.yml) の `extra-allowed-tools`、[PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄
-- **アプリの設定:** `next.config.ts`
-- **守りが書いてある文書:** [コードの作り](../specs/architecture.md)、[レビューの前提](review-context.md)、[AI レビューへの案内](../../.github/ai-review.md)
-- **検査の強さと対象を決める設定:** `package.json` の `scripts`（`check` と、その中の検査の並び）、[eslint.config.mjs](../../eslint.config.mjs)、[tsconfig.json](../../tsconfig.json) の `compilerOptions` と `include`、`exclude`、[vitest.config.mts](../../vitest.config.mts)、[.prettierignore](../../.prettierignore)、[Dependabot の設定](../../.github/dependabot.yml) の全体、`.github/workflows/` のジョブとステップ。この節に書いた設定のほかも、検査の強さや対象を変えるものは当たる。項目どうしは重なってよく、どれかに当たれば OK が要る
+ファイルの場所と部品の版で決まるもの（画面を描く部品、migration、依存の定義と lock、取り込みの設定、CI のワークフロー、検査の設定、アプリの設定、AI レビューへの案内）は、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。ここには、ファイルの場所で決まらないものだけを書く。
+
+- **PR のひな形の OK の欄:** [PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄を変える変更
+- **守りが書いてある文書:** [コードの作り](../specs/architecture.md) と [レビューの前提](review-context.md) にある守りをゆるめる変更
+- **検査の強さと対象:** 一覧に書いたファイルのほかでも、検査の強さや対象を変えるものは当たる。項目どうしは重なってよく、どれかに当たれば OK が要る
 - **このリポジトリだけで足す項目:** なし
 
 ## データベースの変更

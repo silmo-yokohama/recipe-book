@@ -17,7 +17,7 @@
 ## SilMo さんの OK
 
 <!--
-マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは、共通の決まり（ai-review の rules/approval.md の「OK が要る変更」）と、docs/development/workflow.md の「OK が要る変更の当てはめ」にある。迷ったら「要る」にする。
+マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは、共通の決まり（ai-review の rules/approval.md の「OK が要る変更」）と、.github/ai-review-rules.yml と、docs/development/workflow.md の「OK が要る変更の当てはめ」にある。迷ったら「要る」にする。
 要るときは、一覧のどれに当たるかを書く。
 -->
 
