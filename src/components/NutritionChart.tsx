@@ -180,7 +180,7 @@ export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
         </div>
       )}
       {nutrientGroups(nutrition).map((group) => (
-        <NutrientGroup key={group.kind} group={group} />
+        <NutrientGroup key={group.title} group={group} />
       ))}
       <Disclosure title="「1食の目安」って？">
         <p className="mt-1.5 mb-0 text-[13px] leading-[1.7]">
