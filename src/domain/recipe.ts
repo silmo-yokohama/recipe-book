@@ -64,6 +64,39 @@ export type SourceChange = {
   why: string;
 };
 
+/** 栄養の概算の項目。正本は Supabase の recipes.nutrition の perServing のキー */
+export const NUTRIENT_KEYS = [
+  "energyKcal",
+  "proteinG",
+  "fatG",
+  "carbohydrateG",
+  "fiberG",
+  "saltG",
+  "vitaminAUg",
+  "vitaminCMg",
+  "calciumMg",
+  "ironMg",
+] as const;
+
+export type NutrientKey = (typeof NUTRIENT_KEYS)[number];
+
+/** AI による栄養の概算 */
+export type Nutrition = {
+  /** 1 人分の量。単位はキーの終わり（Kcal、G、Mg、Ug）のとおり */
+  perServing: Record<NutrientKey, number>;
+  /** ひとことのまとめ。なければ null */
+  summary: string | null;
+};
+
+/** 合わせやすい料理の相手 */
+export type PairedRecipe = {
+  id: string;
+  title: string;
+  category: Category;
+  /** 合わせやすい理由 */
+  reason: string;
+};
+
 export type Recipe = {
   id: string;
   title: string;
@@ -80,4 +113,8 @@ export type Recipe = {
   updatedAt: string;
   phases: Phase[];
   changesFromSource: SourceChange[];
+  /** 栄養の概算。なければ null */
+  nutrition: Nutrition | null;
+  /** 合わせやすい料理。相手の新しい順 */
+  pairs: PairedRecipe[];
 };

@@ -1,20 +1,25 @@
 // 仕様: docs/specs/data.md#材料と手順の形
-// ビルドのときに Supabase からレシピと単位を読み、中身を確かめて画面の形に直す。
+// ビルドのときに Supabase からレシピと単位、合わせやすい料理の組を読み、中身を確かめて画面の形に直す。
 // おかしなデータがあれば理由を付けて止め、ビルドを失敗させる。
 import type { Category } from "@/domain/categories";
-import type {
-  Ingredient,
-  Phase,
-  Recipe,
-  SourceChange,
-  Spoon,
-  SpoonScale,
-  Step,
-  Unit,
+import {
+  NUTRIENT_KEYS,
+  type Ingredient,
+  type Nutrition,
+  type PairedRecipe,
+  type Phase,
+  type Recipe,
+  type SourceChange,
+  type Spoon,
+  type SpoonScale,
+  type Step,
+  type Unit,
 } from "@/domain/recipe";
 import { parseStepText } from "@/domain/steps";
 import type { Json, Tables } from "./database.types";
 import { requestSupabase, type Fetch } from "./supabase";
+
+type PairRow = Pick<Tables<"recipe_pairs">, "recipe_a" | "recipe_b" | "reason">;
 
 type UnitRow = Pick<
   Tables<"units">,
@@ -34,9 +39,11 @@ type RecipeRow = Pick<
   | "updated_at"
   | "phases"
   | "changes_from_source"
+  | "nutrition"
 > & { recipe_tags: { tags: Pick<Tables<"tags">, "name" | "sort_order"> }[] };
 
 const UNIT_COLUMNS = "code,scalable,placement,amount_style,teaspoons";
+const PAIR_COLUMNS = "recipe_a,recipe_b,reason";
 const RECIPE_COLUMNS = [
   "id",
   "title",
@@ -49,6 +56,7 @@ const RECIPE_COLUMNS = [
   "updated_at",
   "phases",
   "changes_from_source",
+  "nutrition",
   "recipe_tags(tags(name,sort_order))",
 ].join(",");
 
@@ -260,6 +268,29 @@ function toSourceChanges(value: Json, recipeId: string): SourceChange[] {
   });
 }
 
+function toNutrition(value: Json, recipeId: string): Nutrition | null {
+  if (value === null) return null;
+  const where = `${recipeId} の nutrition`;
+  if (!isObject(value) || !isObject(value.perServing)) {
+    throw new RecipeDataError(where, "1 人分の量（perServing）がない");
+  }
+  const { perServing } = value;
+  const amounts = Object.fromEntries(
+    NUTRIENT_KEYS.map((key) => {
+      const amount = perServing[key];
+      if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) {
+        throw new RecipeDataError(where, `${key} が 0 以上の数でない: ${JSON.stringify(amount)}`);
+      }
+      return [key, amount];
+    }),
+  ) as Nutrition["perServing"];
+  const { summary } = value;
+  if (summary !== undefined && summary !== null && !isNonEmptyString(summary)) {
+    throw new RecipeDataError(where, "まとめ（summary）が文でも null でもない");
+  }
+  return { perServing: amounts, summary: summary ?? null };
+}
+
 function toSourceUrl(value: string | null, recipeId: string): string | null {
   if (value === null) return null;
   if (!URL.canParse(value) || !["http:", "https:"].includes(new URL(value).protocol)) {
@@ -290,19 +321,55 @@ export function toRecipe(row: RecipeRow, units: ReadonlyMap<string, Unit>): Reci
     updatedAt: row.updated_at,
     phases: toPhases(row.phases, row.id, units),
     changesFromSource: toSourceChanges(row.changes_from_source, row.id),
+    nutrition: toNutrition(row.nutrition, row.id),
+    pairs: [],
   };
+}
+
+/**
+ * 合わせやすい料理の組を、両方のレシピに相手として持たせる。
+ * 相手は recipes の並び（新しい順）にそろえる
+ */
+export function withPairs(recipes: readonly Recipe[], pairRows: readonly PairRow[]): Recipe[] {
+  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const reasons = new Map<string, Map<string, string>>();
+  const addPartner = (id: string, partnerId: string, reason: string) => {
+    const partners = reasons.get(id) ?? new Map<string, string>();
+    partners.set(partnerId, reason);
+    reasons.set(id, partners);
+  };
+  for (const { recipe_a: a, recipe_b: b, reason } of pairRows) {
+    const where = `recipe_pairs の ${a} と ${b}`;
+    if (!byId.has(a) || !byId.has(b)) throw new RecipeDataError(where, "レシピがない");
+    if (!isNonEmptyString(reason)) throw new RecipeDataError(where, "理由（reason）がない");
+    addPartner(a, b, reason);
+    addPartner(b, a, reason);
+  }
+
+  return recipes.map((recipe) => {
+    const partners = reasons.get(recipe.id);
+    if (!partners) return recipe;
+    const pairs: PairedRecipe[] = recipes
+      .filter((partner) => partners.has(partner.id))
+      .map(({ id, title, category }) => ({ id, title, category, reason: partners.get(id)! }));
+    return { ...recipe, pairs };
+  });
 }
 
 /** 全部のレシピを、新しい順に読む。ビルドのときにだけ呼ぶ */
 export async function loadRecipes(fetchImpl: Fetch = fetch): Promise<Recipe[]> {
-  const [unitRows, recipeRows] = await Promise.all([
+  const [unitRows, recipeRows, pairRows] = await Promise.all([
     requestSupabase(`units?select=${UNIT_COLUMNS}`, {}, fetchImpl) as Promise<UnitRow[]>,
     requestSupabase(
       `recipes?select=${RECIPE_COLUMNS}&order=created_at.desc`,
       {},
       fetchImpl,
     ) as Promise<RecipeRow[]>,
+    requestSupabase(`recipe_pairs?select=${PAIR_COLUMNS}`, {}, fetchImpl) as Promise<PairRow[]>,
   ]);
   const units = toUnits(unitRows);
-  return recipeRows.map((row) => toRecipe(row, units));
+  return withPairs(
+    recipeRows.map((row) => toRecipe(row, units)),
+    pairRows,
+  );
 }

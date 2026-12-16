@@ -90,9 +90,20 @@
 - **新しいタグ:** 登録のときに自由に足せる。AI は似たタグがすでにないかを見て、あれば先に示す。種類は AI が選び、保存前の確認で見せる
 - **主な食材:** タグにはせず、`recipes.main_foods` で探す
 
+## 栄養の概算
+
+`recipes.nutrition` に、AI による 1 人分の概算を持つ。ないレシピは `null`。
+
+- `perServing`: エネルギー（`energyKcal`）、たんぱく質（`proteinG`）、脂質（`fatG`）、炭水化物（`carbohydrateG`）、食物繊維（`fiberG`）、食塩相当量（`saltG`）、ビタミンA（`vitaminAUg`）、ビタミンC（`vitaminCMg`）、カルシウム（`calciumMg`）、鉄（`ironMg`）。どれも 0 以上の数で、単位はキーの終わり（`Kcal`、`G`、`Mg`、`Ug`）のとおり
+- `summary`: ひとことのまとめ。なくてもよい
+- 1 食の目安と、まとまりへの分け方は画面側（[src/domain/nutrition-reference.ts](../../src/domain/nutrition-reference.ts)）が持つ。データベースの列の説明にある `nutrition-reference.ts` はこのファイル
+- ビルドのときに読み出しの層が形を確かめ、合わなければビルドを止める
+
 ## 合わせやすい料理
 
 登録のときに、AI が登録済みのレシピから合いそうなものを探し、組を `recipe_pairs` に保存する。ID の小さいほうを `recipe_a` に入れ、どちらの詳細からも相手が見える。
+
+ビルドのときに組を全部読み、両方のレシピに相手（ID、料理名、カテゴリー、理由）を持たせる。ないレシピを指す組や、理由のない組があればビルドを止める。
 
 ## 閲覧数
 

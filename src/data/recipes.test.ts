@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { UNITS } from "@/domain/testing";
 import type { Unit } from "@/domain/recipe";
 import type { Json, Tables } from "./database.types";
-import { loadRecipes, RecipeDataError, toRecipe, toUnits } from "./recipes";
+import { makeRecipe } from "@/domain/testing";
+import { loadRecipes, RecipeDataError, toRecipe, toUnits, withPairs } from "./recipes";
 import type { Fetch } from "./supabase";
 
 const units = new Map(Object.values(UNITS).map((unit) => [unit.code, unit]));
@@ -41,6 +42,7 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     updated_at: "2026-12-02T00:00:00+00:00",
     phases: phasesWith(),
     changes_from_source: [{ what: "砂糖を減らした", why: "甘さを控えめにするため" }],
+    nutrition: null as Json,
     recipe_tags: [
       { tags: { name: "甘辛", sort_order: 30 } },
       { tags: { name: "和", sort_order: 10 } },
@@ -257,22 +259,127 @@ describe("toRecipe", () => {
   });
 });
 
+const PER_SERVING = {
+  energyKcal: 397,
+  proteinG: 26,
+  fatG: 21.9,
+  carbohydrateG: 19.6,
+  fiberG: 0.5,
+  saltG: 3.2,
+  vitaminAUg: 40,
+  vitaminCMg: 2,
+  calciumMg: 67,
+  ironMg: 1.6,
+};
+
+describe("toRecipe の栄養", () => {
+  it("栄養の概算がなければ null", () => {
+    expect(toRecipe(makeRow(), units).nutrition).toBeNull();
+  });
+
+  it("1 人分の量とまとめを読む", () => {
+    const nutrition = { perServing: PER_SERVING, summary: "たんぱく質がしっかり摂れる" };
+    expect(toRecipe(makeRow({ nutrition }), units).nutrition).toEqual(nutrition);
+  });
+
+  it("まとめがなくてもよい", () => {
+    const row = makeRow({ nutrition: { perServing: PER_SERVING } });
+    expect(toRecipe(row, units).nutrition?.summary).toBeNull();
+  });
+
+  it("1 人分の量がなければ止める", () => {
+    expect(() => toRecipe(makeRow({ nutrition: { summary: "まとめ" } }), units)).toThrow(
+      "1 人分の量（perServing）がない",
+    );
+  });
+
+  it.each([
+    ["ない", undefined],
+    ["文字", "26"],
+    ["負の数", -1],
+  ])("項目が%sなら止める", (_, proteinG) => {
+    const row = makeRow({ nutrition: { perServing: { ...PER_SERVING, proteinG } } });
+    expect(() => toRecipe(row, units)).toThrow("proteinG が 0 以上の数でない");
+  });
+
+  it("まとめが文でなければ止める", () => {
+    const row = makeRow({ nutrition: { perServing: PER_SERVING, summary: " " } });
+    expect(() => toRecipe(row, units)).toThrow(RecipeDataError);
+  });
+});
+
+describe("withPairs", () => {
+  const soup = makeRecipe({ id: "20261216-bbbb", title: "けんちん汁", category: "soup" });
+  const main = makeRecipe({ id: "20261216-aaaa", title: "手羽元の生姜煮", category: "main" });
+  const side = makeRecipe({ id: "20261215-cccc", title: "青菜のおひたし", category: "side" });
+
+  it("組の両方のレシピに、相手を新しい順で持たせる", () => {
+    const recipes = withPairs(
+      [soup, main, side],
+      [
+        { recipe_a: "20261215-cccc", recipe_b: "20261216-aaaa", reason: "塩分が控えめで釣り合う" },
+        { recipe_a: "20261216-aaaa", recipe_b: "20261216-bbbb", reason: "和の献立になる" },
+      ],
+    );
+    expect(recipes.find(({ id }) => id === main.id)?.pairs).toEqual([
+      { id: soup.id, title: "けんちん汁", category: "soup", reason: "和の献立になる" },
+      { id: side.id, title: "青菜のおひたし", category: "side", reason: "塩分が控えめで釣り合う" },
+    ]);
+    expect(recipes.find(({ id }) => id === side.id)?.pairs).toEqual([
+      { id: main.id, title: "手羽元の生姜煮", category: "main", reason: "塩分が控えめで釣り合う" },
+    ]);
+  });
+
+  it("組のないレシピは相手を持たない", () => {
+    expect(withPairs([soup, main], [])).toEqual([soup, main]);
+  });
+
+  it("ないレシピを指す組があれば止める", () => {
+    const rows = [{ recipe_a: "20261216-aaaa", recipe_b: "20261216-zzzz", reason: "理由" }];
+    expect(() => withPairs([main], rows)).toThrow("レシピがない");
+  });
+
+  it("理由がなければ止める", () => {
+    const rows = [{ recipe_a: "20261216-aaaa", recipe_b: "20261216-bbbb", reason: "" }];
+    expect(() => withPairs([soup, main], rows)).toThrow("理由（reason）がない");
+  });
+});
+
 describe("loadRecipes", () => {
   it("単位とレシピを読み、画面の形にして返す", async () => {
     const fetchImpl = vi.fn<Fetch>(async (input) => {
       const url = String(input);
-      const body = url.includes("/units?") ? unitRows : [makeRow()];
+      const body = url.includes("/units?")
+        ? unitRows
+        : url.includes("/recipe_pairs?")
+          ? [
+              {
+                recipe_a: "20261201-aaaa",
+                recipe_b: "20261202-bbbb",
+                reason: "汁物を足すと献立になる",
+              },
+            ]
+          : [makeRow(), makeRow({ id: "20261202-bbbb", title: "豆腐の味噌汁", category: "soup" })];
       return new Response(JSON.stringify(body));
     });
 
     const recipes = await loadRecipes(fetchImpl);
 
-    expect(recipes.map((recipe) => recipe.id)).toEqual(["20261201-aaaa"]);
+    expect(recipes.map((recipe) => recipe.id)).toEqual(["20261201-aaaa", "20261202-bbbb"]);
+    expect(recipes[0].pairs).toEqual([
+      {
+        id: "20261202-bbbb",
+        title: "豆腐の味噌汁",
+        category: "soup",
+        reason: "汁物を足すと献立になる",
+      },
+    ]);
     expect(recipes[0].phases[1].ingredients[0].unit).toEqual(UNITS.tablespoon);
     const recipeUrl = String(
       fetchImpl.mock.calls.find(([url]) => String(url).includes("/recipes?"))![0],
     );
     expect(recipeUrl).toContain("recipe_tags(tags(name,sort_order))");
+    expect(recipeUrl).toContain("nutrition");
     expect(recipeUrl).toContain("order=created_at.desc");
   });
 });

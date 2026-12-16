@@ -1,10 +1,16 @@
 // 仕様: docs/specs/architecture.md#同じことを-2-か所に書かない
 // 画面で使う絵。どれも飾りなので、読み上げには出さない。
 import { CATEGORY_ICON_VIEW_BOX, categoryInfo, type Category } from "@/domain/categories";
+import type { Tone } from "@/domain/nutrition";
 
 type IconProps = { size?: number; className?: string };
 
-function LineIcon({ size = 22, className, d }: IconProps & { d: string }) {
+function LineIcon({
+  size = 22,
+  className,
+  d,
+  strokeWidth = 2.5,
+}: IconProps & { d: string; strokeWidth?: number }) {
   return (
     <svg
       width={size}
@@ -12,7 +18,7 @@ function LineIcon({ size = 22, className, d }: IconProps & { d: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.5}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -104,23 +110,54 @@ export function CategoryIcon({
   );
 }
 
-/** 笑った鍋。作り方の終わりに出す */
-export function HappyPotIcon({ size = 40 }: { size?: number }) {
+/** 鍋のキャラクター。顔だけを変えて使う */
+function PotIcon({ size, children }: { size: number; children: React.ReactNode }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 120 120"
       aria-hidden="true"
-      className="stroke-ink"
+      className="shrink-0 stroke-ink"
       strokeWidth={5}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
       <path d="M22 44h76v30a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" className="fill-chili" />
       <path d="M14 44h92" />
-      <path d="M42 66q6-6 12 0M66 66q6-6 12 0" fill="none" />
-      <path d="M50 78q10 10 20 0" fill="none" />
+      {children}
     </svg>
   );
+}
+
+/** 笑った鍋。作り方の終わりに出す */
+export function HappyPotIcon({ size = 40 }: { size?: number }) {
+  return (
+    <PotIcon size={size}>
+      <path d="M42 66q6-6 12 0M66 66q6-6 12 0" fill="none" />
+      <path d="M50 78q10 10 20 0" fill="none" />
+    </PotIcon>
+  );
+}
+
+/** ほほえむ鍋。栄養のまとめを話す */
+export function SmilingPotIcon({ size = 44 }: { size?: number }) {
+  return (
+    <PotIcon size={size}>
+      <circle cx="48" cy="66" r="5" className="fill-ink" stroke="none" />
+      <circle cx="72" cy="66" r="5" className="fill-ink" stroke="none" />
+      <path d="M52 78q8 7 16 0" fill="none" />
+    </PotIcon>
+  );
+}
+
+const TONE_ICON_PATHS: Record<Tone, string> = {
+  good: "M5 12l5 5 9-10",
+  warn: "M12 7v6M12 17v.5",
+  neutral: "M6 12h12",
+};
+
+/** 判定の印。よいはチェック、気を付けたいは「!」、どちらでもないは横線 */
+export function ToneIcon({ tone, size = 14 }: { tone: Tone; size?: number }) {
+  return <LineIcon size={size} strokeWidth={3} d={TONE_ICON_PATHS[tone]} />;
 }

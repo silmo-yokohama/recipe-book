@@ -55,6 +55,8 @@ export function makeRecipe(overrides: Partial<Recipe> = {}): Recipe {
     updatedAt: "2026-12-01T00:00:00+00:00",
     phases: [],
     changesFromSource: [],
+    nutrition: null,
+    pairs: [],
     ...overrides,
   };
 }
