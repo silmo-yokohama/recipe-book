@@ -35,6 +35,7 @@
 | [0014](spec/0014-count-every-view.md)             | 閲覧数は、料理の詳細を開くたびに数える                       | 決定 | [閲覧数](../specs/data.md#閲覧数)                |
 | [0025](spec/0025-list-state-stays-in-screen.md)   | 一覧の絞り込みは画面の中だけで持つ                           | 決定 | [一覧](../specs/screens.md#一覧)                 |
 | [0026](spec/0026-nutrition-reference-per-meal.md) | 栄養の 1 食の目安は、30〜49 歳の男女の平均の 3 分の 1 にする | 決定 | [栄養のグラフ](../specs/screens.md#栄養のグラフ) |
+| [0028](spec/0028-cut-diagram-by-cut-pattern.md)   | 切り方の図は、食材ではなく切り方ごとの決まった形で描く       | 決定 | [手順の図解](../specs/screens.md#手順の図解)     |
 
 ### 技術（`tech/`）
 
@@ -48,6 +49,7 @@
 | [0010](tech/0010-unit-notation-in-units-table.md)    | 分量の書き方は単位ごとに units テーブルで決める                          | 決定             | [単位](../specs/data.md#単位)                                                                            |
 | [0012](tech/0012-phase-stage-and-step-tip.md)        | 区切りはフェーズの stage に、手順の補足は tip に持つ                     | 決定             | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
 | [0024](tech/0024-rebuild-after-save-by-connector.md) | レシピを保存したら、保存した AI が Vercel のコネクタで画面を組み立て直す | 決定             | [レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)                        |
+| [0027](tech/0027-free-svg-allowlist-rewrite.md)      | 自由な図の SVG は、自前の許可リストで書き直してから埋め込む              | 決定             | [自由な図の SVG](../specs/data.md#自由な図の-svg)                                                        |
 
 ### 運用（`ops/`）
 

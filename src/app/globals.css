@@ -28,6 +28,8 @@
   --color-lavender: #cdb8f2;
   --color-sakura: #ffc2d9;
   --color-chili: #e0492e;
+  /* 火加減の図の炎 */
+  --color-flame: #ff8a3d;
 
   /* 栄養のグラフの判定の色。よい（leaf）、気を付けたい（peach と chili-deep）、どちらでもない（oat と oat-ink） */
   --color-leaf: #7fd1a8;

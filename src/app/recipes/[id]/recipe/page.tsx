@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
+import { ChangeHistory } from "@/components/ChangeHistory";
 import { RecipeHowTo } from "@/components/RecipeHowTo";
 import { SourceChanges } from "@/components/SourceChanges";
 import { getRecipe, recipeIdParams } from "@/data/catalog";
@@ -26,6 +27,7 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]/re
       <BackLink href={recipeDetailPath(recipe.id)}>料理の詳細</BackLink>
       <RecipeHowTo title={recipe.title} phases={recipe.phases} />
       <SourceChanges changes={recipe.changesFromSource} />
+      <ChangeHistory recipe={recipe} />
     </div>
   );
 }

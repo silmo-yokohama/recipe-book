@@ -1,25 +1,37 @@
 // 仕様: docs/specs/data.md#材料と手順の形
-// ビルドのときに Supabase からレシピと単位、合わせやすい料理の組を読み、中身を確かめて画面の形に直す。
+// ビルドのときに Supabase からレシピと単位、合わせやすい料理の組、変更履歴を読み、中身を確かめて画面の形に直す。
 // おかしなデータがあれば理由を付けて止め、ビルドを失敗させる。
 import type { Category } from "@/domain/categories";
+import { isIsoDate } from "@/domain/dates";
 import {
+  HEAT_LEVELS,
   NUTRIENT_KEYS,
+  type FlowSegment,
+  type HeatLevel,
   type Ingredient,
   type Nutrition,
   type PairedRecipe,
   type Phase,
   type Recipe,
+  type RecipeChange,
   type SourceChange,
   type Spoon,
   type SpoonScale,
   type Step,
+  type StepDiagram,
   type Unit,
 } from "@/domain/recipe";
 import { parseStepText } from "@/domain/steps";
+import { sanitizeSvg, SvgError } from "@/domain/svg";
 import type { Json, Tables } from "./database.types";
 import { requestSupabase, type Fetch } from "./supabase";
 
 type PairRow = Pick<Tables<"recipe_pairs">, "recipe_a" | "recipe_b" | "reason">;
+
+type ChangeRow = Pick<
+  Tables<"recipe_changes">,
+  "recipe_id" | "changed_on" | "feedback" | "adjustments"
+>;
 
 type UnitRow = Pick<
   Tables<"units">,
@@ -44,6 +56,7 @@ type RecipeRow = Pick<
 
 const UNIT_COLUMNS = "code,scalable,placement,amount_style,teaspoons";
 const PAIR_COLUMNS = "recipe_a,recipe_b,reason";
+const CHANGE_COLUMNS = "recipe_id,changed_on,feedback,adjustments";
 const RECIPE_COLUMNS = [
   "id",
   "title",
@@ -177,7 +190,76 @@ function toIngredient(value: Json, where: string, units: ReadonlyMap<string, Uni
   return { no, name, amount, amountMax, unit, note: note ?? null };
 }
 
-function toStep(value: Json, where: string, ingredientNumbers: ReadonlySet<number>): Step {
+function toFlowSegments(value: Json | undefined, where: string): FlowSegment[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new RecipeDataError(where, "流れの図の区間（segments）が 1 つもない");
+  }
+  return value.map((segment, index) => {
+    if (
+      !isObject(segment) ||
+      !isNonEmptyString(segment.label) ||
+      typeof segment.minutes !== "number" ||
+      !Number.isFinite(segment.minutes) ||
+      segment.minutes <= 0
+    ) {
+      throw new RecipeDataError(
+        `${where}.segments[${index}]`,
+        "区間の名前（label）と 0 より大きい分数（minutes）がそろっていない",
+      );
+    }
+    return { label: segment.label, minutes: segment.minutes };
+  });
+}
+
+function isHeatLevel(value: Json | undefined): value is HeatLevel {
+  return (HEAT_LEVELS as readonly Json[]).includes(value ?? null);
+}
+
+/** 手順の図解を確かめる。idPrefix は自由な図の印の名前に付ける、図ごとに違う文字 */
+function toDiagram(value: Json | undefined, where: string, idPrefix: string): StepDiagram | null {
+  if (value === undefined || value === null) return null;
+  const at = `${where}.diagram`;
+  if (!isObject(value) || !isObject(value.content) || !isNonEmptyString(value.caption)) {
+    throw new RecipeDataError(at, "図解の中身（content）か一言（caption）がない");
+  }
+  const { kind, content, caption } = value;
+  switch (kind) {
+    case "cut":
+      if (!isNonEmptyString(content.food) || !isNonEmptyString(content.name)) {
+        throw new RecipeDataError(at, "切り方の図に、食材（food）と切り方（name）がそろっていない");
+      }
+      return { kind, food: content.food, name: content.name, caption };
+    case "heat":
+      if (!isHeatLevel(content.level)) {
+        throw new RecipeDataError(
+          at,
+          `火加減（level）が ${HEAT_LEVELS.join("、")} のどれでもない: ${JSON.stringify(content.level)}`,
+        );
+      }
+      return { kind, level: content.level, caption };
+    case "flow":
+      return { kind, segments: toFlowSegments(content.segments, at), caption };
+    case "free": {
+      if (!isNonEmptyString(content.svg)) throw new RecipeDataError(at, "自由な図の SVG がない");
+      try {
+        return { kind, svg: sanitizeSvg(content.svg, idPrefix), caption };
+      } catch (error) {
+        if (error instanceof SvgError)
+          throw new RecipeDataError(at, `自由な図の SVG: ${error.message}`);
+        throw error;
+      }
+    }
+    default:
+      throw new RecipeDataError(at, `図解の種類（kind）が読めない: ${JSON.stringify(kind)}`);
+  }
+}
+
+function toStep(
+  value: Json,
+  where: string,
+  ingredientNumbers: ReadonlySet<number>,
+  diagramId: string,
+): Step {
   if (!isObject(value) || !isNonEmptyString(value.text)) {
     throw new RecipeDataError(where, "手順の文（text）がない");
   }
@@ -189,7 +271,11 @@ function toStep(value: Json, where: string, ingredientNumbers: ReadonlySet<numbe
       throw new RecipeDataError(where, `読めない差し込みがある: ${part.text}`);
     }
   }
-  return { text: value.text, tip: toTip(value.tip, where) };
+  return {
+    text: value.text,
+    tip: toTip(value.tip, where),
+    diagram: toDiagram(value.diagram, where, diagramId),
+  };
 }
 
 function toTip(value: Json | undefined, where: string): string | null {
@@ -221,7 +307,14 @@ function toPhases(value: Json, recipeId: string, units: ReadonlyMap<string, Unit
     const ingredients = phase.ingredients.map((ingredient, index) =>
       toIngredient(ingredient, `${where}.ingredients[${index}]`, units),
     );
-    return { stage: phase.stage, name: phase.name, ingredients, rawSteps: phase.steps, where };
+    return {
+      stage: phase.stage,
+      name: phase.name,
+      ingredients,
+      rawSteps: phase.steps,
+      where,
+      phaseIndex,
+    };
   });
 
   // 同じ大きな区切りは続けて並べる（画面がまとめて 1 つの見出しにするため）
@@ -245,11 +338,13 @@ function toPhases(value: Json, recipeId: string, units: ReadonlyMap<string, Unit
     }
   }
 
-  return phases.map(({ stage, name, ingredients, rawSteps, where }) => ({
+  return phases.map(({ stage, name, ingredients, rawSteps, where, phaseIndex }) => ({
     stage,
     name,
     ingredients,
-    steps: rawSteps.map((step, index) => toStep(step, `${where}.steps[${index}]`, numbers)),
+    steps: rawSteps.map((step, index) =>
+      toStep(step, `${where}.steps[${index}]`, numbers, `fig-${recipeId}-${phaseIndex}-${index}`),
+    ),
   }));
 }
 
@@ -323,6 +418,7 @@ export function toRecipe(row: RecipeRow, units: ReadonlyMap<string, Unit>): Reci
     changesFromSource: toSourceChanges(row.changes_from_source, row.id),
     nutrition: toNutrition(row.nutrition, row.id),
     pairs: [],
+    changes: [],
   };
 }
 
@@ -356,9 +452,47 @@ export function withPairs(recipes: readonly Recipe[], pairRows: readonly PairRow
   });
 }
 
+function toChangeText(value: string | null, where: string, name: string): string | null {
+  if (value === null) return null;
+  if (!isNonEmptyString(value)) throw new RecipeDataError(where, `${name}が空の文`);
+  return value;
+}
+
+/**
+ * 変更履歴を、それぞれのレシピに持たせる。
+ * 行は新しい順（日付の新しい順、同じ日なら後から足したほうが先）で渡す
+ */
+export function withChanges(
+  recipes: readonly Recipe[],
+  changeRows: readonly ChangeRow[],
+): Recipe[] {
+  const changes = new Map<string, RecipeChange[]>();
+  for (const row of changeRows) {
+    const where = `recipe_changes の ${row.recipe_id} の ${row.changed_on}`;
+    if (!recipes.some((recipe) => recipe.id === row.recipe_id)) {
+      throw new RecipeDataError(where, "レシピがない");
+    }
+    if (!isIsoDate(row.changed_on)) {
+      throw new RecipeDataError(where, "日付（changed_on）の形が違う");
+    }
+    const feedback = toChangeText(row.feedback, where, "感想（feedback）");
+    const adjustments = toChangeText(row.adjustments, where, "調整（adjustments）");
+    if (feedback === null && adjustments === null) {
+      throw new RecipeDataError(where, "感想（feedback）も調整（adjustments）もない");
+    }
+    const list = changes.get(row.recipe_id) ?? [];
+    list.push({ date: row.changed_on, feedback, adjustments });
+    changes.set(row.recipe_id, list);
+  }
+  return recipes.map((recipe) => {
+    const list = changes.get(recipe.id);
+    return list ? { ...recipe, changes: list } : recipe;
+  });
+}
+
 /** 全部のレシピを、新しい順に読む。ビルドのときにだけ呼ぶ */
 export async function loadRecipes(fetchImpl: Fetch = fetch): Promise<Recipe[]> {
-  const [unitRows, recipeRows, pairRows] = await Promise.all([
+  const [unitRows, recipeRows, pairRows, changeRows] = await Promise.all([
     requestSupabase(`units?select=${UNIT_COLUMNS}`, {}, fetchImpl) as Promise<UnitRow[]>,
     requestSupabase(
       `recipes?select=${RECIPE_COLUMNS}&order=created_at.desc`,
@@ -366,10 +500,18 @@ export async function loadRecipes(fetchImpl: Fetch = fetch): Promise<Recipe[]> {
       fetchImpl,
     ) as Promise<RecipeRow[]>,
     requestSupabase(`recipe_pairs?select=${PAIR_COLUMNS}`, {}, fetchImpl) as Promise<PairRow[]>,
+    requestSupabase(
+      `recipe_changes?select=${CHANGE_COLUMNS}&order=changed_on.desc,id.desc`,
+      {},
+      fetchImpl,
+    ) as Promise<ChangeRow[]>,
   ]);
   const units = toUnits(unitRows);
-  return withPairs(
-    recipeRows.map((row) => toRecipe(row, units)),
-    pairRows,
+  return withChanges(
+    withPairs(
+      recipeRows.map((row) => toRecipe(row, units)),
+      pairRows,
+    ),
+    changeRows,
   );
 }
