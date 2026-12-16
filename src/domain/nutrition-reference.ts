@@ -133,7 +133,7 @@ export const NUTRIENT_GROUPS = [
   | { kind: "more"; chart: "ring" }
 ))[];
 
-/** 名前を押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
+/** 丸いメーターを押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
 export const NUTRIENT_EFFECTS: Partial<Record<NutrientKey, string>> = {
   vitaminAUg: "暗いところでものを見る働きを助け、肌やのどの粘膜を健やかに保ちます。",
   vitaminDUg: "カルシウムの吸収を助けて、骨や歯を丈夫にします。",
