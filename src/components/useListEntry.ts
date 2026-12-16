@@ -4,9 +4,16 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { parseListEntry, type ListEntry } from "@/domain/paths";
 
+/** 住所の最初の絞り込みを消したことを、読んでいる部品に知らせる合図 */
+const CLEARED = "listentrycleared";
+
 function subscribe(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
+  window.addEventListener(CLEARED, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(CLEARED, onChange);
+  };
 }
 
 function getSnapshot(): string {
@@ -28,12 +35,11 @@ export function useListEntry(): { search: string | null; entry: ListEntry | null
 }
 
 /**
- * 画面で絞り込みを変えたら、住所の最初の絞り込みを消す。読み直したときに古い絞り込みが戻らないように。
- * 消したあとの住所の ? 以降（空）を返す
+ * 住所の最初の絞り込みを、画面の絞り込みに移したあとで住所から消す。
+ * 一覧の住所を ? のない形にそろえ、戻るリンクで戻っても同じ一覧（と絞り込み）が出るように
  */
-export function clearListEntry(): string {
-  if (window.location.search !== "") {
-    window.history.replaceState(window.history.state, "", window.location.pathname);
-  }
-  return "";
+export function clearListEntry(): void {
+  if (window.location.search === "") return;
+  window.history.replaceState(window.history.state, "", window.location.pathname);
+  window.dispatchEvent(new Event(CLEARED));
 }

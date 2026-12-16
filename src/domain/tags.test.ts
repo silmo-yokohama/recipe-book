@@ -1,6 +1,6 @@
 // 仕様: docs/specs/screens.md#一覧
 import { describe, expect, it } from "vitest";
-import { byTagOrder, matchesTags, TAG_KINDS, tagGroups, type Tag } from "./tags";
+import { byTagOrder, knownTags, matchesTags, TAG_KINDS, tagGroups, type Tag } from "./tags";
 
 const wa: Tag = { kind: "cuisine", name: "和", sortOrder: 10 };
 const chuka: Tag = { kind: "cuisine", name: "中華", sortOrder: 12 };
@@ -39,6 +39,22 @@ describe("tagGroups", () => {
 
   it("レシピがなければ空", () => {
     expect(tagGroups([])).toEqual([]);
+  });
+});
+
+describe("knownTags", () => {
+  const groups = tagGroups([{ tags: [wa, niru] }, { tags: [chuka] }]);
+
+  it("どのレシピかに付いているタグだけを、選んだ順に残す", () => {
+    expect(knownTags(groups, ["煮る", "おもてなし", "和"])).toEqual(["煮る", "和"]);
+  });
+
+  it("重なりは 1 つにする", () => {
+    expect(knownTags(groups, ["和", "和"])).toEqual(["和"]);
+  });
+
+  it("知らないタグだけなら何も残らない", () => {
+    expect(knownTags(groups, ["おもてなし"])).toEqual([]);
   });
 });
 

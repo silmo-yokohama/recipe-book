@@ -1,9 +1,9 @@
 "use client";
 // 仕様: docs/specs/screens.md#一覧
 // タグを選ぶ画面。一覧の「タグ」ボタンで、下からせり上がる。外側を押すか Esc で閉じる。
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { TagGroup } from "@/domain/tags";
-import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { ToggleChip } from "./ToggleChip";
 
 export function TagSheet({
@@ -32,6 +32,12 @@ export function TagSheet({
     if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
   }, [open]);
+
+  // 一覧のページは離れても隠れて残る。開いたまま離れたら閉じて、隠れた画面に modal を残さない
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    return () => element?.close();
+  }, []);
 
   return (
     <dialog
@@ -76,7 +82,7 @@ export function TagSheet({
                   pressed={picked.includes(name)}
                   pressedColor="var(--color-mustard)"
                   onClick={() => onToggle(name)}
-                  shape="h-9.5 rounded-[19px] px-3.5"
+                  shape={SMALL_CHIP_SHAPE}
                   restShadow="shadow-pop-2"
                 >
                   {name}

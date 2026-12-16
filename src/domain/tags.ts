@@ -41,9 +41,15 @@ export function tagGroups(items: readonly { tags: readonly Tag[] }[]): TagGroup[
   })).filter((group) => group.names.length > 0);
 }
 
+/** 選んだタグのうち、どのレシピかに付いているものだけを残す。住所から来た知らないタグや重なりを落とす */
+export function knownTags(groups: readonly TagGroup[], picked: readonly string[]): string[] {
+  const known = new Set(groups.flatMap((group) => group.names));
+  return [...new Set(picked)].filter((name) => known.has(name));
+}
+
 /**
  * 選んだタグに合うか。同じ種類のタグはどれか 1 つ、ちがう種類のタグはどの種類にも合えばよい。
- * 何も選んでいなければ合う。どのレシピにもないタグは、どの種類にも数えず無視する
+ * 何も選んでいなければ合う。どのレシピにもないタグは、どの種類にも数えず無視する（knownTags と同じ決まり）
  */
 export function matchesTags(
   tags: readonly Tag[],

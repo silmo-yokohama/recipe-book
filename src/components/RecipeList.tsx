@@ -1,7 +1,7 @@
 "use client";
 // 仕様: docs/specs/screens.md#一覧
 // 一覧の画面。検索、絞り込み、並び替えは、書き出したレシピをもとに画面の中で行う。
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { loadViewCounts } from "@/data/views";
 import { recipeBadge } from "@/domain/badges";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
@@ -14,10 +14,10 @@ import {
   type ViewCounts,
   viewCountOf,
 } from "@/domain/list";
-import { tagGroups } from "@/domain/tags";
+import { knownTags, tagGroups } from "@/domain/tags";
 import { CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
 import { RecipeCard } from "./RecipeCard";
-import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
 import { chipClass, ToggleChip } from "./ToggleChip";
 import { clearListEntry, useListEntry } from "./useListEntry";
@@ -30,55 +30,43 @@ type ViewCountsState =
 /** 一覧の上の札（お気に入り、カテゴリ）の形 */
 const CHIP_SHAPE = "h-10.5 rounded-[21px]";
 const CATEGORY_CHIP_SHAPE = `${CHIP_SHAPE} px-4`;
-/** 食材の候補の札の形 */
-const FOOD_CHIP_SHAPE = "h-9.5 rounded-[19px] px-3.5";
 /** 横に流れる札の並び */
 const RAIL = "-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
 
-/** 画面で変える絞り込み。書かなかったほうは今のまま */
-type FilterChange = { category?: Category | null; tags?: readonly string[] };
-
 export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [text, setText] = useState("");
-  // カテゴリーとタグは、画面で変えるまでは undefined で、住所の最初の絞り込みを使う
-  const [chosenCategory, setChosenCategory] = useState<Category | null>();
-  const [chosenTags, setChosenTags] = useState<readonly string[]>();
+  const [category, setCategory] = useState<Category | null>(null);
+  const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sort, setSort] = useState<SortOrder>("new");
   const [viewCounts, setViewCounts] = useState<ViewCountsState>({ status: "idle" });
   const [sheetOpen, setSheetOpen] = useState(false);
   const openedAt = useOpenedAt();
   const { search, entry } = useListEntry();
-  // 住所の最初の絞り込みが変わったら（詳細のタグから開き直したなど）、画面で変えた絞り込みを捨てて住所に従う
-  const [appliedSearch, setAppliedSearch] = useState<string | null>(null);
-  if (search !== null && search !== appliedSearch) {
-    setAppliedSearch(search);
-    setChosenCategory(undefined);
-    setChosenTags(undefined);
+  // 住所に最初の絞り込みが来たら（詳細のタグから開いたなど）、画面の絞り込みに移す。
+  // 住所からはすぐ消すので、詳細を見て戻るリンク（? のない住所）で戻っても絞り込みが残る
+  const [readSearch, setReadSearch] = useState<string | null>(null);
+  if (search !== readSearch) {
+    setReadSearch(search);
+    if (search && entry) {
+      setCategory(entry.category);
+      setPickedTags(entry.tags);
+    }
   }
+  useEffect(() => {
+    if (search) clearListEntry();
+  }, [search]);
 
   const groups = tagGroups(items);
-  const knownTags = new Set(groups.flatMap((group) => group.names));
-  const category = chosenCategory === undefined ? (entry?.category ?? null) : chosenCategory;
-  // どのレシピにもないタグは、住所にあっても選んだことにしない
-  const tags = (chosenTags ?? entry?.tags ?? []).filter((tag) => knownTags.has(tag));
+  const tags = knownTags(groups, pickedTags);
   const counts = viewCounts.status === "loaded" ? viewCounts.counts : undefined;
   const showViews = sort === "views" && counts !== undefined;
   const shown = selectRecipes(items, { text, category, favoritesOnly, tags, sort }, counts);
   const typed = text.trim();
   const foods = foodSuggestions(items, typed);
 
-  /** 画面で絞り込みを変えたら、住所の最初の絞り込みから引き継いで、住所からは消す */
-  function changeFilter(change: FilterChange) {
-    setChosenCategory("category" in change ? change.category : category);
-    setChosenTags(change.tags ?? tags);
-    setAppliedSearch(clearListEntry());
-  }
-
   function toggleTag(name: string) {
-    changeFilter({
-      tags: tags.includes(name) ? tags.filter((tag) => tag !== name) : [...tags, name],
-    });
+    setPickedTags(tags.includes(name) ? tags.filter((tag) => tag !== name) : [...tags, name]);
   }
 
   function changeSort(next: SortOrder) {
@@ -124,7 +112,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
                   pressed={typed === name}
                   pressedColor="var(--color-mustard)"
                   onClick={() => setText(typed === name ? "" : name)}
-                  shape={FOOD_CHIP_SHAPE}
+                  shape={SMALL_CHIP_SHAPE}
                   restShadow="shadow-pop-2"
                 >
                   {name}
@@ -141,7 +129,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
           <ToggleChip
             pressed={category === null}
             pressedColor="var(--color-mustard)"
-            onClick={() => changeFilter({ category: null })}
+            onClick={() => setCategory(null)}
             shape={CATEGORY_CHIP_SHAPE}
           >
             すべて
@@ -151,7 +139,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
               key={id}
               pressed={category === id}
               pressedColor={categoryColor(id)}
-              onClick={() => changeFilter({ category: id })}
+              onClick={() => setCategory(id)}
               shape={CATEGORY_CHIP_SHAPE}
             >
               {label}
@@ -213,7 +201,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             ))}
             <button
               type="button"
-              onClick={() => changeFilter({ tags: [] })}
+              onClick={() => setPickedTags([])}
               className="h-8 px-1.5 text-[13px] font-bold text-muted underline"
             >
               タグを外す
@@ -246,7 +234,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
         picked={tags}
         matchCount={shown.length}
         onToggle={toggleTag}
-        onClear={() => changeFilter({ tags: [] })}
+        onClear={() => setPickedTags([])}
         onClose={() => setSheetOpen(false)}
       />
     </>
