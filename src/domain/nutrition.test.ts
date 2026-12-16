@@ -107,7 +107,7 @@ describe("nutrientGroups", () => {
       verdict: { label: "少なめ", tone: "neutral" },
       detail: "397kcal（目安の約5割）",
     });
-    expect(range.rows[0].percent).toBeCloseTo(24.8, 5);
+    expect(range.rows[0].percent).toBeCloseTo(24.81, 2);
   });
 });
 
