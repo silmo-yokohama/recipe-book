@@ -121,11 +121,11 @@ function NutrientRingGroup({ group }: { group: RingGroupView }) {
   );
 }
 
-/** 足りない栄養を、ほかの料理や食材で補うひとこと */
+/** 1 食のバランスをよくするために、合わせる料理や食材を勧めるひとこと */
 function NutritionAdvice({ advice }: { advice: string }) {
   return (
     <div className={`flex flex-col gap-2 pt-3.5 ${DIVIDER}`}>
-      <h3 className={`m-0 text-base ${HEADING}`}>足りない分を補うなら</h3>
+      <h3 className={`m-0 text-base ${HEADING}`}>バランスをよくするなら</h3>
       <p className="m-0 rounded-2xl bg-leaf-soft px-3.5 py-2.5 text-sm leading-[1.7]">{advice}</p>
     </div>
   );
