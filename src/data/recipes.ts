@@ -379,11 +379,18 @@ function toNutrition(value: Json, recipeId: string): Nutrition | null {
       return [key, amount];
     }),
   ) as Nutrition["perServing"];
-  const { summary } = value;
-  if (summary !== undefined && summary !== null && !isNonEmptyString(summary)) {
-    throw new RecipeDataError(where, "まとめ（summary）が文でも null でもない");
-  }
-  return { perServing: amounts, summary: summary ?? null };
+  return {
+    perServing: amounts,
+    summary: optionalText(value.summary, where, "まとめ（summary）"),
+    advice: optionalText(value.advice, where, "補うひとこと（advice）"),
+  };
+}
+
+/** なくてもよい文。ないか null なら null、あれば空でない文であること */
+function optionalText(value: Json | undefined, where: string, name: string): string | null {
+  if (value === undefined || value === null) return null;
+  if (!isNonEmptyString(value)) throw new RecipeDataError(where, `${name}が文でも null でもない`);
+  return value;
 }
 
 function toSourceUrl(value: string | null, recipeId: string): string | null {

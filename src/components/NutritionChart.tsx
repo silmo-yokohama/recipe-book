@@ -220,6 +220,16 @@ function NutrientBarGroup({ group }: { group: NutrientGroupView }) {
   );
 }
 
+/** 足りない栄養を、ほかの料理や食材で補うひとこと */
+function NutritionAdvice({ advice }: { advice: string }) {
+  return (
+    <div className={`flex flex-col gap-2 pt-3.5 ${DIVIDER}`}>
+      <h3 className={`m-0 text-base ${HEADING}`}>足りない分を補うなら</h3>
+      <p className="m-0 rounded-2xl bg-leaf-soft px-3.5 py-2.5 text-sm leading-[1.7]">{advice}</p>
+    </div>
+  );
+}
+
 /** 開くと中身が出る欄。右に「ひらく」「とじる」を出す */
 function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -263,6 +273,7 @@ export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
           <NutrientBarGroup key={group.title} group={group} />
         ),
       )}
+      {nutrition.advice && <NutritionAdvice advice={nutrition.advice} />}
       <Disclosure title="「1食の目安」って？">
         <p className="mt-1.5 mb-0 text-[13px] leading-[1.7]">
           大人（30〜49歳の男女の平均）が1日にとりたい量の 3 分の 1 です。
