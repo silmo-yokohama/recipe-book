@@ -1,8 +1,10 @@
 // 仕様: docs/specs/screens.md#レシピ
-// 作り方の手順 1 つ。タップで済みの印を付け外しし、補足があれば吹き出しで出す。
+// 作り方の手順 1 つ。タップで済みの印を付け外しし、補足があれば吹き出しで、図解があれば下に出す。
+import type { StepDiagram as Diagram } from "@/domain/recipe";
 import type { StepSegment } from "@/domain/steps";
 import { CheckIcon } from "./icons";
 import { NumberDot } from "./NumberDot";
+import { StepDiagram } from "./StepDiagram";
 import { BORDER, HEADING } from "./styles";
 
 /** 材料を差し込んだところを、下半分の色で目立たせる */
@@ -13,6 +15,7 @@ export function StepCard({
   color,
   segments,
   tip,
+  diagram,
   done,
   onToggle,
 }: {
@@ -20,6 +23,7 @@ export function StepCard({
   color: string;
   segments: readonly StepSegment[];
   tip: string | null;
+  diagram: Diagram | null;
   done: boolean;
   onToggle: () => void;
 }) {
@@ -60,6 +64,12 @@ export function StepCard({
           <span className={`mr-1.5 text-tomato ${HEADING}`}>tips</span>
           {tip}
         </p>
+      )}
+      {diagram !== null && (
+        <StepDiagram
+          diagram={diagram}
+          className={`mx-3.5 mb-3.5 transition-opacity ${done ? "opacity-45" : ""}`}
+        />
       )}
     </li>
   );

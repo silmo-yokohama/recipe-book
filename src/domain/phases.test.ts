@@ -19,11 +19,16 @@ describe("numberSteps", () => {
         name: "下味を付ける",
         ingredients: [],
         steps: [
-          { text: "切る", tip: null },
-          { text: "混ぜる", tip: null },
+          { text: "切る", tip: null, diagram: null },
+          { text: "混ぜる", tip: null, diagram: null },
         ],
       },
-      { stage: "調理", name: "焼く", ingredients: [], steps: [{ text: "焼く", tip: null }] },
+      {
+        stage: "調理",
+        name: "焼く",
+        ingredients: [],
+        steps: [{ text: "焼く", tip: null, diagram: null }],
+      },
     ]);
     expect(phases.map((phase) => phase.steps.map((step) => step.number))).toEqual([[1, 2], [3]]);
     expect(phases[1].steps[0].text).toBe("焼く");

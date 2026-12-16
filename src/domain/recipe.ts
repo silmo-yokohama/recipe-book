@@ -43,11 +43,33 @@ export type Ingredient = {
   note: string | null;
 };
 
+/** 火加減の図に出せる火の強さ。弱い順 */
+export const HEAT_LEVELS = ["弱火", "弱めの中火", "中火", "強めの中火", "強火"] as const;
+
+export type HeatLevel = (typeof HEAT_LEVELS)[number];
+
+/** 流れの図の 1 区間 */
+export type FlowSegment = {
+  label: string;
+  /** かかる分数（0 より大きい） */
+  minutes: number;
+};
+
+/** 手順の図解。caption は図の下に出す一言 */
+export type StepDiagram =
+  | { kind: "cut"; food: string; name: string; caption: string }
+  | { kind: "heat"; level: HeatLevel; caption: string }
+  | { kind: "flow"; segments: FlowSegment[]; caption: string }
+  /** svg は読み出しの層で安全な形に整えたもの */
+  | { kind: "free"; svg: string; caption: string };
+
 export type Step = {
   /** {3} や {3:name} で材料を差し込む文。作業だけを短く書く */
   text: string;
   /** 理由やコツなどの補足。吹き出しで出す。なければ null */
   tip: string | null;
+  /** 図解。なければ null */
+  diagram: StepDiagram | null;
 };
 
 /** 小さな区切り。1 つの作業のまとまり（ブライン液につける、下味を付ける など） */
@@ -88,6 +110,16 @@ export type Nutrition = {
   summary: string | null;
 };
 
+/** 変更履歴の 1 件。作った感想と調整の、少なくともどちらかがある */
+export type RecipeChange = {
+  /** 日付（YYYY-MM-DD、日本時間） */
+  date: string;
+  /** 作った感想。なければ null */
+  feedback: string | null;
+  /** どこをどう調整したか。なければ null */
+  adjustments: string | null;
+};
+
 /** 合わせやすい料理の相手 */
 export type PairedRecipe = {
   id: string;
@@ -117,4 +149,6 @@ export type Recipe = {
   nutrition: Nutrition | null;
   /** 合わせやすい料理。相手の新しい順 */
   pairs: PairedRecipe[];
+  /** 変更履歴。新しい順 */
+  changes: RecipeChange[];
 };

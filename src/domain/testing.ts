@@ -57,6 +57,7 @@ export function makeRecipe(overrides: Partial<Recipe> = {}): Recipe {
     changesFromSource: [],
     nutrition: null,
     pairs: [],
+    changes: [],
     ...overrides,
   };
 }

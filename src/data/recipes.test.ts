@@ -4,7 +4,7 @@ import { UNITS } from "@/domain/testing";
 import type { Unit } from "@/domain/recipe";
 import type { Json, Tables } from "./database.types";
 import { makeRecipe } from "@/domain/testing";
-import { loadRecipes, RecipeDataError, toRecipe, toUnits, withPairs } from "./recipes";
+import { loadRecipes, RecipeDataError, toRecipe, toUnits, withChanges, withPairs } from "./recipes";
 import type { Fetch } from "./supabase";
 
 const units = new Map(Object.values(UNITS).map((unit) => [unit.code, unit]));
@@ -130,7 +130,9 @@ describe("toRecipe", () => {
       note: "皮なし",
     });
     expect(recipe.phases[1].ingredients[0].note).toBeNull();
-    expect(recipe.phases[0].steps).toEqual([{ text: "{1}を切り、{2:name}をふる", tip: null }]);
+    expect(recipe.phases[0].steps).toEqual([
+      { text: "{1}を切り、{2:name}をふる", tip: null, diagram: null },
+    ]);
   });
 
   it("手順の補足（tip）を読む", () => {
@@ -308,6 +310,130 @@ describe("toRecipe の栄養", () => {
   });
 });
 
+describe("toRecipe の図解", () => {
+  const stepWith = (diagram: Json) =>
+    toRecipe(makeRow({ phases: phasesWith({ steps: [{ text: "{1}を切る", diagram }] }) }), units)
+      .phases[0].steps[0].diagram;
+
+  it("切り方、火加減、流れの図を読む", () => {
+    expect(
+      stepWith({ kind: "cut", content: { food: "玉ねぎ", name: "薄切り" }, caption: "2〜3mm" }),
+    ).toEqual({ kind: "cut", food: "玉ねぎ", name: "薄切り", caption: "2〜3mm" });
+    expect(stepWith({ kind: "heat", content: { level: "中火" }, caption: "鍋底に届く" })).toEqual({
+      kind: "heat",
+      level: "中火",
+      caption: "鍋底に届く",
+    });
+    expect(
+      stepWith({
+        kind: "flow",
+        content: {
+          segments: [
+            { label: "煮る", minutes: 5 },
+            { label: "冷ます", minutes: 30 },
+          ],
+        },
+        caption: "沸騰してから",
+      }),
+    ).toEqual({
+      kind: "flow",
+      segments: [
+        { label: "煮る", minutes: 5 },
+        { label: "冷ます", minutes: 30 },
+      ],
+      caption: "沸騰してから",
+    });
+  });
+
+  it("自由な図は、安全な形に整え、印の名前にレシピと手順の場所を付ける", () => {
+    const diagram = stepWith({
+      kind: "free",
+      content: {
+        svg: '<svg viewBox="0 0 10 10" width="400"><marker id="ar"/><path d="M0 0" marker-end="url(#ar)"/></svg>',
+      },
+      caption: "切り込みは 1 本",
+    });
+    expect(diagram).toEqual({
+      kind: "free",
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><marker id="fig-20261201-aaaa-0-0-ar"></marker><path d="M0 0" marker-end="url(#fig-20261201-aaaa-0-0-ar)"></path></svg>',
+      caption: "切り込みは 1 本",
+    });
+  });
+
+  it("図解がなくてもよい", () => {
+    expect(stepWith(null)).toBeNull();
+  });
+
+  it.each([
+    ["一言がない", { kind: "heat", content: { level: "中火" }, caption: " " }, /一言（caption）/],
+    ["中身がない", { kind: "heat", caption: "x" }, /中身（content）/],
+    ["知らない種類", { kind: "photo", content: {}, caption: "x" }, /種類（kind）が読めない/],
+    [
+      "切り方の名前がない",
+      { kind: "cut", content: { food: "玉ねぎ" }, caption: "x" },
+      /切り方（name）/,
+    ],
+    [
+      "知らない火加減",
+      { kind: "heat", content: { level: "とろ火" }, caption: "x" },
+      /火加減（level）/,
+    ],
+    ["区間がない", { kind: "flow", content: { segments: [] }, caption: "x" }, /区間（segments）/],
+    [
+      "分数が 0",
+      { kind: "flow", content: { segments: [{ label: "煮る", minutes: 0 }] }, caption: "x" },
+      /0 より大きい分数/,
+    ],
+    [
+      "区間の名前がない",
+      { kind: "flow", content: { segments: [{ minutes: 3 }] }, caption: "x" },
+      /区間の名前（label）/,
+    ],
+    ["SVG がない", { kind: "free", content: {}, caption: "x" }, /自由な図の SVG がない/],
+    [
+      "SVG に使えない要素がある",
+      { kind: "free", content: { svg: '<svg viewBox="0 0 1 1"><script/></svg>' }, caption: "x" },
+      /自由な図の SVG: 使えない要素: script/,
+    ],
+  ])("%s なら止める", (_, diagram, message) => {
+    expect(() => stepWith(diagram)).toThrow(RecipeDataError);
+    expect(() => stepWith(diagram)).toThrow(message);
+  });
+});
+
+describe("withChanges", () => {
+  const first = makeRecipe({ id: "20261216-aaaa" });
+  const second = makeRecipe({ id: "20261216-bbbb" });
+  const row = (overrides: Record<string, unknown> = {}) => ({
+    recipe_id: "20261216-aaaa",
+    changed_on: "2026-12-08",
+    feedback: "少し物足りなかった",
+    adjustments: "白だしを増やした",
+    ...overrides,
+  });
+
+  it("変更履歴を、渡された順のままレシピに持たせる", () => {
+    const recipes = withChanges(
+      [first, second],
+      [row(), row({ changed_on: "2026-07-12", feedback: null })],
+    );
+    expect(recipes[0].changes).toEqual([
+      { date: "2026-12-08", feedback: "少し物足りなかった", adjustments: "白だしを増やした" },
+      { date: "2026-07-12", feedback: null, adjustments: "白だしを増やした" },
+    ]);
+    expect(recipes[1]).toBe(second);
+  });
+
+  it.each([
+    ["ないレシピを指す", row({ recipe_id: "20261216-zzzz" }), "レシピがない"],
+    ["日付の形が違う", row({ changed_on: "2026/12/08" }), "日付（changed_on）の形が違う"],
+    ["感想が空の文", row({ feedback: " " }), "感想（feedback）が空の文"],
+    ["感想も調整もない", row({ feedback: null, adjustments: null }), "感想（feedback）も調整"],
+  ])("%s なら止める", (_, changeRow, message) => {
+    expect(() => withChanges([first], [changeRow])).toThrow(message);
+  });
+});
+
 describe("withPairs", () => {
   const soup = makeRecipe({ id: "20261216-bbbb", title: "けんちん汁", category: "soup" });
   const main = makeRecipe({ id: "20261216-aaaa", title: "手羽元の生姜煮", category: "main" });
@@ -359,7 +485,19 @@ describe("loadRecipes", () => {
                 reason: "汁物を足すと献立になる",
               },
             ]
-          : [makeRow(), makeRow({ id: "20261202-bbbb", title: "豆腐の味噌汁", category: "soup" })];
+          : url.includes("/recipe_changes?")
+            ? [
+                {
+                  recipe_id: "20261202-bbbb",
+                  changed_on: "2026-12-08",
+                  feedback: "味噌を少し減らしたい",
+                  adjustments: null,
+                },
+              ]
+            : [
+                makeRow(),
+                makeRow({ id: "20261202-bbbb", title: "豆腐の味噌汁", category: "soup" }),
+              ];
       return new Response(JSON.stringify(body));
     });
 
@@ -374,6 +512,9 @@ describe("loadRecipes", () => {
         reason: "汁物を足すと献立になる",
       },
     ]);
+    expect(recipes[1].changes).toEqual([
+      { date: "2026-12-08", feedback: "味噌を少し減らしたい", adjustments: null },
+    ]);
     expect(recipes[0].phases[1].ingredients[0].unit).toEqual(UNITS.tablespoon);
     const recipeUrl = String(
       fetchImpl.mock.calls.find(([url]) => String(url).includes("/recipes?"))![0],
@@ -381,5 +522,9 @@ describe("loadRecipes", () => {
     expect(recipeUrl).toContain("recipe_tags(tags(name,sort_order))");
     expect(recipeUrl).toContain("nutrition");
     expect(recipeUrl).toContain("order=created_at.desc");
+    const changeUrl = String(
+      fetchImpl.mock.calls.find(([url]) => String(url).includes("/recipe_changes?"))![0],
+    );
+    expect(changeUrl).toContain("order=changed_on.desc,id.desc");
   });
 });

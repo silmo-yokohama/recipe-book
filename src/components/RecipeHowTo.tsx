@@ -111,6 +111,7 @@ function StepsSection({
                     color={stage.color}
                     segments={renderStep(step.text, ingredients, servings)}
                     tip={step.tip}
+                    diagram={step.diagram}
                     done={doneSteps.has(step.number)}
                     onToggle={() => onToggleStep(step.number)}
                   />
