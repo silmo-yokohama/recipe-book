@@ -64,7 +64,7 @@
 
 ## 自由な図の SVG
 
-自由な図（`kind: "free"`）の SVG は、画面に埋め込む前に、読み出しの層が使ってよい要素と属性だけを読み取って書き直す。決まりに合わない SVG があれば、組み立ての段階で止める（画面は前のまま）。
+自由な図（`kind: "free"`）の SVG は、画面に埋め込む前に、読み出しの層が使ってよい要素と属性だけを読み取って書き直す。決まりに合わない SVG があれば、組み立ての段階で止める（画面は前のまま）。理由は [決定記録 0027](../decisions/tech/0027-free-svg-allowlist-rewrite.md) にある。
 
 - いちばん外は `svg` 1 つ。`viewBox` を必ず付ける。幅と高さ（`width`、`height`）は外し、画面の幅に合わせて縮める
 - 使ってよい要素: `svg`、`g`、`defs`、`marker`、`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text`、`tspan`、`title`、`desc`。文字を置けるのは `text`、`tspan`、`title`、`desc` の中だけ
