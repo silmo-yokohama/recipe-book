@@ -6,3 +6,5 @@ next-env.d.ts
 .next/
 coverage/
 out/
+# 成分表を変換したもの。1 行に 1 食品で、スクリプトが書く
+data/food-table/foods.json
