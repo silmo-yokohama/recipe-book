@@ -29,6 +29,15 @@
   --color-sakura: #ffc2d9;
   --color-chili: #e0492e;
 
+  /* 栄養のグラフの判定の色。よい（leaf）、気を付けたい（peach と chili-deep）、どちらでもない（oat と oat-ink） */
+  --color-leaf: #7fd1a8;
+  --color-leaf-pale: #bfebd3;
+  --color-leaf-soft: #d6f2e3;
+  --color-leaf-deep: #1e6644;
+  --color-peach: #ffe0d8;
+  --color-chili-deep: #a82e18;
+  --color-oat-ink: #5a4a3c;
+
   /* カテゴリーの色。名前は src/domain/categories.ts の ID */
   --color-category-main: var(--color-salmon);
   --color-category-side: var(--color-mint);

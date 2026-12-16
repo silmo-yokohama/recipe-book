@@ -8,6 +8,8 @@ import { sourceSiteName } from "@/domain/source";
 import { BackLink } from "./BackLink";
 import { CategoryCover } from "./CategoryCover";
 import { ForwardIcon, StarIcon } from "./icons";
+import { NutritionChart } from "./NutritionChart";
+import { PairedRecipes } from "./PairedRecipes";
 import { Pill } from "./Pill";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
 import { ViewCounter } from "./ViewCounter";
@@ -72,6 +74,8 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
           )}
         </dl>
       </section>
+      {recipe.nutrition && <NutritionChart nutrition={recipe.nutrition} />}
+      {recipe.pairs.length > 0 && <PairedRecipes pairs={recipe.pairs} />}
       <div className="flex-1" />
       <div className="sticky bottom-0 mt-7.5 border-t-2 border-ink bg-paper px-4 pt-3.5 pb-5.5">
         <Link
