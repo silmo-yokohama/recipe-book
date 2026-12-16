@@ -170,13 +170,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
               style={tags.length > 0 ? { backgroundColor: "var(--color-cream)" } : undefined}
             >
               <FilterIcon />
-              タグ
-              {tags.length > 0 && (
-                <>
-                  {` ${tags.length}`}
-                  <span className="sr-only">つ選択中</span>
-                </>
-              )}
+              {tags.length > 0 ? `タグ ${tags.length}` : "タグ"}
             </button>
           )}
           <ToggleChip
