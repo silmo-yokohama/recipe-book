@@ -2,6 +2,7 @@
 // 一覧の検索、絞り込み、並び替え。書き出したレシピをもとに画面の中で動かす。
 import type { Category } from "./categories";
 import type { Recipe } from "./recipe";
+import { matchesTags, tagGroups, type Tag } from "./tags";
 
 /** 並び順。よく見る順は全端末の閲覧数の合計で並べる */
 export const SORT_ORDERS = [
@@ -18,6 +19,8 @@ export type ListQuery = {
   /** null なら全カテゴリー */
   category: Category | null;
   favoritesOnly: boolean;
+  /** 選んだタグの名前。同じ種類はどれか 1 つ、ちがう種類はどれにも合うものに絞る */
+  tags: readonly string[];
   sort: SortOrder;
 };
 
@@ -36,9 +39,28 @@ export function toListItem(recipe: Recipe): ListItem {
   return { id, title, category, mainFoods, tags, isFavorite, createdAt, updatedAt };
 }
 
-/** カードに出すタグ。タグの表の順で、前から決まった数まで */
-export function cardTags(tags: readonly string[]): string[] {
-  return tags.slice(0, CARD_TAG_COUNT);
+/** カードに出すタグの名前。タグの表の順で、前から決まった数まで */
+export function cardTags(tags: readonly Tag[]): string[] {
+  return tags.slice(0, CARD_TAG_COUNT).map((tag) => tag.name);
+}
+
+/** 検索の欄の下に出す食材の候補。name は食材、count はその食材を使う料理の数 */
+export type FoodSuggestion = { name: string; count: number };
+
+/**
+ * 主な食材を、使う料理の多い順に並べる（同じ数なら名前の順）。
+ * 検索の文字があれば、それを含む食材だけにする
+ */
+export function foodSuggestions(items: readonly ListItem[], text: string): FoodSuggestion[] {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    for (const food of new Set(item.mainFoods)) counts.set(food, (counts.get(food) ?? 0) + 1);
+  }
+  const term = normalizeForSearch(text.trim());
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .filter(({ name }) => normalizeForSearch(name).includes(term))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ja"));
 }
 
 /** レシピの ID ごとの閲覧数。ないレシピは 0 回 */
@@ -85,9 +107,11 @@ export function selectRecipes<T extends ListItem>(
   viewCounts: ViewCounts = {},
 ): T[] {
   const terms = normalizeForSearch(query.text).split(/\s+/).filter(Boolean);
+  const groups = tagGroups(items);
   return items
     .filter((item) => query.category === null || item.category === query.category)
     .filter((item) => !query.favoritesOnly || item.isFavorite)
+    .filter((item) => matchesTags(item.tags, query.tags, groups))
     .filter((item) => matchesText(item, terms))
     .sort(compare(query.sort, viewCounts));
 }

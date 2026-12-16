@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { categoryColor, categoryInfo } from "@/domain/categories";
 import { recipeDateLine } from "@/domain/dates";
-import { LIST_PATH, recipeStepsPath } from "@/domain/paths";
+import { LIST_PATH, listPath, recipeStepsPath } from "@/domain/paths";
 import type { Recipe } from "@/domain/recipe";
 import { sourceSiteName } from "@/domain/source";
 import { BackLink } from "./BackLink";
@@ -47,8 +47,14 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         {recipe.tags.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {recipe.tags.map((tag) => (
-              <li key={tag} className={`bg-white ${TAG_SHAPE}`}>
-                #{tag}
+              <li key={tag.name}>
+                <Link
+                  href={listPath({ tags: [tag.name] })}
+                  aria-label={`${tag.name}のタグで一覧をしぼる`}
+                  className={`bg-white text-ink no-underline shadow-pop-2 ${TAG_SHAPE} ${PRESSABLE}`}
+                >
+                  #{tag.name}
+                </Link>
               </li>
             ))}
           </ul>

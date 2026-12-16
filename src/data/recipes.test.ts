@@ -44,8 +44,8 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     changes_from_source: [{ what: "砂糖を減らした", why: "甘さを控えめにするため" }],
     nutrition: null as Json,
     recipe_tags: [
-      { tags: { name: "甘辛", sort_order: 30 } },
-      { tags: { name: "和", sort_order: 10 } },
+      { tags: { kind: "taste" as const, name: "甘辛", sort_order: 30 } },
+      { tags: { kind: "cuisine" as const, name: "和", sort_order: 10 } },
     ],
     ...overrides,
   };
@@ -116,7 +116,10 @@ describe("toRecipe", () => {
       title: "鶏むね肉の照り焼き",
       category: "main",
       sourceUrl: "https://youtu.be/abc",
-      tags: ["和", "甘辛"],
+      tags: [
+        { kind: "cuisine", name: "和", sortOrder: 10 },
+        { kind: "taste", name: "甘辛", sortOrder: 30 },
+      ],
       createdAt: "2026-12-01T00:00:00+00:00",
       updatedAt: "2026-12-02T00:00:00+00:00",
       changesFromSource: [{ what: "砂糖を減らした", why: "甘さを控えめにするため" }],
@@ -540,7 +543,7 @@ describe("loadRecipes", () => {
     const recipeUrl = String(
       fetchImpl.mock.calls.find(([url]) => String(url).includes("/recipes?"))![0],
     );
-    expect(recipeUrl).toContain("recipe_tags(tags(name,sort_order))");
+    expect(recipeUrl).toContain("recipe_tags(tags(kind,name,sort_order))");
     expect(recipeUrl).toContain("nutrition");
     expect(recipeUrl).toContain("order=created_at.desc");
     const changeUrl = String(

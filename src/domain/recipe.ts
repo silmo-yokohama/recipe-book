@@ -1,6 +1,7 @@
 // 仕様: docs/specs/data.md#材料と手順の形
 // 画面が使うレシピの形。Supabase の行の形ではなく、読み出しの層が確かめて直したあとの形。
 import type { Category } from "./categories";
+import type { Tag } from "./tags";
 
 /** 単位と、その単位での分量の書き方。正本は Supabase の units テーブル */
 export type Unit = {
@@ -150,8 +151,8 @@ export type Recipe = {
   category: Category;
   sourceUrl: string | null;
   mainFoods: string[];
-  /** タグの名前。並びはタグの表の順 */
-  tags: string[];
+  /** 並びはタグの表の順 */
+  tags: Tag[];
   isFavorite: boolean;
   /** 登録した日時（ISO 8601） */
   createdAt: string;

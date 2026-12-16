@@ -3,19 +3,28 @@ import { describe, expect, it } from "vitest";
 import {
   CARD_TAG_COUNT,
   cardTags,
+  foodSuggestions,
   normalizeForSearch,
   selectRecipes,
   toListItem,
   viewCountOf,
   type ListQuery,
 } from "./list";
+import type { Tag } from "./tags";
 import { makeRecipe } from "./testing";
+
+const wa: Tag = { kind: "cuisine", name: "和", sortOrder: 10 };
+const kankoku: Tag = { kind: "cuisine", name: "韓国", sortOrder: 13 };
+const niru: Tag = { kind: "method", name: "煮る", sortOrder: 21 };
+const karai: Tag = { kind: "taste", name: "辛い", sortOrder: 33 };
+const amakara: Tag = { kind: "taste", name: "甘辛", sortOrder: 30 };
 
 const chige = makeRecipe({
   id: "20260709-uyu8",
   title: "至高のキムチチゲ",
   category: "main",
   mainFoods: ["鶏肉", "キムチ", "豆腐"],
+  tags: [kankoku, niru, karai],
   createdAt: "2026-07-09T10:00:00+09:00",
 });
 const komatsuna = makeRecipe({
@@ -23,6 +32,7 @@ const komatsuna = makeRecipe({
   title: "鶏ささみと小松菜の甘辛炒め",
   category: "side",
   mainFoods: ["鶏肉", "小松菜"],
+  tags: [wa, amakara],
   isFavorite: true,
   createdAt: "2026-07-09T09:00:00+09:00",
 });
@@ -31,6 +41,7 @@ const karaage = makeRecipe({
   title: "カリカリ胸肉のスパイス唐揚げ",
   category: "main",
   mainFoods: ["鶏肉"],
+  tags: [wa, karai],
   createdAt: "2026-07-20T10:00:00+09:00",
 });
 const recipes = [chige, komatsuna, karaage];
@@ -39,6 +50,7 @@ const query = (overrides: Partial<ListQuery> = {}): ListQuery => ({
   text: "",
   category: null,
   favoritesOnly: false,
+  tags: [],
   sort: "new",
   ...overrides,
 });
@@ -99,6 +111,25 @@ describe("selectRecipes", () => {
     expect(ids(selectRecipes(recipes, query({ favoritesOnly: true })))).toEqual([komatsuna.id]);
   });
 
+  it("同じ種類のタグはどれか 1 つに合えばよい", () => {
+    expect(ids(selectRecipes(recipes, query({ tags: ["和", "韓国"] })))).toEqual([
+      karaage.id,
+      chige.id,
+      komatsuna.id,
+    ]);
+  });
+
+  it("ちがう種類のタグは、どれにも合うものに絞る", () => {
+    expect(ids(selectRecipes(recipes, query({ tags: ["和", "辛い"] })))).toEqual([karaage.id]);
+    expect(ids(selectRecipes(recipes, query({ tags: ["韓国", "甘辛"] })))).toEqual([]);
+  });
+
+  it("どのレシピにもないタグは無視する", () => {
+    expect(ids(selectRecipes(recipes, query({ tags: ["煮る", "おもてなし"] })))).toEqual([
+      chige.id,
+    ]);
+  });
+
   it("合うものがなければ空", () => {
     expect(selectRecipes(recipes, query({ text: "カレー" }))).toEqual([]);
   });
@@ -112,13 +143,17 @@ describe("selectRecipes", () => {
 
 describe("toListItem", () => {
   it("一覧で使う項目だけを取り出し、材料や手順は持たない", () => {
-    const recipe = makeRecipe({ tags: ["韓国", "辛い"], summary: "概要", sourceUrl: null });
+    const tags: Tag[] = [
+      { kind: "cuisine", name: "韓国", sortOrder: 13 },
+      { kind: "taste", name: "辛い", sortOrder: 33 },
+    ];
+    const recipe = makeRecipe({ tags, summary: "概要", sourceUrl: null });
     expect(toListItem(recipe)).toEqual({
       id: recipe.id,
       title: recipe.title,
       category: recipe.category,
       mainFoods: recipe.mainFoods,
-      tags: ["韓国", "辛い"],
+      tags,
       isFavorite: recipe.isFavorite,
       createdAt: recipe.createdAt,
       updatedAt: recipe.updatedAt,
@@ -126,14 +161,35 @@ describe("toListItem", () => {
   });
 });
 
+describe("foodSuggestions", () => {
+  it("使う料理の多い順。同じ数なら名前の順", () => {
+    expect(foodSuggestions(recipes, "")).toEqual([
+      { name: "鶏肉", count: 3 },
+      { name: "キムチ", count: 1 },
+      { name: "小松菜", count: 1 },
+      { name: "豆腐", count: 1 },
+    ]);
+  });
+
+  it("検索の文字を含む食材だけにする。カタカナとひらがなは区別しない", () => {
+    expect(foodSuggestions(recipes, " きむ ")).toEqual([{ name: "キムチ", count: 1 }]);
+    expect(foodSuggestions(recipes, "カレー")).toEqual([]);
+  });
+
+  it("1 つの料理に同じ食材が 2 回あっても 1 品と数える", () => {
+    const twice = makeRecipe({ mainFoods: ["卵", "卵"] });
+    expect(foodSuggestions([twice], "")).toEqual([{ name: "卵", count: 1 }]);
+  });
+});
+
 describe("cardTags", () => {
   it("前から決まった数までを出す", () => {
     expect(CARD_TAG_COUNT).toBe(2);
-    expect(cardTags(["韓国", "煮る", "辛い"])).toEqual(["韓国", "煮る"]);
+    expect(cardTags([kankoku, niru, karai])).toEqual(["韓国", "煮る"]);
   });
 
   it("足りなければあるぶんだけ出す", () => {
-    expect(cardTags(["和"])).toEqual(["和"]);
+    expect(cardTags([wa])).toEqual(["和"]);
     expect(cardTags([])).toEqual([]);
   });
 });
