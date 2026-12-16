@@ -64,6 +64,9 @@
   /* トップの湯気と、おまかせの 1 品が出るときの動き */
   --animate-steam: steam 2.4s ease-in-out infinite;
   --animate-pop-in: pop-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  /* 下から出る枠がせり上がる動きと、後ろの幕が濃くなる動き */
+  --animate-sheet-up: sheet-up 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.36s ease-out;
 
   @keyframes steam {
     0% {
@@ -76,6 +79,24 @@
     100% {
       opacity: 0;
       transform: translateY(-10px) scaleY(1.1);
+    }
+  }
+
+  @keyframes sheet-up {
+    0% {
+      transform: translateY(100%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
     }
   }
 
