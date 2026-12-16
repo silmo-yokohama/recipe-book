@@ -51,6 +51,7 @@
 | [0012](tech/0012-phase-stage-and-step-tip.md)        | 区切りはフェーズの stage に、手順の補足は tip に持つ                     | 決定             | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
 | [0024](tech/0024-rebuild-after-save-by-connector.md) | レシピを保存したら、保存した AI が Vercel のコネクタで画面を組み立て直す | 決定             | [レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)                        |
 | [0027](tech/0027-free-svg-allowlist-rewrite.md)      | 自由な図の SVG は、自前の許可リストで書き直してから埋め込む              | 決定             | [自由な図の SVG](../specs/data.md#自由な図の-svg)                                                        |
+| [0030](tech/0030-nutrition-from-food-table.md)       | 栄養の概算は、リポジトリに置いた食品成分表からスクリプトで計算する       | 決定             | [食品成分表](../specs/data.md#食品成分表)、[栄養の出し方](../specs/overview.md#栄養の出し方)             |
 
 ### 運用（`ops/`）
 
