@@ -2,7 +2,7 @@
 // 仕様: docs/specs/screens.md#一覧
 // タグを選ぶ画面。一覧の「タグ」ボタンで、下からせり上がる。外側を押す、Esc、上のつまみを下へ引くと、下へ沈んで閉じる。
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from "react";
-import { sheetOffset, shouldCloseSheet } from "@/domain/sheet";
+import { releaseSpeed, sheetOffset, shouldCloseSheet } from "@/domain/sheet";
 import type { TagGroup } from "@/domain/tags";
 import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { ToggleChip } from "./ToggleChip";
@@ -24,6 +24,8 @@ function prefersReducedMotion(): boolean {
 function slideClosed(element: HTMLDialogElement, onDone: () => void): (() => void) | null {
   if (prefersReducedMotion()) {
     element.close();
+    // つまみで引いた位置を残すと、次に開いたときに枠がずれて出る
+    element.style.transform = "";
     onDone();
     return null;
   }
@@ -55,6 +57,7 @@ function slideClosed(element: HTMLDialogElement, onDone: () => void): (() => voi
   return stop;
 }
 
+/** つまみを引いている途中の指。lastY、lastTime、speed は最後に動いたときの位置、時刻、下向きの速さ */
 type Drag = { pointerId: number; startY: number; lastY: number; lastTime: number; speed: number };
 
 export function TagSheet({
@@ -135,10 +138,12 @@ export function TagSheet({
     if (!current || !element || current.pointerId !== event.pointerId) return;
     drag.current = null;
     const offset = sheetOffset(current.startY, event.clientY);
-    if (
-      canClose &&
-      shouldCloseSheet({ offset, height: element.offsetHeight, speed: current.speed })
-    ) {
+    const speed = releaseSpeed({
+      lastSpeed: current.speed,
+      lastMoveTime: current.lastTime,
+      releaseTime: event.timeStamp,
+    });
+    if (canClose && shouldCloseSheet({ offset, height: element.offsetHeight, speed })) {
       onClose();
       return;
     }

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { SHEET_CLOSE_RATIO, SHEET_FLICK_SPEED, sheetOffset, shouldCloseSheet } from "./sheet";
+import {
+  SHEET_CLOSE_RATIO,
+  SHEET_FLICK_SPEED,
+  SHEET_FLICK_WINDOW_MS,
+  releaseSpeed,
+  sheetOffset,
+  shouldCloseSheet,
+} from "./sheet";
 
 describe("sheetOffset", () => {
   it("下へ引いた分だけ下げる", () => {
@@ -27,5 +34,27 @@ describe("shouldCloseSheet", () => {
 
   it("下げていなければ、速さがあっても閉じない", () => {
     expect(shouldCloseSheet({ offset: 0, height, speed: 2 })).toBe(false);
+  });
+});
+
+describe("releaseSpeed", () => {
+  it("動いてすぐ離したら、最後の速さのまま", () => {
+    expect(
+      releaseSpeed({
+        lastSpeed: 1.2,
+        lastMoveTime: 1000,
+        releaseTime: 1000 + SHEET_FLICK_WINDOW_MS,
+      }),
+    ).toBe(1.2);
+  });
+
+  it("止めてから離したら、速さは 0", () => {
+    expect(
+      releaseSpeed({
+        lastSpeed: 1.2,
+        lastMoveTime: 1000,
+        releaseTime: 1000 + SHEET_FLICK_WINDOW_MS + 1,
+      }),
+    ).toBe(0);
   });
 });
