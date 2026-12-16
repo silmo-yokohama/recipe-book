@@ -35,6 +35,22 @@ describe("sanitizeSvg", () => {
     );
   });
 
+  it("いちばん外の svg の xmlns は、SVG の名前空間なら受けて、付け直す", () => {
+    const svg = wrap("", ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"');
+    expect(sanitizeSvg(svg, "fig")).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"></svg>',
+    );
+  });
+
+  it("色と、形の動かし方の関数は使える", () => {
+    const result = sanitizeSvg(
+      wrap('<g transform="translate(10 20) rotate(45)"><rect fill="rgb(1, 2, 3)"/></g>'),
+      "fig",
+    );
+    expect(result).toContain('transform="translate(10 20) rotate(45)"');
+    expect(result).toContain('fill="rgb(1, 2, 3)"');
+  });
+
   it("文字は読み直して、書き出すときに文字の参照に戻す", () => {
     const svg = wrap('<text x="1" font-size="15">骨 &lt;白&gt; &amp; 皮&#12354;</text>');
     expect(sanitizeSvg(svg, "fig")).toContain(
@@ -68,6 +84,24 @@ describe("sanitizeSvg", () => {
     ["外を指す url", wrap('<rect fill="url(https://example.com/a)"/>'), /使えない値/],
     ["文字の参照で隠した url", wrap('<rect fill="&#117;rl(https://x)"/>'), /使えない値/],
     ["ほかの変数", wrap('<rect fill="var(--x)"/>'), /使えない値/],
+    ["src() の参照", wrap("<rect fill='src(\"https://example.com/t\")'/>"), /使えない値/],
+    ["image() の参照", wrap("<rect fill='image(\"https://example.com/t\")'/>"), /使えない値/],
+    ["env() の参照", wrap('<rect fill="env(x)"/>'), /使えない値/],
+    [
+      "SVG でない xmlns",
+      wrap("", ' xmlns="http://example.com/x" viewBox="0 0 1 1"'),
+      /使えない xmlns/,
+    ],
+    [
+      "中の要素の xmlns",
+      wrap('<g xmlns="http://www.w3.org/2000/svg"/>'),
+      /使えない属性: g の xmlns/,
+    ],
+    [
+      "xmlns:xlink",
+      wrap("", ' xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1 1"'),
+      /使えない属性: svg の xmlns:xlink/,
+    ],
     ["javascript:", wrap('<rect fill="javascript:alert(1)"/>'), /使えない値/],
     ["使えない id", wrap('<g id="a b"/>'), /使えない id/],
     ["コメント", wrap("<!-- memo -->"), /読めないタグ/],

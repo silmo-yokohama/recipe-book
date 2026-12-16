@@ -60,16 +60,17 @@
   - 火加減の `level` は 弱火、弱めの中火、中火、強めの中火、強火 のどれか
   - 流れの `segments` は 1 つ以上で、`minutes` は 0 より大きい分数
   - 自由な図の `svg` の決まりは [自由な図の SVG](#自由な図の-svg) にある
-- 形が違うと、保存の前にデータベースのトリガーが止めて理由を返す
+- 形が違うと、保存の前にデータベースのトリガーが止めて理由を返す。図解は大きな形（`kind`、`content` がオブジェクトか、`caption` が文字列か）だけをトリガーが止める。`caption` が空でないこと、`level`、`segments`、自由な図の SVG の決まりは組み立てのときに確かめ、合わなければ組み立てを止める（画面は前のまま）
 
 ## 自由な図の SVG
 
 自由な図（`kind: "free"`）の SVG は、画面に埋め込む前に、読み出しの層が使ってよい要素と属性だけを読み取って書き直す。決まりに合わない SVG があれば、組み立ての段階で止める（画面は前のまま）。理由は [決定記録 0027](../decisions/tech/0027-free-svg-allowlist-rewrite.md) にある。
 
-- いちばん外は `svg` 1 つ。`viewBox` を必ず付ける。幅と高さ（`width`、`height`）は外し、画面の幅に合わせて縮める
+- いちばん外は `svg` 1 つ。`viewBox` を必ず付ける。幅と高さ（`width`、`height`）は外し、画面の幅に合わせて縮める。`xmlns` は `http://www.w3.org/2000/svg` なら付けてもよい（書き直すときに付け直す）。ほかの名前空間（`xmlns:xlink` など）は使えない
 - 使ってよい要素: `svg`、`g`、`defs`、`marker`、`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text`、`tspan`、`title`、`desc`。文字を置けるのは `text`、`tspan`、`title`、`desc` の中だけ
 - 使ってよい属性は、形、色、線、文字の見た目、矢印の印（`marker`）、読み上げ（`role`、`aria-label`）のものだけ。`style`、`class`、`href`、イベント（`onclick` など）は使えない
 - 値の中で使える参照は、同じ図の中の印を指す `url(#名前)` と、アクセントの色の `var(--acc)` だけ。文字の色は `currentColor` で指す
+- 値の中で使える関数は、色（`rgb`、`rgba`、`hsl`、`hsla`）と形の動かし方（`translate`、`rotate`、`scale`、`matrix`、`skewX`、`skewY`）だけ
 - コメント、`<![CDATA[`、`<?xml` などの宣言は使えない。文字の参照は `&amp;` `&lt;` `&gt;` `&quot;` `&apos;` と数字の参照だけ
 - 印の名前（`id`）には、図ごとに違う頭を付けて書き直す。同じページのほかの図と名前が重ならないように
 

@@ -1,6 +1,6 @@
 // 仕様: docs/specs/screens.md#手順の図解
 // 手順の図解。点線の枠の中に、種類ごとの図と一言を出す。
-import { flowBars, totalMinutes } from "@/domain/diagrams";
+import { flowBars, formatMinutes, totalMinutes } from "@/domain/diagrams";
 import type { FlowSegment, HeatLevel, StepDiagram as Diagram } from "@/domain/recipe";
 import { CutDiagram } from "./CutDiagram";
 import { HEADING } from "./styles";
@@ -101,10 +101,6 @@ function segmentColor(index: number): string {
   return SEGMENT_COLORS[index % SEGMENT_COLORS.length];
 }
 
-function minutesText(minutes: number): string {
-  return `${minutes}分`;
-}
-
 function FlowDiagram({ segments }: { segments: readonly FlowSegment[] }) {
   return (
     <div className="flex flex-col gap-2.5 px-0.5 pt-0.5">
@@ -126,13 +122,13 @@ function FlowDiagram({ segments }: { segments: readonly FlowSegment[] }) {
             />
             <span className="min-w-0 flex-1 leading-snug">{segment.label}</span>
             <span className={`shrink-0 tabular-nums ${HEADING}`}>
-              {minutesText(segment.minutes)}
+              {formatMinutes(segment.minutes)}
             </span>
           </li>
         ))}
       </ol>
       <p className="m-0 text-right text-sm font-bold">
-        全部で {minutesText(totalMinutes(segments))}
+        全部で {formatMinutes(totalMinutes(segments))}
       </p>
     </div>
   );

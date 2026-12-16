@@ -1,5 +1,6 @@
 // 仕様: docs/specs/screens.md#手順の図解
 // 手順の図解の決まり。切り方の名前から描き方を選び、流れの図の区間の長さを決める。
+import { roundToTenth } from "./amount";
 import type { FlowSegment } from "./recipe";
 
 /** 描き方を用意している切り方。名前の言い方の違い（千切り と せん切り など）はここでそろえる */
@@ -57,7 +58,7 @@ export type FlowBar = FlowSegment & {
 
 /** 流れの区間を、かかる分数に合わせた幅の帯にする。短い区間も最低限の幅を取る */
 export function flowBars(segments: readonly FlowSegment[]): FlowBar[] {
-  const total = segments.reduce((sum, segment) => sum + segment.minutes, 0);
+  const total = totalMinutes(segments);
   const floor = Math.min(MIN_SEGMENT_PERCENT, 100 / segments.length);
   const rest = 100 - floor * segments.length;
   return segments.map((segment) => ({
@@ -69,4 +70,9 @@ export function flowBars(segments: readonly FlowSegment[]): FlowBar[] {
 /** 流れ全体の分数 */
 export function totalMinutes(segments: readonly FlowSegment[]): number {
   return segments.reduce((sum, segment) => sum + segment.minutes, 0);
+}
+
+/** 分数の言い方。小数第 1 位に丸める（「0.9分」「12.5分」） */
+export function formatMinutes(minutes: number): string {
+  return `${roundToTenth(minutes)}分`;
 }

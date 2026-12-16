@@ -1,6 +1,6 @@
 // 仕様: docs/specs/screens.md#手順の図解
 import { describe, expect, it } from "vitest";
-import { cutStyle, flowBars, MIN_SEGMENT_PERCENT, totalMinutes } from "./diagrams";
+import { cutStyle, flowBars, formatMinutes, MIN_SEGMENT_PERCENT, totalMinutes } from "./diagrams";
 
 describe("cutStyle", () => {
   it.each([
@@ -83,5 +83,17 @@ describe("totalMinutes", () => {
         { label: "b", minutes: 2.5 },
       ]),
     ).toBe(7.5);
+  });
+});
+
+describe("formatMinutes", () => {
+  it.each([
+    [5, "5分"],
+    [12.5, "12.5分"],
+    [0.7 + 0.2, "0.9分"],
+    [1 / 3, "0.3分"],
+    [0.01, "0.1分"],
+  ])("%s 分は「%s」", (minutes, text) => {
+    expect(formatMinutes(minutes)).toBe(text);
   });
 });

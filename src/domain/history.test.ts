@@ -1,24 +1,6 @@
 // 仕様: docs/specs/screens.md#レシピ
 import { describe, expect, it } from "vitest";
-import { formatDotDate, historyEntries, tokyoDate } from "./history";
-
-describe("formatDotDate", () => {
-  it("月と日の頭の 0 を取り、点でつなぐ", () => {
-    expect(formatDotDate("2026-12-08")).toBe("2026.12.8");
-    expect(formatDotDate("2026-07-12")).toBe("2026.7.12");
-  });
-
-  it("形の違う日付は止める", () => {
-    expect(() => formatDotDate("2026/12/08")).toThrow(/日付の形が違う/);
-  });
-});
-
-describe("tokyoDate", () => {
-  it("日本時間の日付にする", () => {
-    expect(tokyoDate("2026-12-07T15:30:00+00:00")).toBe("2026-12-08");
-    expect(tokyoDate("2026-12-07T14:59:00+00:00")).toBe("2026-12-07");
-  });
-});
+import { historyEntries } from "./history";
 
 describe("historyEntries", () => {
   it("記録を新しい順に並べ、最後に登録した日を置く", () => {

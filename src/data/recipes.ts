@@ -2,6 +2,7 @@
 // ビルドのときに Supabase からレシピと単位、合わせやすい料理の組、変更履歴を読み、中身を確かめて画面の形に直す。
 // おかしなデータがあれば理由を付けて止め、ビルドを失敗させる。
 import type { Category } from "@/domain/categories";
+import { isIsoDate } from "@/domain/dates";
 import {
   HEAT_LEVELS,
   NUTRIENT_KEYS,
@@ -471,7 +472,7 @@ export function withChanges(
     if (!recipes.some((recipe) => recipe.id === row.recipe_id)) {
       throw new RecipeDataError(where, "レシピがない");
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(row.changed_on)) {
+    if (!isIsoDate(row.changed_on)) {
       throw new RecipeDataError(where, "日付（changed_on）の形が違う");
     }
     const feedback = toChangeText(row.feedback, where, "感想（feedback）");

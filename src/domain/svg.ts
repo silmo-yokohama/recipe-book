@@ -80,9 +80,31 @@ const ATTRIBUTES = new Set([
 /** いちばん外の svg に残さない属性。大きさは画面の幅に合わせるため */
 const ROOT_DROPPED = new Set(["width", "height"]);
 
+/** SVG の名前空間。いちばん外の svg の xmlns は、この値だけを受けて落とす（書き出すときに付け直す） */
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+/** 印の名前（id）に使える形 */
+const ID_NAME = "[A-Za-z][\\w-]*";
+const ID = new RegExp(`^${ID_NAME}$`);
+
 /** 属性の値で使える参照。同じ図の中の印（url(#id)）と、アクセントの色（var(--acc)）だけ */
-const URL_REFERENCE = /url\(\s*#([A-Za-z][\w-]*)\s*\)/g;
+const URL_REFERENCE = new RegExp(`url\\(\\s*#(${ID_NAME})\\s*\\)`, "g");
 const ALLOWED_VAR = "var(--acc)";
+
+/** 参照を除いたあとの値で使える関数。色と、形の動かし方だけ */
+const ALLOWED_FUNCTIONS = new Set([
+  "rgb",
+  "rgba",
+  "hsl",
+  "hsla",
+  "translate",
+  "rotate",
+  "scale",
+  "matrix",
+  "skewX",
+  "skewY",
+]);
+const FUNCTION_CALL = /([A-Za-z_-][\w-]*)\s*\(/g;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -178,12 +200,17 @@ function parse(svg: string): Element {
     const attributes: [string, string][] = [];
     for (let attribute = match(ATTRIBUTE); attribute; attribute = match(ATTRIBUTE)) {
       const [, attributeName, doubleQuoted, singleQuoted] = attribute;
+      const value = decode(doubleQuoted ?? singleQuoted);
+      if (attributeName === "xmlns" && stack.length === 1) {
+        if (value !== SVG_NAMESPACE) throw new SvgError(`使えない xmlns: ${value}`);
+        continue;
+      }
       if (!ATTRIBUTES.has(attributeName))
         throw new SvgError(`使えない属性: ${name} の ${attributeName}`);
       if (attributes.some(([existing]) => existing === attributeName)) {
         throw new SvgError(`同じ属性が 2 つある: ${name} の ${attributeName}`);
       }
-      attributes.push([attributeName, decode(doubleQuoted ?? singleQuoted)]);
+      attributes.push([attributeName, value]);
     }
     const tagEnd = match(TAG_END);
     if (!tagEnd) throw new SvgError(`タグの形が読めない: <${name}`);
@@ -202,11 +229,15 @@ function parse(svg: string): Element {
 /** 属性の値を確かめ、図の中の印の名前に頭を付ける（同じページのほかの図と名前が重ならないように） */
 function checkValue(name: string, value: string, idPrefix: string): string {
   const withoutReferences = value.replace(URL_REFERENCE, "").split(ALLOWED_VAR).join("");
-  if (/url\(|var\(|expression|javascript:|[<>\\]/i.test(withoutReferences)) {
+  const functions = Array.from(withoutReferences.matchAll(FUNCTION_CALL), (call) => call[1]);
+  if (
+    functions.some((fn) => !ALLOWED_FUNCTIONS.has(fn)) ||
+    /expression|javascript:|[<>\\]/i.test(withoutReferences)
+  ) {
     throw new SvgError(`使えない値: ${name}="${value}"`);
   }
   if (name === "id") {
-    if (!/^[A-Za-z][\w-]*$/.test(value)) throw new SvgError(`使えない id: ${value}`);
+    if (!ID.test(value)) throw new SvgError(`使えない id: ${value}`);
     return `${idPrefix}-${value}`;
   }
   return value.replace(URL_REFERENCE, (_, id: string) => `url(#${idPrefix}-${id})`);
@@ -218,7 +249,7 @@ function serialize(node: Node, idPrefix: string, isRoot: boolean): string {
     .filter(([name]) => !(isRoot && ROOT_DROPPED.has(name)))
     .map(([name, value]) => ` ${name}="${escapeAttribute(checkValue(name, value, idPrefix))}"`)
     .join("");
-  const xmlns = isRoot ? ' xmlns="http://www.w3.org/2000/svg"' : "";
+  const xmlns = isRoot ? ` xmlns="${SVG_NAMESPACE}"` : "";
   const children = node.children.map((child) => serialize(child, idPrefix, false)).join("");
   return `<${node.name}${xmlns}${attributes}>${children}</${node.name}>`;
 }
@@ -229,7 +260,7 @@ function serialize(node: Node, idPrefix: string, isRoot: boolean): string {
  * idPrefix は図ごとに違う文字にする。印の名前（id）とその参照に付ける
  */
 export function sanitizeSvg(svg: string, idPrefix: string): string {
-  if (!/^[A-Za-z][\w-]*$/.test(idPrefix)) throw new SvgError(`使えない頭の文字: ${idPrefix}`);
+  if (!ID.test(idPrefix)) throw new SvgError(`使えない頭の文字: ${idPrefix}`);
   const root = parse(svg.trim());
   if (!root.attributes.some(([name]) => name === "viewBox")) {
     throw new SvgError("いちばん外の svg に viewBox がない");
