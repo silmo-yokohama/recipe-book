@@ -19,7 +19,7 @@ function nutritionAt(
   const perServing = Object.fromEntries(
     NUTRIENT_KEYS.map((key) => [key, NUTRIENTS[key].perMeal * (ratios[key] ?? 1)]),
   ) as Nutrition["perServing"];
-  return { perServing, summary: null };
+  return { perServing, summary: null, advice: null };
 }
 
 describe("1 食の目安", () => {
@@ -226,6 +226,7 @@ describe("nutrientGroups", () => {
     const nutrition: Nutrition = {
       perServing: { ...nutritionAt().perServing, saltG: 3.2, energyKcal: 397 },
       summary: null,
+      advice: null,
     };
     const [main] = nutrientGroups(nutrition);
     const salt = main.rows.find((row) => row.key === "saltG");

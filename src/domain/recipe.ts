@@ -120,6 +120,8 @@ export type Nutrition = {
   perServing: Record<NutrientKey, number>;
   /** ひとことのまとめ。なければ null */
   summary: string | null;
+  /** 足りない栄養を、ほかの料理や食材で補うひとこと。なければ null */
+  advice: string | null;
 };
 
 /** 変更履歴の 1 件。作った感想と調整の、少なくともどちらかがある */

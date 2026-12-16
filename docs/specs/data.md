@@ -17,7 +17,7 @@
 
 - 全テーブルで RLS を有効にし、画面の役割（`anon`、`authenticated`）には読む決まりだけを置く。書き込みの決まりは作らない
 - 書き込みは Claude Duet が Supabase のコネクタで行う
-- 画面から「読める」テーブルの中身は、公開用の鍵で誰でも読める。作った感想、調整の理由、元から変えた点の理由などには料理のことだけを書く（共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと)）
+- 画面から「読める」テーブルの中身は、公開用の鍵で誰でも読める。作った感想、調整の理由、元から変えた点の理由、栄養の補うひとことなどには料理のことだけを書く（共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと)）
 - 写真は Supabase の Storage に置き、場所を `recipes.photo_path` に持つ
 
 ## レシピ本体
@@ -114,6 +114,7 @@
 
 - `perServing`: エネルギー（`energyKcal`）、たんぱく質（`proteinG`）、脂質（`fatG`）、炭水化物（`carbohydrateG`）、食物繊維（`fiberG`）、食塩相当量（`saltG`）、ビタミンA（`vitaminAUg`）、ビタミンD（`vitaminDUg`）、ビタミンE（`vitaminEMg`）、ビタミンK（`vitaminKUg`）、ビタミンB1（`vitaminB1Mg`）、ビタミンB2（`vitaminB2Mg`）、ナイアシン（`niacinMg`、ナイアシン当量）、ビタミンB6（`vitaminB6Mg`）、ビタミンB12（`vitaminB12Ug`）、葉酸（`folateUg`）、ビタミンC（`vitaminCMg`）、カリウム（`potassiumMg`）、カルシウム（`calciumMg`）、マグネシウム（`magnesiumMg`）、鉄（`ironMg`）、亜鉛（`zincMg`）。22 個すべてが要る。どれも 0 以上の数で、単位はキーの終わり（`Kcal`、`G`、`Mg`、`Ug`）のとおり
 - `summary`: ひとことのまとめ。なくてもよい
+- `advice`: 足りない栄養を、ほかの料理や食材で補うひとこと。なくてもよい。書き方は [補うひとことの書き方](overview.md#補うひとことの書き方) にある
 - `basis`: 計算のもと。成分表の名前（`table`）、何人分の材料か（`servings`）、材料ごとの食品番号（`food`）、成分表での名前（`name`）、グラム（`grams`）、正味の重さか（`edible`、正味のときだけ `true`）、見積もりのメモ（`note`）。画面では使わない。直すときに、どの食品を何グラムとしたかを確かめるために残す。なくてもよい（成分表で計算する前に保存したレシピにはない）
 - 1 食の目安と、まとまりへの分け方は画面側（[src/domain/nutrition-reference.ts](../../src/domain/nutrition-reference.ts)）が持つ。データベースの列の説明にある `nutrition-reference.ts` はこのファイル
 - ビルドのときに読み出しの層が形を確かめ、合わなければビルドを止める

@@ -291,14 +291,18 @@ describe("toRecipe の栄養", () => {
     expect(toRecipe(makeRow(), units).nutrition).toBeNull();
   });
 
-  it("1 人分の量とまとめを読む", () => {
-    const nutrition = { perServing: PER_SERVING, summary: "たんぱく質がしっかり摂れる" };
+  it("1 人分の量とまとめと補うひとことを読む", () => {
+    const nutrition = {
+      perServing: PER_SERVING,
+      summary: "たんぱく質がしっかり摂れる",
+      advice: "食物繊維が足りないので、きのこの副菜を合わせるとよい",
+    };
     expect(toRecipe(makeRow({ nutrition }), units).nutrition).toEqual(nutrition);
   });
 
-  it("まとめがなくてもよい", () => {
+  it("まとめと補うひとことはなくてもよい", () => {
     const row = makeRow({ nutrition: { perServing: PER_SERVING } });
-    expect(toRecipe(row, units).nutrition?.summary).toBeNull();
+    expect(toRecipe(row, units).nutrition).toMatchObject({ summary: null, advice: null });
   });
 
   it("1 人分の量がなければ止める", () => {
@@ -316,9 +320,14 @@ describe("toRecipe の栄養", () => {
     expect(() => toRecipe(row, units)).toThrow("proteinG が 0 以上の数でない");
   });
 
-  it("まとめが文でなければ止める", () => {
-    const row = makeRow({ nutrition: { perServing: PER_SERVING, summary: " " } });
-    expect(() => toRecipe(row, units)).toThrow(RecipeDataError);
+  it.each([
+    ["まとめ", "summary"],
+    ["補うひとこと", "advice"],
+  ])("%sが文でなければ止める", (name, key) => {
+    for (const text of [" ", 1]) {
+      const row = makeRow({ nutrition: { perServing: PER_SERVING, [key]: text } });
+      expect(() => toRecipe(row, units)).toThrow(`${name}（${key}）が文でも null でもない`);
+    }
   });
 });
 
