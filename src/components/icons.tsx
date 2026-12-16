@@ -140,7 +140,7 @@ export function HappyPotIcon({ size = 40 }: { size?: number }) {
   );
 }
 
-/** ほほえむ鍋。栄養のまとめを話す */
+/** ほほえむ鍋。栄養の総評を話す */
 export function SmilingPotIcon({ size = 44 }: { size?: number }) {
   return (
     <PotIcon size={size}>

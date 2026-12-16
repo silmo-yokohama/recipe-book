@@ -118,7 +118,7 @@ export type NutrientKey = (typeof NUTRIENT_KEYS)[number];
 export type Nutrition = {
   /** 1 人分の量。単位はキーの終わり（Kcal、G、Mg、Ug）のとおり */
   perServing: Record<NutrientKey, number>;
-  /** ひとことのまとめ。なければ null */
+  /** その料理 1 品の栄養の総評。なければ null */
   summary: string | null;
   /** 足りない栄養を、ほかの料理や食材で補うひとこと。なければ null */
   advice: string | null;
