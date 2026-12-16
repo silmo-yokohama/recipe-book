@@ -1,8 +1,8 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 import { describe, expect, it } from "vitest";
 import {
-  BAR_GUIDES,
-  barPercent,
+  GAUGE_ZONES,
+  gaugePosition,
   nutrientGroups,
   nutrientVerdict,
   ratioText,
@@ -58,24 +58,41 @@ describe("nutrientVerdict", () => {
   });
 });
 
-describe("barPercent", () => {
+describe("gaugePosition", () => {
   it("目安が真ん中に、2 倍が右の端に来る", () => {
-    expect(barPercent(0)).toBe(0);
-    expect(barPercent(1)).toBe(50);
-    expect(barPercent(2)).toBe(100);
+    expect(gaugePosition(0)).toBe(0);
+    expect(gaugePosition(1)).toBe(0.5);
+    expect(gaugePosition(2)).toBe(1);
   });
 
   it("2 倍を超えても端で止める", () => {
-    expect(barPercent(3.5)).toBe(100);
+    expect(gaugePosition(3.5)).toBe(1);
   });
 });
 
-describe("BAR_GUIDES", () => {
-  it("目安の線は真ん中、目安のあたりの帯は 0.8〜1.2 倍の位置に置く", () => {
-    expect(BAR_GUIDES.reference).toBe(50);
-    expect(BAR_GUIDES.near.left).toBeCloseTo(40, 10);
-    expect(BAR_GUIDES.near.width).toBeCloseTo(20, 10);
+describe("GAUGE_ZONES", () => {
+  it("目安のあたりは 0.8〜1.2 倍の位置に塗る", () => {
+    const [near] = GAUGE_ZONES.range;
+    expect(near.from).toBeCloseTo(0.4, 10);
+    expect(near.to).toBeCloseTo(0.6, 10);
   });
+
+  it.each([0, 0.5, 0.79, 0.8, 1, 1.2, 1.21, 1.8, 2] as const)(
+    "目安の %s 倍の位置の塗りは、判定と食い違わない",
+    (ratio) => {
+      for (const kind of ["more", "range", "less"] as const) {
+        const position = gaugePosition(ratio);
+        const zones = GAUGE_ZONES[kind];
+        const tone = nutrientVerdict(kind, ratio).tone;
+        // よい判定はかならず緑の所（境目を含む）に入る
+        const touching = zones.find((z) => position >= z.from - 1e-9 && position <= z.to + 1e-9);
+        if (tone === "good") expect(touching?.tone).toBe("good");
+        // 塗った所の内側では、色が判定と食い違わない
+        const inside = zones.find((z) => position > z.from + 1e-9 && position < z.to - 1e-9);
+        if (inside) expect(inside.tone).toBe(tone);
+      }
+    },
+  );
 });
 
 describe("ratioText", () => {
@@ -136,14 +153,16 @@ describe("ringView", () => {
 });
 
 describe("nutrientGroups", () => {
-  it("5 つのまとまりを、決まった出し方と項目と順で返す", () => {
+  it("3 つのまとまりを、決まった出し方と項目と順で返す", () => {
     const groups = nutrientGroups(nutritionAt());
     expect(
-      groups.map((group) => [group.title, group.chart, group.rows.map((row) => row.short)]),
+      groups.map((group) => [
+        group.chart === "ring" ? group.title : null,
+        group.chart,
+        group.rows.map((row) => row.short),
+      ]),
     ).toEqual([
-      ["しっかり摂りたい", "bar", ["たんぱく質", "食物繊維"]],
-      ["ちょうどよく", "bar", ["エネルギー", "脂質", "炭水化物"]],
-      ["控えめにしたい", "bar", ["食塩"]],
+      [null, "gauge", ["エネルギー", "たんぱく質", "脂質", "炭水化物", "食物繊維", "食塩"]],
       [
         "ビタミン",
         "ring",
@@ -158,12 +177,30 @@ describe("nutrientGroups", () => {
     expect([...keys].sort()).toEqual([...NUTRIENT_KEYS].sort());
   });
 
+  it("メーターの項目は、項目ごとの読み方で判定する", () => {
+    const [main] = nutrientGroups(nutritionAt());
+    expect(main.rows.map((row) => [row.key, row.kind])).toEqual([
+      ["energyKcal", "range"],
+      ["proteinG", "more"],
+      ["fatG", "range"],
+      ["carbohydrateG", "range"],
+      ["fiberG", "more"],
+      ["saltG", "less"],
+    ]);
+  });
+
+  it("丸いメーターの項目は、どれも多いほどよい読み方にする", () => {
+    const rows = nutrientGroups(nutritionAt())
+      .filter((group) => group.chart === "ring")
+      .flatMap((group) => group.rows);
+    expect(rows).toHaveLength(16);
+    expect(rows.every((row) => row.kind === "more")).toBe(true);
+  });
+
   it("ビタミンとミネラルは、目安に届かなくても出し、多いほどよい読み方で判定する", () => {
-    const [, , , vitamins, minerals] = nutrientGroups(
+    const [, vitamins, minerals] = nutrientGroups(
       nutritionAt({ vitaminCMg: 1.8, vitaminAUg: 0.1, calciumMg: 0.5, ironMg: 1 }),
     );
-    expect(vitamins.kind).toBe("more");
-    expect(minerals.kind).toBe("more");
     const verdictOf = (key: string) =>
       [...vitamins.rows, ...minerals.rows].find((row) => row.key === key)?.verdict.label;
     expect(["vitaminCMg", "vitaminAUg", "calciumMg", "ironMg"].map(verdictOf)).toEqual([
@@ -185,24 +222,24 @@ describe("nutrientGroups", () => {
     expect(rows.find((row) => row.key === "ironMg")?.effect).toContain("酸素");
   });
 
-  it("量と判定と棒の位置を出す", () => {
+  it("量と判定とメーターの位置を出す", () => {
     const nutrition: Nutrition = {
       perServing: { ...nutritionAt().perServing, saltG: 3.2, energyKcal: 397 },
       summary: null,
       advice: null,
     };
-    const [, range, less] = nutrientGroups(nutrition);
-    expect(less.rows[0]).toMatchObject({
-      key: "saltG",
+    const [main] = nutrientGroups(nutrition);
+    const salt = main.rows.find((row) => row.key === "saltG");
+    const energy = main.rows.find((row) => row.key === "energyKcal");
+    expect(salt).toMatchObject({
       label: "食塩",
       verdict: { label: "多め", tone: "warn" },
+      amount: "3.2g",
+      ratio: "目安の約1.4倍",
       detail: "3.2g（目安の約1.4倍）",
     });
-    expect(less.rows[0].percent).toBeCloseTo(68.57, 2);
-    expect(range.rows[0]).toMatchObject({
-      verdict: { label: "少なめ", tone: "neutral" },
-      detail: "397kcal（目安の約5割）",
-    });
-    expect(range.rows[0].percent).toBeCloseTo(24.81, 2);
+    expect(salt?.position).toBeCloseTo(0.6857, 4);
+    expect(energy?.verdict).toEqual({ label: "少なめ", tone: "neutral" });
+    expect(energy?.position).toBeCloseTo(0.2481, 4);
   });
 });

@@ -1,81 +1,12 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
-import {
-  BAR_GUIDES,
-  nutrientGroups,
-  type NutrientGroupView,
-  type NutrientRow,
-  type Tone,
-} from "@/domain/nutrition";
-import type { NutrientKind } from "@/domain/nutrition-reference";
+import { nutrientGroups, type NutrientGroupView, type NutrientRow } from "@/domain/nutrition";
 import type { Nutrition } from "@/domain/recipe";
-import { SmilingPotIcon, ToneIcon } from "./icons";
+import { SmilingPotIcon } from "./icons";
+import { MainNutrientTabs } from "./MainNutrientTabs";
 import { BORDER, HEADING } from "./styles";
-
-/** 判定の札の色 */
-const CHIP_COLORS: Record<Tone, string> = {
-  good: "bg-leaf-soft text-leaf-deep",
-  warn: "bg-peach text-chili-deep",
-  neutral: "bg-oat text-oat-ink",
-};
-
-/** 棒の真ん中（目安）の下に出す言葉 */
-const MARK_TEXT: Record<NutrientKind, string> = {
-  more: "目安",
-  range: "ちょうどいい",
-  less: "ここまでに",
-};
 
 /** まとまりの区切り線 */
 const DIVIDER = "border-t-2 border-dashed border-crumb";
-
-/** 目安と比べる棒。真ん中が目安で、右の端が目安の 2 倍 */
-function NutrientBar({ kind, row }: { kind: NutrientKind; row: NutrientRow }) {
-  const { percent } = row;
-  const warn = row.verdict.tone === "warn";
-  return (
-    <div
-      aria-hidden="true"
-      className={`relative h-4 overflow-hidden rounded-[10px] bg-white ${BORDER}`}
-    >
-      {kind === "more" && (
-        <>
-          <div
-            className={`absolute inset-y-0 left-0 ${row.verdict.tone === "good" ? "bg-leaf" : "bg-mustard"}`}
-            style={{ width: `${percent}%` }}
-          />
-          <div
-            className="absolute inset-y-0 -ml-px w-0.5 bg-ink"
-            style={{ left: `${BAR_GUIDES.reference}%` }}
-          />
-        </>
-      )}
-      {kind === "range" && (
-        <>
-          <div
-            className="absolute inset-y-0 bg-leaf-pale"
-            style={{ left: `${BAR_GUIDES.near.left}%`, width: `${BAR_GUIDES.near.width}%` }}
-          />
-          <div
-            className={`absolute top-1/2 -mt-[7px] size-3.5 rounded-full ${BORDER} ${warn ? "bg-chili" : "bg-mustard"}`}
-            style={{ left: `calc(${percent}% - 7px)` }}
-          />
-        </>
-      )}
-      {kind === "less" && (
-        <>
-          <div
-            className="absolute inset-y-0 right-0 bg-[repeating-linear-gradient(-45deg,var(--color-peach)_0_6px,white_6px_12px)]"
-            style={{ left: `${BAR_GUIDES.reference}%` }}
-          />
-          <div
-            className={`absolute inset-y-0 left-0 border-r-2 border-ink ${warn ? "bg-chili" : "bg-leaf"}`}
-            style={{ width: `${percent}%` }}
-          />
-        </>
-      )}
-    </div>
-  );
-}
 
 /** 丸いメーターの箱の大きさと、輪の太さと半径。縁の黒い線は輪のすぐ外に引く */
 const RING_SIZE = 60;
@@ -155,8 +86,10 @@ function NutrientRing({ row }: { row: NutrientRow }) {
   );
 }
 
+type RingGroupView = Extract<NutrientGroupView, { chart: "ring" }>;
+
 /** まとまりの見出し */
-function GroupHeading({ group }: { group: NutrientGroupView }) {
+function GroupHeading({ group }: { group: RingGroupView }) {
   return (
     <div className="flex flex-col">
       <h3 className={`m-0 text-base ${HEADING}`}>{group.title}</h3>
@@ -166,7 +99,7 @@ function GroupHeading({ group }: { group: NutrientGroupView }) {
 }
 
 /** 丸いメーターを並べるまとまり */
-function NutrientRingGroup({ group }: { group: NutrientGroupView }) {
+function NutrientRingGroup({ group }: { group: RingGroupView }) {
   return (
     <div className={`flex flex-col gap-2.5 pt-3.5 ${DIVIDER}`}>
       <GroupHeading group={group} />
@@ -184,38 +117,6 @@ function NutrientRingGroup({ group }: { group: NutrientGroupView }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** 目安と比べる棒を並べるまとまり */
-function NutrientBarGroup({ group }: { group: NutrientGroupView }) {
-  return (
-    <div className={`flex flex-col gap-3 pt-3.5 ${DIVIDER}`}>
-      <GroupHeading group={group} />
-      {group.rows.map((row) => (
-        <div key={row.key} className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-bold">{row.label}</span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[13px] font-bold ${CHIP_COLORS[row.verdict.tone]}`}
-            >
-              <ToneIcon tone={row.verdict.tone} />
-              {row.verdict.label}
-            </span>
-          </div>
-          <NutrientBar kind={group.kind} row={row} />
-          <div aria-hidden="true" className="relative -mt-1 h-4">
-            <span
-              className="absolute top-0 -translate-x-1/2 text-[11px] font-bold whitespace-nowrap text-ink-soft"
-              style={{ left: `${BAR_GUIDES.reference}%` }}
-            >
-              {MARK_TEXT[group.kind]}
-            </span>
-          </div>
-          <span className="text-[13px] text-ink-soft">{row.detail}</span>
-        </div>
-      ))}
     </div>
   );
 }
@@ -270,7 +171,7 @@ export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
         group.chart === "ring" ? (
           <NutrientRingGroup key={group.title} group={group} />
         ) : (
-          <NutrientBarGroup key={group.title} group={group} />
+          <MainNutrientTabs key="gauge" rows={group.rows} />
         ),
       )}
       {nutrition.advice && <NutritionAdvice advice={nutrition.advice} />}
