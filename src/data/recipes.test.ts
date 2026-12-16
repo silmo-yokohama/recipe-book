@@ -44,8 +44,8 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     changes_from_source: [{ what: "砂糖を減らした", why: "甘さを控えめにするため" }],
     nutrition: null as Json,
     recipe_tags: [
-      { tags: { kind: "taste", name: "甘辛", sort_order: 30 } },
-      { tags: { kind: "cuisine", name: "和", sort_order: 10 } },
+      { tags: { kind: "taste" as const, name: "甘辛", sort_order: 30 } },
+      { tags: { kind: "cuisine" as const, name: "和", sort_order: 10 } },
     ],
     ...overrides,
   };
