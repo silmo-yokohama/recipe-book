@@ -41,6 +41,14 @@ export function CheckIcon(props: IconProps) {
   return <LineIcon {...props} d="M5 12.5l4.5 4.5L19 7.5" />;
 }
 
+export function FilterIcon({ size = 16, className }: IconProps) {
+  return <LineIcon size={size} className={className} d="M4 6h16M7 12h10M10 18h4" />;
+}
+
+export function CloseIcon({ size = 12, className }: IconProps) {
+  return <LineIcon size={size} className={className} strokeWidth={3} d="M6 6l12 12M18 6L6 18" />;
+}
+
 export function SearchIcon({ size = 20, className }: IconProps) {
   return (
     <svg

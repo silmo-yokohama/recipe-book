@@ -23,6 +23,7 @@ import {
 } from "@/domain/recipe";
 import { parseStepText } from "@/domain/steps";
 import { sanitizeSvg, SvgError } from "@/domain/svg";
+import { byTagOrder, type Tag } from "@/domain/tags";
 import type { Json, Tables } from "./database.types";
 import { requestSupabase, type Fetch } from "./supabase";
 
@@ -52,7 +53,7 @@ type RecipeRow = Pick<
   | "phases"
   | "changes_from_source"
   | "nutrition"
-> & { recipe_tags: { tags: Pick<Tables<"tags">, "name" | "sort_order"> }[] };
+> & { recipe_tags: { tags: Pick<Tables<"tags">, "kind" | "name" | "sort_order"> }[] };
 
 const UNIT_COLUMNS = "code,scalable,placement,amount_style,teaspoons";
 const PAIR_COLUMNS = "recipe_a,recipe_b,reason";
@@ -70,7 +71,7 @@ const RECIPE_COLUMNS = [
   "phases",
   "changes_from_source",
   "nutrition",
-  "recipe_tags(tags(name,sort_order))",
+  "recipe_tags(tags(kind,name,sort_order))",
 ].join(",");
 
 /** データが決まりに合わないときのエラー。どのレシピのどこかを名前に含める */
@@ -405,10 +406,10 @@ function toSourceUrl(value: string | null, recipeId: string): string | null {
 export function toRecipe(row: RecipeRow, units: ReadonlyMap<string, Unit>): Recipe {
   // データベースのカテゴリーが画面の表にないと、ここで型のエラーになる
   const category: Category = row.category;
+  // データベースのタグの種類が画面の表にないと、ここで型のエラーになる
   const tags = row.recipe_tags
-    .map(({ tags: tag }) => tag)
-    .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
-    .map((tag) => tag.name);
+    .map(({ tags: tag }): Tag => ({ kind: tag.kind, name: tag.name, sortOrder: tag.sort_order }))
+    .sort(byTagOrder);
 
   return {
     id: row.id,

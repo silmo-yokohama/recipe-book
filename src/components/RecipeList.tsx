@@ -6,6 +6,7 @@ import { loadViewCounts } from "@/data/views";
 import { recipeBadge } from "@/domain/badges";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
 import {
+  foodSuggestions,
   selectRecipes,
   SORT_ORDERS,
   type ListItem,
@@ -13,31 +14,73 @@ import {
   type ViewCounts,
   viewCountOf,
 } from "@/domain/list";
-import { SearchIcon, StarIcon } from "./icons";
+import { tagGroups } from "@/domain/tags";
+import { CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
 import { RecipeCard } from "./RecipeCard";
-import { BORDER, HEADING } from "./styles";
-import { ToggleChip } from "./ToggleChip";
+import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { TagSheet } from "./TagSheet";
+import { chipClass, ToggleChip } from "./ToggleChip";
+import { clearListEntry, useListEntry } from "./useListEntry";
 import { useOpenedAt } from "./useOpenedAt";
 
 /** よく見る順の閲覧数の読み込み。選ぶまでは読まない */
 type ViewCountsState =
-  { status: "idle" | "loading" | "failed" } | { status: "loaded"; counts: ViewCounts };
+  | { status: "idle" | "loading" | "failed" }
+  | { status: "loaded"; counts: ViewCounts };
 
 /** 一覧の上の札（お気に入り、カテゴリ）の形 */
 const CHIP_SHAPE = "h-10.5 rounded-[21px]";
 const CATEGORY_CHIP_SHAPE = `${CHIP_SHAPE} px-4`;
+/** 食材の候補の札の形 */
+const FOOD_CHIP_SHAPE = "h-9.5 rounded-[19px] px-3.5";
+/** 横に流れる札の並び */
+const RAIL = "-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
+
+/** 画面で変える絞り込み。書かなかったほうは今のまま */
+type FilterChange = { category?: Category | null; tags?: readonly string[] };
 
 export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [text, setText] = useState("");
-  const [category, setCategory] = useState<Category | null>(null);
+  // カテゴリーとタグは、画面で変えるまでは undefined で、住所の最初の絞り込みを使う
+  const [chosenCategory, setChosenCategory] = useState<Category | null>();
+  const [chosenTags, setChosenTags] = useState<readonly string[]>();
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sort, setSort] = useState<SortOrder>("new");
   const [viewCounts, setViewCounts] = useState<ViewCountsState>({ status: "idle" });
+  const [sheetOpen, setSheetOpen] = useState(false);
   const openedAt = useOpenedAt();
+  const { search, entry } = useListEntry();
+  // 住所の最初の絞り込みが変わったら（詳細のタグから開き直したなど）、画面で変えた絞り込みを捨てて住所に従う
+  const [appliedSearch, setAppliedSearch] = useState<string | null>(null);
+  if (search !== null && search !== appliedSearch) {
+    setAppliedSearch(search);
+    setChosenCategory(undefined);
+    setChosenTags(undefined);
+  }
 
+  const groups = tagGroups(items);
+  const knownTags = new Set(groups.flatMap((group) => group.names));
+  const category = chosenCategory === undefined ? (entry?.category ?? null) : chosenCategory;
+  // どのレシピにもないタグは、住所にあっても選んだことにしない
+  const tags = (chosenTags ?? entry?.tags ?? []).filter((tag) => knownTags.has(tag));
   const counts = viewCounts.status === "loaded" ? viewCounts.counts : undefined;
   const showViews = sort === "views" && counts !== undefined;
-  const shown = selectRecipes(items, { text, category, favoritesOnly, sort }, counts);
+  const shown = selectRecipes(items, { text, category, favoritesOnly, tags, sort }, counts);
+  const typed = text.trim();
+  const foods = foodSuggestions(items, typed);
+
+  /** 画面で絞り込みを変えたら、住所の最初の絞り込みから引き継いで、住所からは消す */
+  function changeFilter(change: FilterChange) {
+    setChosenCategory("category" in change ? change.category : category);
+    setChosenTags(change.tags ?? tags);
+    setAppliedSearch(clearListEntry());
+  }
+
+  function toggleTag(name: string) {
+    changeFilter({
+      tags: tags.includes(name) ? tags.filter((tag) => tag !== name) : [...tags, name],
+    });
+  }
 
   function changeSort(next: SortOrder) {
     setSort(next);
@@ -70,15 +113,36 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none"
           />
         </label>
-        <div
-          role="group"
-          aria-label="カテゴリー"
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]"
-        >
+        {foods.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <span className="text-[13px] font-bold text-muted" aria-hidden="true">
+              {typed ? `「${typed}」を含む食材` : "よく使う食材から"}
+            </span>
+            <div role="group" aria-label="食材の候補" className={RAIL}>
+              {foods.map(({ name, count }) => (
+                <ToggleChip
+                  key={name}
+                  pressed={typed === name}
+                  pressedColor="var(--color-mustard)"
+                  onClick={() => setText(typed === name ? "" : name)}
+                  shape={FOOD_CHIP_SHAPE}
+                  restShadow="shadow-pop-2"
+                >
+                  {name}
+                  <span className="font-medium text-muted">
+                    {count}
+                    <span className="sr-only">品</span>
+                  </span>
+                </ToggleChip>
+              ))}
+            </div>
+          </div>
+        )}
+        <div role="group" aria-label="カテゴリー" className={RAIL}>
           <ToggleChip
             pressed={category === null}
             pressedColor="var(--color-mustard)"
-            onClick={() => setCategory(null)}
+            onClick={() => changeFilter({ category: null })}
             shape={CATEGORY_CHIP_SHAPE}
           >
             すべて
@@ -88,7 +152,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
               key={id}
               pressed={category === id}
               pressedColor={categoryColor(id)}
-              onClick={() => setCategory(id)}
+              onClick={() => changeFilter({ category: id })}
               shape={CATEGORY_CHIP_SHAPE}
             >
               {label}
@@ -96,6 +160,25 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {groups.length > 0 && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen(true)}
+              className={chipClass(tags.length > 0, `${CHIP_SHAPE} px-3.5`, "shadow-pop-2")}
+              style={tags.length > 0 ? { backgroundColor: "var(--color-cream)" } : undefined}
+            >
+              <FilterIcon />
+              タグ
+              {tags.length > 0 && (
+                <>
+                  {` ${tags.length}`}
+                  <span className="sr-only">つ選択中</span>
+                </>
+              )}
+            </button>
+          )}
           <ToggleChip
             pressed={favoritesOnly}
             pressedColor="var(--color-cream)"
@@ -121,6 +204,29 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             </select>
           </label>
         </div>
+        {tags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {tags.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => toggleTag(name)}
+                aria-label={`${name}を外す`}
+                className={`flex h-8 items-center gap-1 rounded-2xl bg-cream pr-2.5 pl-3 text-[13px] font-bold text-ink ${BORDER} ${PRESSABLE}`}
+              >
+                {name}
+                <CloseIcon />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => changeFilter({ tags: [] })}
+              className="h-8 px-1.5 text-[13px] font-bold text-muted underline"
+            >
+              タグを外す
+            </button>
+          </div>
+        )}
         <p className="m-0 text-[13px] text-muted" aria-live="polite">
           {shown.length}品
           {sort === "views" && viewCounts.status === "failed" && "・閲覧数を読めませんでした"}
@@ -141,6 +247,15 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
           <p className="col-span-full my-6 text-center text-muted">合う料理がありません</p>
         )}
       </main>
+      <TagSheet
+        open={sheetOpen}
+        groups={groups}
+        picked={tags}
+        matchCount={shown.length}
+        onToggle={toggleTag}
+        onClear={() => changeFilter({ tags: [] })}
+        onClose={() => setSheetOpen(false)}
+      />
     </>
   );
 }
