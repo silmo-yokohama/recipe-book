@@ -77,66 +77,19 @@ function NutrientBar({ kind, row }: { kind: NutrientKind; row: NutrientRow }) {
   );
 }
 
-/** 栄養のはたらきを出す小さな窓。id は押す側の popoverTarget と合わせる */
-function NutrientEffect({
-  row,
-  id,
-  withDetail,
-}: {
-  row: NutrientRow;
-  id: string;
-  withDetail?: boolean;
-}) {
-  return (
-    <div
-      id={id}
-      popover="auto"
-      className={`m-auto w-[min(20rem,calc(100vw-2rem))] rounded-[18px] bg-white px-4 py-3.5 text-sm leading-[1.7] text-ink ${BORDER} backdrop:bg-ink/20`}
-    >
-      <p className="m-0 font-bold">{row.label}のはたらき</p>
-      {withDetail && (
-        <p className="m-0 text-xs text-ink-soft">
-          {row.detail}・{row.verdict.label}
-        </p>
-      )}
-      <p className="m-0 mt-1">{row.effect}</p>
-    </div>
-  );
-}
-
-/** 項目の名前。はたらきがあるものは、押すと小さな窓で出す */
-function NutrientName({ row }: { row: NutrientRow }) {
-  if (row.effect === null) return <span className="font-bold">{row.label}</span>;
-  const id = `nutrient-effect-${row.key}`;
-  return (
-    <>
-      <button
-        type="button"
-        popoverTarget={id}
-        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-bold"
-      >
-        {row.label}
-        <span
-          aria-hidden="true"
-          className={`inline-flex size-[18px] items-center justify-center rounded-full bg-cream-soft text-[11px] leading-none ${BORDER}`}
-        >
-          ?
-        </span>
-        <span className="sr-only">のはたらき</span>
-      </button>
-      <NutrientEffect row={row} id={id} />
-    </>
-  );
-}
-
-/** 丸いメーターの輪の半径と、ひと回りの長さ */
+/** 丸いメーターの箱の大きさと、輪の太さと半径。縁の黒い線は輪のすぐ外に引く */
+const RING_SIZE = 60;
+const RING_CENTER = RING_SIZE / 2;
+const RING_STROKE = 7;
 const RING_RADIUS = 24;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+const RING_EDGE_RADIUS = RING_RADIUS + RING_STROKE / 2;
 
 /** 丸いメーター 1 つ。輪がひと回りで目安。押すと、はたらきを小さな窓で出す */
 function NutrientRing({ row }: { row: NutrientRow }) {
   const { ring } = row;
   const id = `nutrient-effect-${row.key}`;
+  const circle = { cx: RING_CENTER, cy: RING_CENTER };
   return (
     <>
       <button
@@ -145,32 +98,36 @@ function NutrientRing({ row }: { row: NutrientRow }) {
         aria-label={`${row.label} ${ring.amount}、${row.verdict.label}。はたらきを見る`}
         className="flex cursor-pointer flex-col items-center gap-0.5 rounded-[14px] py-1.5 text-ink"
       >
-        <span className="relative size-[60px]">
+        <span className="relative" style={{ width: RING_SIZE, height: RING_SIZE }}>
           <svg
-            width="60"
-            height="60"
-            viewBox="0 0 60 60"
+            width={RING_SIZE}
+            height={RING_SIZE}
+            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
             aria-hidden="true"
             className="absolute inset-0"
           >
             <circle
-              cx="30"
-              cy="30"
+              {...circle}
               r={RING_RADIUS}
-              strokeWidth="7"
+              strokeWidth={RING_STROKE}
               className={`stroke-crumb ${ring.over ? "fill-leaf-soft" : "fill-white"}`}
             />
             <circle
-              cx="30"
-              cy="30"
+              {...circle}
               r={RING_RADIUS}
               fill="none"
-              strokeWidth="7"
+              strokeWidth={RING_STROKE}
               strokeDasharray={`${(ring.fraction * RING_LENGTH).toFixed(1)} ${RING_LENGTH.toFixed(1)}`}
-              transform="rotate(-90 30 30)"
+              transform={`rotate(-90 ${RING_CENTER} ${RING_CENTER})`}
               className={ring.enough ? "stroke-leaf" : "stroke-mustard"}
             />
-            <circle cx="30" cy="30" r="27.5" fill="none" strokeWidth="1.5" className="stroke-ink" />
+            <circle
+              {...circle}
+              r={RING_EDGE_RADIUS}
+              fill="none"
+              strokeWidth="1.5"
+              className="stroke-ink"
+            />
           </svg>
           <span
             aria-hidden="true"
@@ -183,7 +140,17 @@ function NutrientRing({ row }: { row: NutrientRow }) {
           {row.short}
         </span>
       </button>
-      <NutrientEffect row={row} id={id} withDetail />
+      <div
+        id={id}
+        popover="auto"
+        className={`m-auto w-[min(20rem,calc(100vw-2rem))] rounded-[18px] bg-white px-4 py-3.5 text-sm leading-[1.7] text-ink ${BORDER} backdrop:bg-ink/20`}
+      >
+        <p className="m-0 font-bold">{row.label}のはたらき</p>
+        <p className="m-0 text-xs text-ink-soft">
+          {row.detail}・{row.verdict.label}
+        </p>
+        <p className="m-0 mt-1">{row.effect}</p>
+      </div>
     </>
   );
 }
@@ -229,7 +196,7 @@ function NutrientBarGroup({ group }: { group: NutrientGroupView }) {
       {group.rows.map((row) => (
         <div key={row.key} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <NutrientName row={row} />
+            <span className="font-bold">{row.label}</span>
             <span
               className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[13px] font-bold ${CHIP_COLORS[row.verdict.tone]}`}
             >

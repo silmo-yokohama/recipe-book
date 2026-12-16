@@ -123,13 +123,15 @@ export const NUTRIENT_GROUPS = [
     note: "骨や血のもとになる。丸を押すと、はたらきが出る",
     keys: ["potassiumMg", "calciumMg", "magnesiumMg", "ironMg", "zincMg"],
   },
-] as const satisfies readonly {
-  kind: NutrientKind;
-  chart: NutrientChart;
+] as const satisfies readonly ({
   title: string;
   note: string;
   keys: readonly NutrientKey[];
-}[];
+} & (
+  | { kind: NutrientKind; chart: "bar" }
+  // 丸いメーターは輪が埋まるほどよい見せ方なので、多いほどよいまとまりにだけ使う
+  | { kind: "more"; chart: "ring" }
+))[];
 
 /** 名前を押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
 export const NUTRIENT_EFFECTS: Partial<Record<NutrientKey, string>> = {

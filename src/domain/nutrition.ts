@@ -17,14 +17,23 @@ export type Verdict = { label: string; tone: Tone };
 /** 目安のあたりとする範囲（目安の何倍か） */
 export const NEAR_REFERENCE = { low: 0.8, high: 1.2 } as const;
 
+/** 多いほどよい栄養が、目安に届いたか、目安より多いか */
+type MoreLevel = { enough: boolean; over: boolean };
+
+function moreLevel(ratio: number): MoreLevel {
+  return { enough: ratio >= NEAR_REFERENCE.low, over: ratio >= NEAR_REFERENCE.high };
+}
+
 /** 目安の何倍かから、ひとことの判定を決める */
 export function nutrientVerdict(kind: NutrientKind, ratio: number): Verdict {
   const high = ratio > NEAR_REFERENCE.high;
   const low = ratio < NEAR_REFERENCE.low;
   switch (kind) {
-    case "more":
-      if (ratio >= NEAR_REFERENCE.high) return { label: "たっぷり", tone: "good" };
-      return low ? { label: "少なめ", tone: "neutral" } : { label: "目安どおり", tone: "good" };
+    case "more": {
+      const { enough, over } = moreLevel(ratio);
+      if (over) return { label: "たっぷり", tone: "good" };
+      return enough ? { label: "目安どおり", tone: "good" } : { label: "少なめ", tone: "neutral" };
+    }
     case "range":
       if (high) return { label: "多め", tone: "warn" };
       return low ? { label: "少なめ", tone: "neutral" } : { label: "ちょうどいい", tone: "good" };
@@ -68,22 +77,26 @@ export function ratioText(ratio: number): string {
   return words.tenths === 0 ? "目安の1割未満" : `目安の約${words.tenths}割`;
 }
 
+/** 丸いメーターで「わずか」とする境目。目安の 1 割に届かなければ「わずか」 */
+const RING_SLIGHT_RATIO = 0.1;
+
 /** 丸いメーターの真ん中に出す短い言い方。「1.5倍」「目安」「6割」「わずか」 */
 export function ringAmountText(ratio: number): string {
+  if (ratio < RING_SLIGHT_RATIO) return "わずか";
   const words = ratioWords(ratio);
   if ("times" in words) return `${words.times}倍`;
   if ("near" in words) return "目安";
-  return words.tenths === 0 ? "わずか" : `${words.tenths}割`;
+  return `${words.tenths}割`;
 }
 
-/** 丸いメーターの見た目。輪がひと回りで目安 */
-export type RingView = {
+/**
+ * 丸いメーターの見た目。輪がひと回りで目安。
+ * enough（目安に届くと輪の色が変わる）と over（目安より多いと輪の中に色が付く）は、
+ * 多いほどよい栄養の判定と同じ決まりで決める
+ */
+export type RingView = MoreLevel & {
   /** 輪が埋まる割合（0〜1） */
   fraction: number;
-  /** 目安のあたりに届いたか。届くと輪の色が変わる */
-  enough: boolean;
-  /** 目安より多いか。多いと輪の中に色が付く */
-  over: boolean;
   /** 真ん中に出す短い言い方 */
   amount: string;
 };
@@ -91,8 +104,7 @@ export type RingView = {
 export function ringView(ratio: number): RingView {
   return {
     fraction: Math.min(Math.max(ratio, 0), 1),
-    enough: ratio >= NEAR_REFERENCE.low,
-    over: ratio >= NEAR_REFERENCE.high,
+    ...moreLevel(ratio),
     amount: ringAmountText(ratio),
   };
 }
@@ -108,7 +120,7 @@ export type NutrientRow = {
   ring: RingView;
   /** 量と、目安と比べた言い方。「26g（目安の約1.4倍）」 */
   detail: string;
-  /** 名前や丸を押すと出す、体の中でのはたらき。ないものは null */
+  /** 丸を押すと出す、体の中でのはたらき。ないものは null */
   effect: string | null;
 };
 

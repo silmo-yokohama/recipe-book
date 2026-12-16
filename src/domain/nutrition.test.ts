@@ -101,6 +101,9 @@ describe("ringAmountText", () => {
     [0.86, "目安"],
     [0.85, "9割"],
     [0.43, "4割"],
+    [0.1, "1割"],
+    [0.09, "わずか"],
+    [0.05, "わずか"],
     [0.04, "わずか"],
     [0, "わずか"],
   ])("目安の %s 倍は「%s」", (ratio, text) => {
@@ -115,6 +118,21 @@ describe("ringView", () => {
     expect(ringView(1.2)).toMatchObject({ fraction: 1, enough: true, over: true });
     expect(ringView(3)).toMatchObject({ fraction: 1, amount: "3倍" });
   });
+
+  it.each([0, 0.5, 0.79, 0.8, 1, 1.19, 1.2, 3])(
+    "目安の %s 倍の輪の色は、多いほどよい栄養の判定と合う",
+    (ratio) => {
+      const { enough, over } = ringView(ratio);
+      const verdict = nutrientVerdict("more", ratio).label;
+      expect([enough, over]).toEqual(
+        verdict === "たっぷり"
+          ? [true, true]
+          : verdict === "目安どおり"
+            ? [true, false]
+            : [false, false],
+      );
+    },
+  );
 });
 
 describe("nutrientGroups", () => {
