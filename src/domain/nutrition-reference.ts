@@ -30,75 +30,137 @@ function gramsFromEnergyShare(percent: number, kcalPerGram: number): number {
 }
 
 /**
- * 項目ごとの名前、単位、1 食の目安。
+ * 項目ごとの名前、読み方、単位、1 食の目安。
  * 日本人の食事摂取基準（2025 年版）の 30〜49 歳、身体活動レベル「ふつう」の値から出す
  */
 export const NUTRIENTS = {
-  energyKcal: { label: "エネルギー", unit: "kcal", perMeal: DAILY_ENERGY_KCAL / MEALS_PER_DAY },
-  proteinG: { label: "たんぱく質", unit: "g", perMeal: perMeal(65, 50) },
+  energyKcal: {
+    label: "エネルギー",
+    kind: "range",
+    unit: "kcal",
+    perMeal: DAILY_ENERGY_KCAL / MEALS_PER_DAY,
+  },
+  proteinG: { label: "たんぱく質", kind: "more", unit: "g", perMeal: perMeal(65, 50) },
   // 目標量 20〜30% の真ん中
-  fatG: { label: "脂質", unit: "g", perMeal: gramsFromEnergyShare(25, 9) },
+  fatG: { label: "脂質", kind: "range", unit: "g", perMeal: gramsFromEnergyShare(25, 9) },
   // 目標量 50〜65% の真ん中
-  carbohydrateG: { label: "炭水化物", unit: "g", perMeal: gramsFromEnergyShare(57.5, 4) },
-  fiberG: { label: "食物繊維", unit: "g", perMeal: perMeal(22, 18) },
-  saltG: { label: "食塩", unit: "g", perMeal: perMeal(7.5, 6.5) },
+  carbohydrateG: {
+    label: "炭水化物",
+    kind: "range",
+    unit: "g",
+    perMeal: gramsFromEnergyShare(57.5, 4),
+  },
+  fiberG: { label: "食物繊維", kind: "more", unit: "g", perMeal: perMeal(22, 18) },
+  saltG: { label: "食塩", kind: "less", unit: "g", perMeal: perMeal(7.5, 6.5) },
   // ビタミンとミネラルは、推奨量があれば推奨量、なければ目安量から出す。short は丸いメーターの下に出す短い名前
-  vitaminAUg: { label: "ビタミンA", short: "A", unit: "µg", perMeal: perMeal(900, 700) },
-  vitaminDUg: { label: "ビタミンD", short: "D", unit: "µg", perMeal: perMeal(9, 9) },
-  vitaminEMg: { label: "ビタミンE", short: "E", unit: "mg", perMeal: perMeal(6.5, 6) },
-  vitaminKUg: { label: "ビタミンK", short: "K", unit: "µg", perMeal: perMeal(150, 150) },
-  vitaminB1Mg: { label: "ビタミンB1", short: "B1", unit: "mg", perMeal: perMeal(1.2, 0.9) },
-  vitaminB2Mg: { label: "ビタミンB2", short: "B2", unit: "mg", perMeal: perMeal(1.7, 1.2) },
+  vitaminAUg: {
+    label: "ビタミンA",
+    short: "A",
+    kind: "more",
+    unit: "µg",
+    perMeal: perMeal(900, 700),
+  },
+  vitaminDUg: { label: "ビタミンD", short: "D", kind: "more", unit: "µg", perMeal: perMeal(9, 9) },
+  vitaminEMg: {
+    label: "ビタミンE",
+    short: "E",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(6.5, 6),
+  },
+  vitaminKUg: {
+    label: "ビタミンK",
+    short: "K",
+    kind: "more",
+    unit: "µg",
+    perMeal: perMeal(150, 150),
+  },
+  vitaminB1Mg: {
+    label: "ビタミンB1",
+    short: "B1",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(1.2, 0.9),
+  },
+  vitaminB2Mg: {
+    label: "ビタミンB2",
+    short: "B2",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(1.7, 1.2),
+  },
   // ナイアシン当量（mgNE）
-  niacinMg: { label: "ナイアシン", short: "ナイアシン", unit: "mg", perMeal: perMeal(16, 12) },
-  vitaminB6Mg: { label: "ビタミンB6", short: "B6", unit: "mg", perMeal: perMeal(1.5, 1.2) },
-  vitaminB12Ug: { label: "ビタミンB12", short: "B12", unit: "µg", perMeal: perMeal(4, 4) },
-  folateUg: { label: "葉酸", short: "葉酸", unit: "µg", perMeal: perMeal(240, 240) },
-  vitaminCMg: { label: "ビタミンC", short: "C", unit: "mg", perMeal: perMeal(100, 100) },
-  potassiumMg: { label: "カリウム", short: "カリウム", unit: "mg", perMeal: perMeal(2500, 2000) },
-  calciumMg: { label: "カルシウム", short: "カルシウム", unit: "mg", perMeal: perMeal(750, 650) },
+  niacinMg: {
+    label: "ナイアシン",
+    short: "ナイアシン",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(16, 12),
+  },
+  vitaminB6Mg: {
+    label: "ビタミンB6",
+    short: "B6",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(1.5, 1.2),
+  },
+  vitaminB12Ug: {
+    label: "ビタミンB12",
+    short: "B12",
+    kind: "more",
+    unit: "µg",
+    perMeal: perMeal(4, 4),
+  },
+  folateUg: { label: "葉酸", short: "葉酸", kind: "more", unit: "µg", perMeal: perMeal(240, 240) },
+  vitaminCMg: {
+    label: "ビタミンC",
+    short: "C",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(100, 100),
+  },
+  potassiumMg: {
+    label: "カリウム",
+    short: "カリウム",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(2500, 2000),
+  },
+  calciumMg: {
+    label: "カルシウム",
+    short: "カルシウム",
+    kind: "more",
+    unit: "mg",
+    perMeal: perMeal(750, 650),
+  },
   magnesiumMg: {
     label: "マグネシウム",
     short: "マグネシウム",
+    kind: "more",
     unit: "mg",
     perMeal: perMeal(380, 290),
   },
   // 女性は月経ありの値
-  ironMg: { label: "鉄", short: "鉄", unit: "mg", perMeal: perMeal(7.5, 10.5) },
-  zincMg: { label: "亜鉛", short: "亜鉛", unit: "mg", perMeal: perMeal(9.5, 8) },
+  ironMg: { label: "鉄", short: "鉄", kind: "more", unit: "mg", perMeal: perMeal(7.5, 10.5) },
+  zincMg: { label: "亜鉛", short: "亜鉛", kind: "more", unit: "mg", perMeal: perMeal(9.5, 8) },
 } as const satisfies Record<
   NutrientKey,
-  { label: string; short?: string; unit: string; perMeal: number }
+  { label: string; short?: string; kind: NutrientKind; unit: string; perMeal: number }
 >;
 
-/** まとまりの出し方。bar は目安と比べる棒、ring は目安でひと回りする丸いメーター */
-export type NutrientChart = "bar" | "ring";
+/**
+ * まとまりの出し方。
+ * gauge は半円のメーターとレーダーをタブで切り替える見せ方、ring は目安でひと回りする丸いメーター
+ */
+export type NutrientChart = "gauge" | "ring";
 
-/** グラフに出す 5 つのまとまり。並びは画面の順 */
+/** グラフに出す 3 つのまとまり。並びは画面の順。メーターとレーダーのまとまりには見出しを付けない */
 export const NUTRIENT_GROUPS = [
   {
-    kind: "more",
-    chart: "bar",
-    title: "しっかり摂りたい",
-    note: "目安を超えるほどうれしい栄養",
-    keys: ["proteinG", "fiberG"],
+    chart: "gauge",
+    keys: ["energyKcal", "proteinG", "fatG", "carbohydrateG", "fiberG", "saltG"],
   },
   {
-    kind: "range",
-    chart: "bar",
-    title: "ちょうどよく",
-    note: "多すぎても少なすぎてもいまいち",
-    keys: ["energyKcal", "fatG", "carbohydrateG"],
-  },
-  {
-    kind: "less",
-    chart: "bar",
-    title: "控えめにしたい",
-    note: "目安より少ないほど安心",
-    keys: ["saltG"],
-  },
-  {
-    kind: "more",
     chart: "ring",
     title: "ビタミン",
     note: "体の調子を整える。丸を押すと、はたらきが出る",
@@ -117,21 +179,16 @@ export const NUTRIENT_GROUPS = [
     ],
   },
   {
-    kind: "more",
     chart: "ring",
     title: "ミネラル",
     note: "骨や血のもとになる。丸を押すと、はたらきが出る",
     keys: ["potassiumMg", "calciumMg", "magnesiumMg", "ironMg", "zincMg"],
   },
-] as const satisfies readonly ({
-  title: string;
-  note: string;
-  keys: readonly NutrientKey[];
-} & (
-  | { kind: NutrientKind; chart: "bar" }
-  // 丸いメーターは輪が埋まるほどよい見せ方なので、多いほどよいまとまりにだけ使う
-  | { kind: "more"; chart: "ring" }
-))[];
+] as const satisfies readonly (
+  | { chart: "gauge"; keys: readonly NutrientKey[] }
+  // 丸いメーターは輪が埋まるほどよい見せ方なので、多いほどよい（kind が more の）項目にだけ使う
+  | { chart: "ring"; title: string; note: string; keys: readonly NutrientKey[] }
+)[];
 
 /** 丸いメーターを押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
 export const NUTRIENT_EFFECTS: Partial<Record<NutrientKey, string>> = {
