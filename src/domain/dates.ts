@@ -1,5 +1,6 @@
 // 仕様: docs/specs/screens.md#料理の詳細
 // 仕様: docs/specs/screens.md#レシピ
+// 仕様: docs/specs/screens.md#トップ
 // 画面に出す日付。サーバーと端末で日付がずれないよう、日本時間で決める。
 import { wasEdited } from "./badges";
 import type { Recipe } from "./recipe";
@@ -14,15 +15,20 @@ const FULL_DATE = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-const MONTH_DAY = new Intl.DateTimeFormat("ja-JP", {
+const HOUR = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
-  month: "numeric",
-  day: "numeric",
+  hour: "numeric",
+  hourCycle: "h23",
 });
+
+/** 時刻の、日本時間での時（0〜23） */
+export function tokyoHour(date: Date): number {
+  return Number(HOUR.format(date));
+}
 
 /** 日時（ISO 8601）を「12/8」の形にする */
 export function formatMonthDay(isoDateTime: string): string {
-  return MONTH_DAY.format(new Date(isoDateTime));
+  return formatShortDate(tokyoDate(isoDateTime));
 }
 
 /** 日付だけの形（YYYY-MM-DD）。データベースの date の列と同じ */
@@ -38,11 +44,29 @@ export function tokyoDate(isoDateTime: string): string {
   return FULL_DATE.format(new Date(isoDateTime));
 }
 
-/** 「2026-12-08」を「2026.12.8」の形にする */
-export function formatDotDate(date: string): string {
+/** 日付（YYYY-MM-DD）の年、月、日。形が違えば止める */
+function dateParts(date: string): [string, number, number] {
   const match = ISO_DATE.exec(date);
   if (!match) throw new Error(`日付の形が違う: ${date}`);
-  return `${match[1]}.${Number(match[2])}.${Number(match[3])}`;
+  return [match[1], Number(match[2]), Number(match[3])];
+}
+
+/** 「2026-12-08」を「12/8」の形にする */
+export function formatShortDate(date: string): string {
+  const [, month, day] = dateParts(date);
+  return `${month}/${day}`;
+}
+
+/** 日時（ISO 8601）を、日本時間の「12月8日」の形にする */
+export function formatJapaneseMonthDay(isoDateTime: string): string {
+  const [, month, day] = dateParts(tokyoDate(isoDateTime));
+  return `${month}月${day}日`;
+}
+
+/** 「2026-12-08」を「2026.12.8」の形にする */
+export function formatDotDate(date: string): string {
+  const [year, month, day] = dateParts(date);
+  return `${year}.${month}.${day}`;
 }
 
 /** 料理の詳細に出す日付。中身を変えていれば「12/8 更新」、登録したままなら「12/8 登録」 */

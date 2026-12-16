@@ -1,11 +1,18 @@
-// 仕様: docs/specs/screens.md#一覧
-import { RecipeList } from "@/components/RecipeList";
+// 仕様: docs/specs/screens.md#トップ
+import { TopPage } from "@/components/TopPage";
 import { getAllRecipes } from "@/data/catalog";
 import { toListItem } from "@/domain/list";
+import { lastUpdated, updateLog } from "@/domain/top";
 
 export const ensureStatic = "navigation";
 
-export default async function ListPage() {
+export default async function HomePage() {
   const recipes = await getAllRecipes();
-  return <RecipeList items={recipes.map(toListItem)} />;
+  return (
+    <TopPage
+      items={recipes.map(toListItem)}
+      log={updateLog(recipes)}
+      lastUpdated={lastUpdated(recipes)}
+    />
+  );
 }

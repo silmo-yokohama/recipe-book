@@ -1,4 +1,5 @@
 // 仕様: docs/specs/screens.md#一覧
+// 仕様: docs/specs/screens.md#トップ
 import Link from "next/link";
 import type { Badge } from "@/domain/badges";
 import { categoryInfo } from "@/domain/categories";
@@ -13,12 +14,13 @@ const BADGES: Record<Badge, { label: string; className: string }> = {
   updated: { label: "更新", className: "bg-blueberry" },
 };
 
-/** 一覧のカード */
+/** 一覧とトップのカード */
 export function RecipeCard({
   item,
   badge,
   tilt,
   viewCount,
+  note,
 }: {
   item: ListItem;
   badge: Badge | null;
@@ -26,6 +28,8 @@ export function RecipeCard({
   tilt: "left" | "right";
   /** よく見る順のときだけ出す閲覧数 */
   viewCount: number | null;
+  /** タグの代わりに出す一言（トップの「12月11日に登録」など）。なければタグを出す */
+  note?: string;
 }) {
   return (
     <Link
@@ -51,13 +55,20 @@ export function RecipeCard({
       <div className="flex flex-col gap-1 px-3 pt-2.5 pb-3">
         <span className="text-xs font-bold text-muted">{categoryInfo(item.category).label}</span>
         <span className="text-sm leading-[1.45] font-bold">{item.title}</span>
-        <div className="mt-0.5 flex flex-wrap gap-1">
-          {cardTags(item.tags).map((tag) => (
-            <span key={tag} className="rounded-full bg-oat px-2 py-[5px] text-[11px] leading-none">
-              {tag}
-            </span>
-          ))}
-        </div>
+        {note === undefined ? (
+          <div className="mt-0.5 flex flex-wrap gap-1">
+            {cardTags(item.tags).map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-oat px-2 py-[5px] text-[11px] leading-none"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-xs text-muted">{note}</span>
+        )}
         {viewCount !== null && (
           <span className="text-xs font-bold text-blueberry">{viewCount}回見た</span>
         )}

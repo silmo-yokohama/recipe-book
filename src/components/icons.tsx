@@ -41,6 +41,30 @@ export function CheckIcon(props: IconProps) {
   return <LineIcon {...props} d="M5 12.5l4.5 4.5L19 7.5" />;
 }
 
+export function ShuffleIcon(props: IconProps) {
+  return (
+    <LineIcon {...props} d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" />
+  );
+}
+
+/** サイトの印のおわん */
+export function LogoIcon({ size = 30 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 44 44"
+      strokeWidth={2.5}
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="fill-mustard stroke-ink"
+    >
+      <path d="M6 20h32a16 14 0 0 1-32 0z" />
+      <path d="M18 34h8v4h-8z" />
+    </svg>
+  );
+}
+
 export function FilterIcon({ size = 16, className }: IconProps) {
   return <LineIcon size={size} className={className} d="M4 6h16M7 12h10M10 18h4" />;
 }
@@ -118,8 +142,16 @@ export function CategoryIcon({
   );
 }
 
-/** 鍋のキャラクター。顔だけを変えて使う */
-function PotIcon({ size, children }: { size: number; children: React.ReactNode }) {
+/** 鍋のキャラクター。顔だけを変えて使う。strokeWidth は 120 四方の絵の中の太さ */
+function PotIcon({
+  size,
+  strokeWidth = 5,
+  children,
+}: {
+  size: number;
+  strokeWidth?: number;
+  children: React.ReactNode;
+}) {
   return (
     <svg
       width={size}
@@ -127,7 +159,7 @@ function PotIcon({ size, children }: { size: number; children: React.ReactNode }
       viewBox="0 0 120 120"
       aria-hidden="true"
       className="shrink-0 stroke-ink"
-      strokeWidth={5}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -155,6 +187,21 @@ export function SmilingPotIcon({ size = 44 }: { size?: number }) {
       <circle cx="48" cy="66" r="5" className="fill-ink" stroke="none" />
       <circle cx="72" cy="66" r="5" className="fill-ink" stroke="none" />
       <path d="M52 78q8 7 16 0" fill="none" />
+    </PotIcon>
+  );
+}
+
+/** 湯気の立つ鍋。トップの上に大きく出す。湯気は動きを減らす設定の端末では動かさない */
+export function SteamingPotIcon({ size = 118 }: { size?: number }) {
+  const steam = "fill-none motion-safe:animate-steam [transform-box:fill-box] origin-bottom";
+  return (
+    <PotIcon size={size} strokeWidth={3}>
+      <path d="M48 30c-6-8 6-12 0-20" className={steam} />
+      <path d="M62 28c-6-8 6-12 0-20" className={`${steam} [animation-delay:0.8s]`} />
+      <path d="M76 30c-6-8 6-12 0-20" className={`${steam} [animation-delay:1.6s]`} />
+      <circle cx="48" cy="66" r="3.5" className="fill-ink" stroke="none" />
+      <circle cx="72" cy="66" r="3.5" className="fill-ink" stroke="none" />
+      <path d="M54 76q6 6 12 0" fill="none" />
     </PotIcon>
   );
 }

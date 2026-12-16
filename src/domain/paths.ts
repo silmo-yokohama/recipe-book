@@ -2,7 +2,11 @@
 // ページの住所。リンクを書く場所はどこもここを使う。
 import { isCategory, type Category } from "./categories";
 
-export const LIST_PATH = "/";
+/** トップ */
+export const TOP_PATH = "/";
+
+/** 一覧。料理の詳細とレシピは、この下に料理の ID を付けた住所 */
+export const LIST_PATH = "/dishes";
 
 /** 一覧を開いたときに最初からかける絞り込み。住所の ?category= と ?tag= で渡す */
 export type ListEntry = {
@@ -35,10 +39,34 @@ export function parseListEntry(search: string): ListEntry {
 
 /** 料理の詳細の住所 */
 export function recipeDetailPath(id: string): string {
-  return `/recipes/${encodeURIComponent(id)}`;
+  return `${LIST_PATH}/${encodeURIComponent(id)}`;
 }
 
 /** レシピ（材料と作り方）の住所 */
 export function recipeStepsPath(id: string): string {
   return `${recipeDetailPath(id)}/recipe`;
+}
+
+/** 前の住所から今の住所へ移す決まり。next.config.ts の redirects に渡す形 */
+export type PathRedirect = {
+  source: string;
+  destination: string;
+  permanent: boolean;
+  has?: { type: "query"; key: string }[];
+};
+
+/**
+ * 前の住所を今の住所へ移す。料理の詳細とレシピは /recipes/… にあり、一覧は / に絞り込みを付けて開いていた。
+ * 住所の ? 以降は、移した先へそのまま付く
+ */
+export function oldPathRedirects(): PathRedirect[] {
+  return [
+    { source: "/recipes/:path*", destination: `${LIST_PATH}/:path*`, permanent: true },
+    ...[CATEGORY_PARAM, TAG_PARAM].map((key) => ({
+      source: TOP_PATH,
+      has: [{ type: "query" as const, key }],
+      destination: LIST_PATH,
+      permanent: true,
+    })),
+  ];
 }

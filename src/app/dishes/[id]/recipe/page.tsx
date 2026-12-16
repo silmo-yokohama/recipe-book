@@ -14,12 +14,12 @@ export const generateStaticParams = recipeIdParams;
 
 export async function generateMetadata({
   params,
-}: PageProps<"/recipes/[id]/recipe">): Promise<Metadata> {
+}: PageProps<"/dishes/[id]/recipe">): Promise<Metadata> {
   const recipe = await getRecipe((await params).id);
   return { title: recipe && `${recipe.title}の作り方` };
 }
 
-export default async function RecipePage({ params }: PageProps<"/recipes/[id]/recipe">) {
+export default async function RecipePage({ params }: PageProps<"/dishes/[id]/recipe">) {
   const recipe = await getRecipe((await params).id);
   if (!recipe) notFound();
   return (

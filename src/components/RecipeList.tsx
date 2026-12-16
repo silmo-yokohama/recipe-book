@@ -1,6 +1,7 @@
 "use client";
 // 仕様: docs/specs/screens.md#一覧
 // 一覧の画面。検索、絞り込み、並び替えは、書き出したレシピをもとに画面の中で行う。
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadViewCounts } from "@/data/views";
 import { recipeBadge } from "@/domain/badges";
@@ -14,8 +15,9 @@ import {
   type ViewCounts,
   viewCountOf,
 } from "@/domain/list";
+import { TOP_PATH } from "@/domain/paths";
 import { knownTags, tagGroups } from "@/domain/tags";
-import { CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
+import { BackIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
 import { RecipeCard } from "./RecipeCard";
 import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
@@ -83,7 +85,14 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
 
   return (
     <>
-      <header className="flex h-15 items-center px-5">
+      <header className="flex h-15 items-center gap-1 px-3">
+        <Link
+          href={TOP_PATH}
+          aria-label="トップへ"
+          className="flex size-11 items-center justify-center"
+        >
+          <BackIcon />
+        </Link>
         <h1 className={`m-0 text-[21px] ${HEADING}`}>レシピをさがす</h1>
       </header>
       <div className="flex flex-col gap-3.5 px-4">

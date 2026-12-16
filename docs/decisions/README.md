@@ -42,6 +42,7 @@
 | [0032](spec/0032-change-history-only-recipe.md)      | 変更履歴には、作り方を変えたときだけ残す                                  | 決定             | [変更履歴](../specs/data.md#変更履歴)                             |
 | [0033](spec/0033-nutrition-advice-by-ai.md)          | 足りない栄養を補うひとことは、AI が登録のときに書く                       | 決定             | [補うひとことの書き方](../specs/overview.md#補うひとことの書き方) |
 | [0034](spec/0034-tag-sheet-and-food-chips.md)        | タグは下から出る画面で選び、食材の候補は検索の欄の下に並べる              | 決定             | [一覧](../specs/screens.md#一覧)                                  |
+| [0035](spec/0035-top-page-and-dishes-paths.md)       | トップ画面を / に置き、料理の画面は /dishes の下に移す                    | 決定             | [トップ](../specs/screens.md#トップ)                              |
 
 ### 技術（`tech/`）
 
