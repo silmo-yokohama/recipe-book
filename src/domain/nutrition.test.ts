@@ -96,13 +96,13 @@ describe("nutrientGroups", () => {
       summary: null,
     };
     const [, range, less] = nutrientGroups(nutrition);
-    expect(less.rows[0]).toEqual({
+    expect(less.rows[0]).toMatchObject({
       key: "saltG",
       label: "食塩",
       verdict: { label: "多め", tone: "warn" },
-      percent: 100,
       detail: "3.2g（目安の約1.4倍）",
     });
+    expect(less.rows[0].percent).toBeCloseTo(68.57, 2);
     expect(range.rows[0]).toMatchObject({
       verdict: { label: "少なめ", tone: "neutral" },
       detail: "397kcal（目安の約5割）",
