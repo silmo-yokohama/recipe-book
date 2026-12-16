@@ -1,5 +1,6 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 import {
+  BAR_GUIDES,
   nutrientGroups,
   richMicronutrients,
   type NutrientGroupView,
@@ -43,12 +44,18 @@ function NutrientBar({ kind, row }: { kind: NutrientKind; row: NutrientRow }) {
             className={`absolute inset-y-0 left-0 ${row.verdict.tone === "good" ? "bg-leaf" : "bg-mustard"}`}
             style={{ width: `${percent}%` }}
           />
-          <div className="absolute inset-y-0 left-[calc(50%-1px)] w-0.5 bg-ink" />
+          <div
+            className="absolute inset-y-0 -ml-px w-0.5 bg-ink"
+            style={{ left: `${BAR_GUIDES.reference}%` }}
+          />
         </>
       )}
       {kind === "range" && (
         <>
-          <div className="absolute inset-y-0 left-[40%] w-[20%] bg-leaf-pale" />
+          <div
+            className="absolute inset-y-0 bg-leaf-pale"
+            style={{ left: `${BAR_GUIDES.near.left}%`, width: `${BAR_GUIDES.near.width}%` }}
+          />
           <div
             className={`absolute top-1/2 -mt-[7px] size-3.5 rounded-full ${BORDER} ${warn ? "bg-chili" : "bg-mustard"}`}
             style={{ left: `calc(${percent}% - 7px)` }}
@@ -57,7 +64,10 @@ function NutrientBar({ kind, row }: { kind: NutrientKind; row: NutrientRow }) {
       )}
       {kind === "less" && (
         <>
-          <div className="absolute inset-y-0 right-0 left-1/2 bg-[repeating-linear-gradient(-45deg,var(--color-peach)_0_6px,white_6px_12px)]" />
+          <div
+            className="absolute inset-y-0 right-0 bg-[repeating-linear-gradient(-45deg,var(--color-peach)_0_6px,white_6px_12px)]"
+            style={{ left: `${BAR_GUIDES.reference}%` }}
+          />
           <div
             className={`absolute inset-y-0 left-0 border-r-2 border-ink ${warn ? "bg-chili" : "bg-leaf"}`}
             style={{ width: `${percent}%` }}
@@ -88,7 +98,10 @@ function NutrientGroup({ group }: { group: NutrientGroupView }) {
           </div>
           <NutrientBar kind={group.kind} row={row} />
           <div aria-hidden="true" className="relative -mt-1 h-4">
-            <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[11px] font-bold whitespace-nowrap text-ink-soft">
+            <span
+              className="absolute top-0 -translate-x-1/2 text-[11px] font-bold whitespace-nowrap text-ink-soft"
+              style={{ left: `${BAR_GUIDES.reference}%` }}
+            >
               {MARK_TEXT[group.kind]}
             </span>
           </div>

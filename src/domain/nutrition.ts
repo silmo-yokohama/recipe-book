@@ -13,13 +13,16 @@ export type Tone = "good" | "warn" | "neutral";
 
 export type Verdict = { label: string; tone: Tone };
 
-/** 目安の何倍かから、ひとことの判定を決める。目安の 0.8〜1.2 倍を目安のあたりとする */
+/** 目安のあたりとする範囲（目安の何倍か） */
+export const NEAR_REFERENCE = { low: 0.8, high: 1.2 } as const;
+
+/** 目安の何倍かから、ひとことの判定を決める */
 export function nutrientVerdict(kind: NutrientKind, ratio: number): Verdict {
-  const high = ratio > 1.2;
-  const low = ratio < 0.8;
+  const high = ratio > NEAR_REFERENCE.high;
+  const low = ratio < NEAR_REFERENCE.low;
   switch (kind) {
     case "more":
-      if (ratio >= 1.2) return { label: "たっぷり", tone: "good" };
+      if (ratio >= NEAR_REFERENCE.high) return { label: "たっぷり", tone: "good" };
       return low ? { label: "少なめ", tone: "neutral" } : { label: "目安どおり", tone: "good" };
     case "range":
       if (high) return { label: "多め", tone: "warn" };
@@ -30,10 +33,22 @@ export function nutrientVerdict(kind: NutrientKind, ratio: number): Verdict {
   }
 }
 
+/** 棒の右の端が目安の何倍か */
+const BAR_MAX_RATIO = 2;
+
 /** グラフの棒での位置（%）。目安がちょうど真ん中に来て、目安の 2 倍で右の端に届く */
 export function barPercent(ratio: number): number {
-  return Math.min(Math.max(ratio, 0), 2) * 50;
+  return (Math.min(Math.max(ratio, 0), BAR_MAX_RATIO) / BAR_MAX_RATIO) * 100;
 }
+
+/** 棒の上の目安の位置（%）と、目安のあたりの帯の位置と幅（%） */
+export const BAR_GUIDES = {
+  reference: barPercent(1),
+  near: {
+    left: barPercent(NEAR_REFERENCE.low),
+    width: barPercent(NEAR_REFERENCE.high) - barPercent(NEAR_REFERENCE.low),
+  },
+} as const;
 
 /** 目安と比べた言い方。「目安の約1.5倍」「ほぼ目安どおり」「目安の約6割」 */
 export function ratioText(ratio: number): string {

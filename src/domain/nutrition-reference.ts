@@ -8,17 +8,25 @@ import type { NutrientKey } from "./recipe";
  */
 export type NutrientKind = "more" | "range" | "less";
 
-/** 1 日の量を 1 食分にする。男女の平均を 3 で割る */
-function perMeal(men: number, women: number): number {
-  return (men + women) / 2 / 3;
+/** 1 日の食事の回数。1 日の量をこれで割って 1 食分にする */
+const MEALS_PER_DAY = 3;
+
+/** 男女の平均 */
+function average(men: number, women: number): number {
+  return (men + women) / 2;
 }
 
-/** 1 日のエネルギーの目安（kcal）。脂質と炭水化物の目安をここから出す */
-const DAILY_ENERGY_KCAL = (2750 + 2050) / 2;
+/** 1 日の量を 1 食分にする。男女の平均を 1 日の食事の回数で割る */
+function perMeal(men: number, women: number): number {
+  return average(men, women) / MEALS_PER_DAY;
+}
+
+/** 1 日のエネルギーの目安（kcal）。エネルギー、脂質、炭水化物の目安をここから出す */
+const DAILY_ENERGY_KCAL = average(2750, 2050);
 
 /** エネルギーの割合（%）から、1 食で摂る重さ（g）を出す。1g あたりのエネルギーは脂質 9kcal、炭水化物 4kcal */
 function gramsFromEnergyShare(percent: number, kcalPerGram: number): number {
-  return (DAILY_ENERGY_KCAL * percent) / 100 / kcalPerGram / 3;
+  return (DAILY_ENERGY_KCAL * percent) / 100 / kcalPerGram / MEALS_PER_DAY;
 }
 
 /**
@@ -26,7 +34,7 @@ function gramsFromEnergyShare(percent: number, kcalPerGram: number): number {
  * 日本人の食事摂取基準（2025 年版）の 30〜49 歳、身体活動レベル「ふつう」の値から出す
  */
 export const NUTRIENTS = {
-  energyKcal: { label: "エネルギー", unit: "kcal", perMeal: perMeal(2750, 2050) },
+  energyKcal: { label: "エネルギー", unit: "kcal", perMeal: DAILY_ENERGY_KCAL / MEALS_PER_DAY },
   proteinG: { label: "たんぱく質", unit: "g", perMeal: perMeal(65, 50) },
   // 目標量 20〜30% の真ん中
   fatG: { label: "脂質", unit: "g", perMeal: gramsFromEnergyShare(25, 9) },

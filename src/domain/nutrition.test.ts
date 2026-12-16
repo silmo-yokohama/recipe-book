@@ -1,6 +1,7 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 import { describe, expect, it } from "vitest";
 import {
+  BAR_GUIDES,
   barPercent,
   nutrientGroups,
   nutrientVerdict,
@@ -62,6 +63,14 @@ describe("barPercent", () => {
 
   it("2 倍を超えても端で止める", () => {
     expect(barPercent(3.5)).toBe(100);
+  });
+});
+
+describe("BAR_GUIDES", () => {
+  it("目安の線は真ん中、目安のあたりの帯は 0.8〜1.2 倍の位置に置く", () => {
+    expect(BAR_GUIDES.reference).toBe(50);
+    expect(BAR_GUIDES.near.left).toBeCloseTo(40, 10);
+    expect(BAR_GUIDES.near.width).toBeCloseTo(20, 10);
   });
 });
 
