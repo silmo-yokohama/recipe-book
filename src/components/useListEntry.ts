@@ -40,6 +40,6 @@ export function useListEntry(): { search: string | null; entry: ListEntry | null
  */
 export function clearListEntry(): void {
   if (window.location.search === "") return;
-  window.history.replaceState(window.history.state, "", window.location.pathname);
+  window.history.replaceState(null, "", window.location.pathname);
   window.dispatchEvent(new Event(CLEARED));
 }
