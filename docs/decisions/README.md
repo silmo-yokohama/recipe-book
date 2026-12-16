@@ -19,6 +19,7 @@
 - 一覧の「状態」は、記録の先頭の `状態` と同じ文字にする
 - 置き場所、先頭の書き方、番号、`状態` と `変えた記録` の両側のつながり、一覧が食い違っていないかは、`npm run check:docs`（[scripts/check-decisions.mjs](../../scripts/check-decisions.mjs)）が確かめる
 - 例外として、[0022](process/0022-decision-records-by-category.md) ですべての記録を今の置き場所に、[0023](process/0023-follow-shared-development-rules.md) で先頭を今の書き方に移した。中身は変えていない。ただし、0001 の日付の注釈だけは、新しい先頭に書けないので本文に移した（0023 を参照）
+- 例外として、2026-12-16 に、0014、0021、0029 の背景にあった SilMo さんの発言の引用を、SilMo さんの了承を得て言い換えた（[SilMo さんの言葉を書くとき](../development/ai-conduct.md#silmo-さんの言葉を書くとき)）。決めた中身は変えていない
 
 ## 一覧
 
