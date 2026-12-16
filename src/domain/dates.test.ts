@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDotDate,
+  formatJapaneseDate,
   formatJapaneseMonthDay,
   formatMonthDay,
   formatShortDate,
@@ -30,6 +31,17 @@ describe("formatShortDate", () => {
 
   it("形が違えば止める", () => {
     expect(() => formatShortDate("2026/12/08")).toThrow();
+  });
+});
+
+describe("formatJapaneseDate", () => {
+  it("日本時間の「2026年12月8日」の形にする", () => {
+    expect(formatJapaneseDate("2026-12-08T03:00:00+00:00")).toBe("2026年12月8日");
+    expect(formatJapaneseDate("2026-12-31T15:30:00+00:00")).toBe("2027年1月1日");
+  });
+
+  it("日時でなければ止める", () => {
+    expect(() => formatJapaneseDate("あした")).toThrow();
   });
 });
 

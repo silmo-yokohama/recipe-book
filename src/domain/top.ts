@@ -2,7 +2,13 @@
 // トップに並べるもの。カテゴリーの数、気分のタグ、新しく入った・変わった料理、更新履歴、おまかせの 1 品。
 import { recipeBadge, type Badge } from "./badges";
 import { CATEGORIES, type Category } from "./categories";
-import { formatJapaneseMonthDay, formatShortDate, tokyoDate, tokyoHour } from "./dates";
+import {
+  formatJapaneseDate,
+  formatJapaneseMonthDay,
+  formatShortDate,
+  tokyoDate,
+  tokyoHour,
+} from "./dates";
 import type { ListItem } from "./list";
 import type { Recipe } from "./recipe";
 import { tagGroups } from "./tags";
@@ -78,9 +84,13 @@ export type LogEntry = {
 
 type DatedEntry = LogEntry & { sortDate: string; createdAt: string; order: number };
 
+/** 同じ日の中での上下。調整を登録より上にする */
+const KIND_RANK: Record<LogEntry["kind"], number> = { adjusted: 0, created: 1 };
+
 /**
  * 料理の登録と、作り方の調整を、新しい順に決まった数まで並べる。感想だけの記録は出さない。
- * 同じ日なら調整を登録より上にし（登録したあとに調整するため）、そのあとは料理の新しい順
+ * 同じ日なら調整を登録より上にし（登録したあとに調整するため）、そのあとは料理の新しい順。
+ * 同じ料理の同じ日の調整は、記録の新しい順
  */
 export function updateLog(
   recipes: readonly Pick<Recipe, "id" | "title" | "summary" | "createdAt" | "changes">[],
@@ -98,7 +108,7 @@ export function updateLog(
               sortDate: change.date,
               date: formatShortDate(change.date),
               note: change.adjustments,
-              // 料理の中の記録は新しい順に並んでいる
+              // 料理の中の記録は新しい順に並んでいる。同じ料理どうしでだけ比べる
               order: -index,
             },
           ],
@@ -111,7 +121,7 @@ export function updateLog(
         sortDate: created,
         date: formatShortDate(created),
         note: recipe.summary,
-        order: -Infinity,
+        order: 0,
       },
     ];
   });
@@ -119,8 +129,9 @@ export function updateLog(
     .sort(
       (a, b) =>
         b.sortDate.localeCompare(a.sortDate) ||
-        b.order - a.order ||
+        KIND_RANK[a.kind] - KIND_RANK[b.kind] ||
         Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+        (a.recipeId === b.recipeId ? b.order - a.order : 0) ||
         a.recipeId.localeCompare(b.recipeId),
     )
     .slice(0, LOG_COUNT)
@@ -133,9 +144,7 @@ export function lastUpdated(recipes: readonly Pick<Recipe, "updatedAt">[]): stri
   const latest = recipes
     .map((recipe) => recipe.updatedAt)
     .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
-  if (latest === undefined) return null;
-  const [year, month, day] = tokyoDate(latest).split("-").map(Number);
-  return `${year}年${month}月${day}日`;
+  return latest === undefined ? null : formatJapaneseDate(latest);
 }
 
 /**

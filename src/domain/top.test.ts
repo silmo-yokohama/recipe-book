@@ -130,6 +130,38 @@ describe("updateLog", () => {
     ]);
   });
 
+  it("同じ日の調整は料理の新しい順にし、同じ料理の中では記録の新しい順にする", () => {
+    const newer = makeRecipe({
+      id: "newer",
+      createdAt: "2026-12-05T09:00:00+09:00",
+      changes: [
+        { date: "2026-12-10", feedback: null, adjustments: "塩を減らした" },
+        { date: "2026-12-08", feedback: null, adjustments: "火を弱めた" },
+        { date: "2026-12-08", feedback: null, adjustments: "水を増やした" },
+      ],
+    });
+    const older = makeRecipe({
+      id: "older",
+      createdAt: "2026-12-01T09:00:00+09:00",
+      changes: [{ date: "2026-12-08", feedback: null, adjustments: "砂糖を足した" }],
+    });
+    expect(updateLog([older, newer]).map((entry) => entry.note)).toEqual([
+      "塩を減らした",
+      "火を弱めた",
+      "水を増やした",
+      "砂糖を足した",
+    ]);
+  });
+
+  it("同じ日の登録は、あとから登録した料理を上にする", () => {
+    const morning = makeRecipe({ id: "morning", createdAt: "2026-12-08T08:00:00+09:00" });
+    const night = makeRecipe({ id: "night", createdAt: "2026-12-08T20:00:00+09:00" });
+    expect(updateLog([morning, night]).map((entry) => entry.recipeId)).toEqual([
+      "night",
+      "morning",
+    ]);
+  });
+
   it("決まった数までにする", () => {
     const recipes = Array.from({ length: LOG_COUNT + 1 }, (_, index) =>
       makeRecipe({ id: `r${index}`, createdAt: `2026-12-1${index}T09:00:00+09:00` }),
