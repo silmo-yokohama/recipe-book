@@ -39,4 +39,4 @@ Next.js 16 は、学習データにある版と API や決まりが違うこと�
 - **鍵:** 共通の [秘密](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#秘密) のとおり。このリポジトリで画面とリポジトリに置いてよい鍵は、[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方) に書いたものだけ
 - **外から来るもの:** レシピの文や SVG は、会話から登録されたデータで、元は他人のサイトや動画のこともある。HTML に出すときは、そのまま埋め込まない
 - **ログインと CSRF:** 画面にはログインもフォームもないので、セッションの不備や CSRF は、それを足す変更でだけ当てはまる
-- **個人情報:** 共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと) のとおり。このリポジトリでは、レシピの感想、調整の理由、元から変えた点の理由、栄養の補うひとことや、seed、テストのデータ、画面の固定の文に、家族の好みや体のことが入っていないかを見る（[データの仕様](../specs/data.md#テーブル)）
+- **個人情報:** 共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと) のとおり。このリポジトリでは、レシピの感想、調整の理由、元から変えた点の理由、栄養の総評と補うひとことや、seed、テストのデータ、画面の固定の文に、家族の好みや体のことが入っていないかを見る（[データの仕様](../specs/data.md#テーブル)）
