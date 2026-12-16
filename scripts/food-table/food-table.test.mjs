@@ -42,13 +42,14 @@ describe("parseAmount", () => {
     ]).toEqual([12.5, 1.2, 3, 0.5, 14, 64.9, 0.01]);
   });
 
-  it("微量、推定で 0、未測定、空は 0 にする", () => {
-    expect(["Tr", "(Tr)", "(0)", "-", ""].map(parseAmount)).toEqual([0, 0, 0, 0, 0]);
+  it("微量、推定で 0、未測定は 0 にする", () => {
+    expect(["Tr", "(Tr)", "(0)", "-"].map(parseAmount)).toEqual([0, 0, 0, 0]);
   });
 
   it("読めない値と負の数を知らせる", () => {
     expect(() => parseAmount("*")).toThrow("成分表の値が読めない: *");
     expect(() => parseAmount("-1")).toThrow("成分表の値が読めない");
+    expect(() => parseAmount(" ")).toThrow("成分表の値が読めない");
   });
 });
 
@@ -90,12 +91,14 @@ describe("toFoods", () => {
     expect(() => toFoods(tableRows([ONION, ONION]))).toThrow("食品番号 06153 が 2 回ある");
   });
 
-  it("足りないセルは空として読む", () => {
-    const rows = tableRows([ONION]);
-    rows[4] = rows[4].slice(0, 2);
-    expect(toFoods(rows)).toEqual([
-      { number: "06153", name: "", refusePercent: 0, amounts: values().map(Number) },
-    ]);
+  it("空のセルや足りないセルがあると止める", () => {
+    const short = tableRows([ONION]);
+    short[4] = short[4].slice(0, 4);
+    expect(() => toFoods(short)).toThrow("食品番号 06153: 成分表の値が読めない");
+    const noName = tableRows([{ ...ONION, name: " " }]);
+    expect(() => toFoods(noName)).toThrow("食品番号 06153: 食品名が空");
+    const blank = tableRows([{ ...ONION, values: values("33", "") }]);
+    expect(() => toFoods(blank)).toThrow("食品番号 06153: 成分表の値が読めない");
   });
 });
 

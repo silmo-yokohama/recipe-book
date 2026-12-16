@@ -52,15 +52,17 @@ const compact = (text) => text.normalize("NFKC").replace(/\s+/g, "");
 
 /**
  * 成分表の値の書き方を数にする。Tr（微量）、(Tr)、(0)（推定で 0）、-（未測定）は 0、(1.2) のような推定値はその数にする。注の印 † は外す。
+ * 空のセルは止める。原本の食品の行に空のセルはないので、空なら列のずれか欠けを疑う。
  * @param {string} text
  * @returns {number}
  */
 export function parseAmount(text) {
   // 数の後ろの † は、成分表の注を指す印。値そのものは数のほうなので外す
   const value = compact(text).replace(/†$/, "");
-  if (["", "-", "Tr", "(Tr)", "(0)"].includes(value)) return 0;
+  if (["-", "Tr", "(Tr)", "(0)"].includes(value)) return 0;
   const number = Number(/^\((.+)\)$/.exec(value)?.[1] ?? value);
-  if (!Number.isFinite(number) || number < 0) throw new Error(`成分表の値が読めない: ${text}`);
+  if (value === "" || !Number.isFinite(number) || number < 0)
+    throw new Error(`成分表の値が読めない: ${text}`);
   // エクセルには 64.900000000000006 のような、小数の誤差を含んだ値で入っている
   return Number(number.toPrecision(10));
 }
@@ -95,9 +97,11 @@ export function toFoods(rows) {
     const number = foodNumber(row[numberColumn] ?? "");
     if (number === null) continue;
     try {
+      const name = (row[nameColumn] ?? "").normalize("NFKC").replace(/\s+/g, " ").trim();
+      if (name === "") throw new Error("食品名が空");
       foods.push({
         number,
-        name: (row[nameColumn] ?? "").normalize("NFKC").replace(/\s+/g, " ").trim(),
+        name,
         refusePercent: parseAmount(row[refuseColumn] ?? ""),
         amounts: amountColumns.map((column) => parseAmount(row[column] ?? "")),
       });
