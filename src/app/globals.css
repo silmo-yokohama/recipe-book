@@ -60,6 +60,35 @@
   --shadow-pop-3: 3px 3px 0 var(--color-ink);
   --shadow-pop-4: 4px 4px 0 var(--color-ink);
   --shadow-pop-5: 5px 5px 0 var(--color-ink);
+
+  /* トップの湯気と、おまかせの 1 品が出るときの動き */
+  --animate-steam: steam 2.4s ease-in-out infinite;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  @keyframes steam {
+    0% {
+      opacity: 0;
+      transform: translateY(6px) scaleY(0.7);
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px) scaleY(1.1);
+    }
+  }
+
+  @keyframes pop-in {
+    0% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
 }
 
 /*

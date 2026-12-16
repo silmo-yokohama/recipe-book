@@ -1,7 +1,18 @@
 // 仕様: docs/specs/screens.md#料理の詳細
 // 仕様: docs/specs/screens.md#レシピ
+// 仕様: docs/specs/screens.md#トップ
 import { describe, expect, it } from "vitest";
-import { formatDotDate, formatMonthDay, isIsoDate, recipeDateLine, tokyoDate } from "./dates";
+import {
+  formatDotDate,
+  formatJapaneseDate,
+  formatJapaneseMonthDay,
+  formatMonthDay,
+  formatShortDate,
+  isIsoDate,
+  recipeDateLine,
+  tokyoDate,
+  tokyoHour,
+} from "./dates";
 
 describe("formatMonthDay", () => {
   it("月と日を「12/8」の形で出す", () => {
@@ -10,6 +21,42 @@ describe("formatMonthDay", () => {
 
   it("日本時間で日付を決める（UTC では前の日でも、日本時間で翌日なら翌日）", () => {
     expect(formatMonthDay("2026-07-11T15:30:00+00:00")).toBe("7/12");
+  });
+});
+
+describe("formatShortDate", () => {
+  it("日付だけの形を「12/8」の形にする", () => {
+    expect(formatShortDate("2026-12-08")).toBe("12/8");
+  });
+
+  it("形が違えば止める", () => {
+    expect(() => formatShortDate("2026/12/08")).toThrow();
+  });
+});
+
+describe("formatJapaneseDate", () => {
+  it("日本時間の「2026年12月8日」の形にする", () => {
+    expect(formatJapaneseDate("2026-12-08T03:00:00+00:00")).toBe("2026年12月8日");
+    expect(formatJapaneseDate("2026-12-31T15:30:00+00:00")).toBe("2027年1月1日");
+  });
+
+  it("日時でなければ止める", () => {
+    expect(() => formatJapaneseDate("あした")).toThrow();
+  });
+});
+
+describe("formatJapaneseMonthDay", () => {
+  it("日本時間の「12月8日」の形にする", () => {
+    expect(formatJapaneseMonthDay("2026-12-08T03:00:00+00:00")).toBe("12月8日");
+    expect(formatJapaneseMonthDay("2026-07-11T15:30:00+00:00")).toBe("7月12日");
+  });
+});
+
+describe("tokyoHour", () => {
+  it("日本時間の時を 0〜23 で返す", () => {
+    expect(tokyoHour(new Date("2026-12-08T15:30:00+00:00"))).toBe(0);
+    expect(tokyoHour(new Date("2026-12-08T14:59:00+00:00"))).toBe(23);
+    expect(tokyoHour(new Date("2026-12-08T03:00:00+00:00"))).toBe(12);
   });
 });
 

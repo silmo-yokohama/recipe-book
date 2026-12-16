@@ -12,6 +12,7 @@ import { NutritionChart } from "./NutritionChart";
 import { PairedRecipes } from "./PairedRecipes";
 import { Pill } from "./Pill";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { RecentRecorder } from "./RecentRecorder";
 import { ViewCounter } from "./ViewCounter";
 
 /** お気に入りとタグの札の形。色と隙間はそれぞれで足す */
@@ -93,6 +94,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         </Link>
       </div>
       <ViewCounter recipeId={recipe.id} />
+      <RecentRecorder recipeId={recipe.id} />
     </>
   );
 }

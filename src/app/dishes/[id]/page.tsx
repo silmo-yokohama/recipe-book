@@ -8,12 +8,12 @@ export const ensureStatic = "navigation";
 
 export const generateStaticParams = recipeIdParams;
 
-export async function generateMetadata({ params }: PageProps<"/recipes/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/dishes/[id]">): Promise<Metadata> {
   const recipe = await getRecipe((await params).id);
   return { title: recipe?.title };
 }
 
-export default async function DetailPage({ params }: PageProps<"/recipes/[id]">) {
+export default async function DetailPage({ params }: PageProps<"/dishes/[id]">) {
   const recipe = await getRecipe((await params).id);
   if (!recipe) notFound();
   return <RecipeDetail recipe={recipe} />;
