@@ -4,6 +4,7 @@ import {
   NUTRIENT_EFFECTS,
   NUTRIENT_GROUPS,
   NUTRIENTS,
+  type NutrientChart,
   type NutrientKind,
 } from "./nutrition-reference";
 import type { NutrientKey, Nutrition } from "./recipe";
@@ -50,28 +51,70 @@ export const BAR_GUIDES = {
   },
 } as const;
 
+/** 目安と比べた量の言い分け。何倍か、ほぼ目安どおりか、何割か */
+type RatioWords = { times: number } | { near: true } | { tenths: number };
+
+function ratioWords(ratio: number): RatioWords {
+  if (ratio >= 1.15) return { times: Math.round(ratio * 10) / 10 };
+  if (ratio > 0.85) return { near: true };
+  return { tenths: Math.round(ratio * 10) };
+}
+
 /** 目安と比べた言い方。「目安の約1.5倍」「ほぼ目安どおり」「目安の約6割」 */
 export function ratioText(ratio: number): string {
-  if (ratio >= 1.15) return `目安の約${Math.round(ratio * 10) / 10}倍`;
-  if (ratio > 0.85) return "ほぼ目安どおり";
-  const tenths = Math.round(ratio * 10);
-  return tenths === 0 ? "目安の1割未満" : `目安の約${tenths}割`;
+  const words = ratioWords(ratio);
+  if ("times" in words) return `目安の約${words.times}倍`;
+  if ("near" in words) return "ほぼ目安どおり";
+  return words.tenths === 0 ? "目安の1割未満" : `目安の約${words.tenths}割`;
+}
+
+/** 丸いメーターの真ん中に出す短い言い方。「1.5倍」「目安」「6割」「わずか」 */
+export function ringAmountText(ratio: number): string {
+  const words = ratioWords(ratio);
+  if ("times" in words) return `${words.times}倍`;
+  if ("near" in words) return "目安";
+  return words.tenths === 0 ? "わずか" : `${words.tenths}割`;
+}
+
+/** 丸いメーターの見た目。輪がひと回りで目安 */
+export type RingView = {
+  /** 輪が埋まる割合（0〜1） */
+  fraction: number;
+  /** 目安のあたりに届いたか。届くと輪の色が変わる */
+  enough: boolean;
+  /** 目安より多いか。多いと輪の中に色が付く */
+  over: boolean;
+  /** 真ん中に出す短い言い方 */
+  amount: string;
+};
+
+export function ringView(ratio: number): RingView {
+  return {
+    fraction: Math.min(Math.max(ratio, 0), 1),
+    enough: ratio >= NEAR_REFERENCE.low,
+    over: ratio >= NEAR_REFERENCE.high,
+    amount: ringAmountText(ratio),
+  };
 }
 
 export type NutrientRow = {
   key: NutrientKey;
   label: string;
+  /** 丸いメーターの下に出す短い名前 */
+  short: string;
   verdict: Verdict;
   /** 棒での位置（%） */
   percent: number;
+  ring: RingView;
   /** 量と、目安と比べた言い方。「26g（目安の約1.4倍）」 */
   detail: string;
-  /** 名前を押すと出す、体の中でのはたらき。ないものは null */
+  /** 名前や丸を押すと出す、体の中でのはたらき。ないものは null */
   effect: string | null;
 };
 
 export type NutrientGroupView = {
   kind: NutrientKind;
+  chart: NutrientChart;
   title: string;
   note: string;
   rows: NutrientRow[];
@@ -83,18 +126,22 @@ function ratioOf(nutrition: Nutrition, key: NutrientKey): number {
 
 /** グラフのまとまりを、出す形にする */
 export function nutrientGroups(nutrition: Nutrition): NutrientGroupView[] {
-  return NUTRIENT_GROUPS.map(({ kind, title, note, keys }) => ({
+  return NUTRIENT_GROUPS.map(({ kind, chart, title, note, keys }) => ({
     kind,
+    chart,
     title,
     note,
     rows: keys.map((key) => {
       const ratio = ratioOf(nutrition, key);
-      const { label, unit } = NUTRIENTS[key];
+      const nutrient: { label: string; short?: string; unit: string } = NUTRIENTS[key];
+      const { label, unit } = nutrient;
       return {
         key,
         label,
+        short: nutrient.short ?? label,
         verdict: nutrientVerdict(kind, ratio),
         percent: barPercent(ratio),
+        ring: ringView(ratio),
         detail: `${nutrition.perServing[key]}${unit}（${ratioText(ratio)}）`,
         effect: NUTRIENT_EFFECTS[key] ?? null,
       };

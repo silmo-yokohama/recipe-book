@@ -42,41 +42,90 @@ export const NUTRIENTS = {
   carbohydrateG: { label: "炭水化物", unit: "g", perMeal: gramsFromEnergyShare(57.5, 4) },
   fiberG: { label: "食物繊維", unit: "g", perMeal: perMeal(22, 18) },
   saltG: { label: "食塩", unit: "g", perMeal: perMeal(7.5, 6.5) },
-  vitaminAUg: { label: "ビタミンA", unit: "µg", perMeal: perMeal(900, 700) },
-  vitaminCMg: { label: "ビタミンC", unit: "mg", perMeal: perMeal(100, 100) },
-  calciumMg: { label: "カルシウム", unit: "mg", perMeal: perMeal(750, 650) },
+  // ビタミンとミネラルは、推奨量があれば推奨量、なければ目安量から出す。short は丸いメーターの下に出す短い名前
+  vitaminAUg: { label: "ビタミンA", short: "A", unit: "µg", perMeal: perMeal(900, 700) },
+  vitaminDUg: { label: "ビタミンD", short: "D", unit: "µg", perMeal: perMeal(9, 9) },
+  vitaminEMg: { label: "ビタミンE", short: "E", unit: "mg", perMeal: perMeal(6.5, 6) },
+  vitaminKUg: { label: "ビタミンK", short: "K", unit: "µg", perMeal: perMeal(150, 150) },
+  vitaminB1Mg: { label: "ビタミンB1", short: "B1", unit: "mg", perMeal: perMeal(1.2, 0.9) },
+  vitaminB2Mg: { label: "ビタミンB2", short: "B2", unit: "mg", perMeal: perMeal(1.7, 1.2) },
+  // ナイアシン当量（mgNE）
+  niacinMg: { label: "ナイアシン", short: "ナイアシン", unit: "mg", perMeal: perMeal(16, 12) },
+  vitaminB6Mg: { label: "ビタミンB6", short: "B6", unit: "mg", perMeal: perMeal(1.5, 1.2) },
+  vitaminB12Ug: { label: "ビタミンB12", short: "B12", unit: "µg", perMeal: perMeal(4, 4) },
+  folateUg: { label: "葉酸", short: "葉酸", unit: "µg", perMeal: perMeal(240, 240) },
+  vitaminCMg: { label: "ビタミンC", short: "C", unit: "mg", perMeal: perMeal(100, 100) },
+  potassiumMg: { label: "カリウム", short: "カリウム", unit: "mg", perMeal: perMeal(2500, 2000) },
+  calciumMg: { label: "カルシウム", short: "カルシウム", unit: "mg", perMeal: perMeal(750, 650) },
+  magnesiumMg: {
+    label: "マグネシウム",
+    short: "マグネシウム",
+    unit: "mg",
+    perMeal: perMeal(380, 290),
+  },
   // 女性は月経ありの値
-  ironMg: { label: "鉄", unit: "mg", perMeal: perMeal(7.5, 10.5) },
-} as const satisfies Record<NutrientKey, { label: string; unit: string; perMeal: number }>;
+  ironMg: { label: "鉄", short: "鉄", unit: "mg", perMeal: perMeal(7.5, 10.5) },
+  zincMg: { label: "亜鉛", short: "亜鉛", unit: "mg", perMeal: perMeal(9.5, 8) },
+} as const satisfies Record<
+  NutrientKey,
+  { label: string; short?: string; unit: string; perMeal: number }
+>;
 
-/** グラフに出す 4 つのまとまり。並びは画面の順 */
+/** まとまりの出し方。bar は目安と比べる棒、ring は目安でひと回りする丸いメーター */
+export type NutrientChart = "bar" | "ring";
+
+/** グラフに出す 5 つのまとまり。並びは画面の順 */
 export const NUTRIENT_GROUPS = [
   {
     kind: "more",
+    chart: "bar",
     title: "しっかり摂りたい",
     note: "目安を超えるほどうれしい栄養",
     keys: ["proteinG", "fiberG"],
   },
   {
     kind: "range",
+    chart: "bar",
     title: "ちょうどよく",
     note: "多すぎても少なすぎてもいまいち",
     keys: ["energyKcal", "fatG", "carbohydrateG"],
   },
   {
     kind: "less",
+    chart: "bar",
     title: "控えめにしたい",
     note: "目安より少ないほど安心",
     keys: ["saltG"],
   },
   {
     kind: "more",
-    title: "ビタミン・ミネラル",
-    note: "体の調子を整える栄養。名前を押すと、はたらきが出る",
-    keys: ["vitaminCMg", "calciumMg", "ironMg", "vitaminAUg"],
+    chart: "ring",
+    title: "ビタミン",
+    note: "体の調子を整える。丸を押すと、はたらきが出る",
+    keys: [
+      "vitaminAUg",
+      "vitaminDUg",
+      "vitaminEMg",
+      "vitaminKUg",
+      "vitaminB1Mg",
+      "vitaminB2Mg",
+      "niacinMg",
+      "vitaminB6Mg",
+      "vitaminB12Ug",
+      "folateUg",
+      "vitaminCMg",
+    ],
+  },
+  {
+    kind: "more",
+    chart: "ring",
+    title: "ミネラル",
+    note: "骨や血のもとになる。丸を押すと、はたらきが出る",
+    keys: ["potassiumMg", "calciumMg", "magnesiumMg", "ironMg", "zincMg"],
   },
 ] as const satisfies readonly {
   kind: NutrientKind;
+  chart: NutrientChart;
   title: string;
   note: string;
   keys: readonly NutrientKey[];
@@ -84,8 +133,20 @@ export const NUTRIENT_GROUPS = [
 
 /** 名前を押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
 export const NUTRIENT_EFFECTS: Partial<Record<NutrientKey, string>> = {
-  vitaminCMg: "肌や血管を丈夫にするコラーゲンづくりを助けます。鉄の吸収も助けます。",
-  calciumMg: "骨や歯をつくります。筋肉を動かしたり、神経が働いたりするのにも使われます。",
-  ironMg: "血液の中で、酸素を体じゅうに運びます。足りないと疲れやすくなります。",
   vitaminAUg: "暗いところでものを見る働きを助け、肌やのどの粘膜を健やかに保ちます。",
+  vitaminDUg: "カルシウムの吸収を助けて、骨や歯を丈夫にします。",
+  vitaminEMg: "体の中の脂が傷むのを防ぎ、細胞を守ります。",
+  vitaminKUg: "けがをしたときに血を固めて止めます。骨づくりも助けます。",
+  vitaminB1Mg: "ごはんなどの糖質をエネルギーに変えます。足りないと疲れやすくなります。",
+  vitaminB2Mg: "脂質をエネルギーに変え、肌や髪を健やかに保ちます。",
+  niacinMg: "糖質や脂質からエネルギーをつくるのを助けます。",
+  vitaminB6Mg: "たんぱく質を分けたり組み立てたりして、体づくりに使えるようにします。",
+  vitaminB12Ug: "葉酸といっしょに赤血球をつくり、神経の働きを保ちます。",
+  folateUg: "赤血球や、新しい細胞をつくるのを助けます。",
+  vitaminCMg: "肌や血管を丈夫にするコラーゲンづくりを助けます。鉄の吸収も助けます。",
+  potassiumMg: "余分な塩分を、体の外へ出すのを助けます。",
+  calciumMg: "骨や歯をつくります。筋肉を動かしたり、神経が働いたりするのにも使われます。",
+  magnesiumMg: "骨をつくり、筋肉や神経の働きを整えます。",
+  ironMg: "血液の中で、酸素を体じゅうに運びます。足りないと疲れやすくなります。",
+  zincMg: "新しい細胞をつくり、味を感じる働きを保ちます。",
 };
