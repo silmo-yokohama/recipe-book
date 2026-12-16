@@ -8,6 +8,15 @@ import type { NutrientKey } from "./recipe";
  */
 export type NutrientKind = "more" | "range" | "less";
 
+/** 栄養 1 項目の名前、短い名前（丸いメーターの下に出す）、判定の読み方、単位、1 食の目安 */
+export type NutrientInfo = {
+  label: string;
+  short?: string;
+  kind: NutrientKind;
+  unit: string;
+  perMeal: number;
+};
+
 /** 1 日の食事の回数。1 日の量をこれで割って 1 食分にする */
 const MEALS_PER_DAY = 3;
 
@@ -143,18 +152,13 @@ export const NUTRIENTS = {
   // 女性は月経ありの値
   ironMg: { label: "鉄", short: "鉄", kind: "more", unit: "mg", perMeal: perMeal(7.5, 10.5) },
   zincMg: { label: "亜鉛", short: "亜鉛", kind: "more", unit: "mg", perMeal: perMeal(9.5, 8) },
-} as const satisfies Record<
-  NutrientKey,
-  { label: string; short?: string; kind: NutrientKind; unit: string; perMeal: number }
->;
+} as const satisfies Record<NutrientKey, NutrientInfo>;
 
 /**
- * まとまりの出し方。
- * gauge は半円のメーターとレーダーをタブで切り替える見せ方、ring は目安でひと回りする丸いメーター
+ * グラフに出す 3 つのまとまり。並びは画面の順。
+ * chart の gauge は半円のメーターとレーダーをタブで切り替える見せ方で、見出しを付けない。
+ * ring は目安でひと回りする丸いメーター
  */
-export type NutrientChart = "gauge" | "ring";
-
-/** グラフに出す 3 つのまとまり。並びは画面の順。メーターとレーダーのまとまりには見出しを付けない */
 export const NUTRIENT_GROUPS = [
   {
     chart: "gauge",

@@ -144,8 +144,8 @@ const RADAR_HEIGHT = 262;
 const RADAR_CX = 159;
 const RADAR_CY = 136;
 const RADAR_R = 84;
-/** うすい六角形を引く位置。目安の 2 倍、1.5 倍、0.5 倍 */
-const RADAR_GRID = [2, 1.5, 0.5].map(gaugePosition);
+/** うすい六角形を引く位置。いちばん外（軸の端と同じ 1）と、目安の 1.5 倍、0.5 倍 */
+const RADAR_GRID = [1, ...[1.5, 0.5].map(gaugePosition)];
 /** 目安の点線の位置 */
 const RADAR_REFERENCE = gaugePosition(1);
 /** 名前を置く位置。いちばん外から少し離す */

@@ -4,6 +4,7 @@ import {
   NUTRIENT_EFFECTS,
   NUTRIENT_GROUPS,
   NUTRIENTS,
+  type NutrientInfo,
   type NutrientKind,
 } from "./nutrition-reference";
 import type { NutrientKey, Nutrition } from "./recipe";
@@ -149,8 +150,7 @@ function ratioOf(nutrition: Nutrition, key: NutrientKey): number {
 
 function nutrientRow(nutrition: Nutrition, key: NutrientKey): NutrientRow {
   const ratio = ratioOf(nutrition, key);
-  const nutrient: { label: string; short?: string; kind: NutrientKind; unit: string } =
-    NUTRIENTS[key];
+  const nutrient: NutrientInfo = NUTRIENTS[key];
   const { label, kind, unit } = nutrient;
   const amount = `${nutrition.perServing[key]}${unit}`;
   return {
