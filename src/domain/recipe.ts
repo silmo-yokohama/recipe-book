@@ -95,9 +95,21 @@ export const NUTRIENT_KEYS = [
   "fiberG",
   "saltG",
   "vitaminAUg",
+  "vitaminDUg",
+  "vitaminEMg",
+  "vitaminKUg",
+  "vitaminB1Mg",
+  "vitaminB2Mg",
+  "niacinMg",
+  "vitaminB6Mg",
+  "vitaminB12Ug",
+  "folateUg",
   "vitaminCMg",
+  "potassiumMg",
   "calciumMg",
+  "magnesiumMg",
   "ironMg",
+  "zincMg",
 ] as const;
 
 export type NutrientKey = (typeof NUTRIENT_KEYS)[number];

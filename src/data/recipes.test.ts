@@ -269,9 +269,21 @@ const PER_SERVING = {
   fiberG: 0.5,
   saltG: 3.2,
   vitaminAUg: 40,
+  vitaminDUg: 0.5,
+  vitaminEMg: 1.2,
+  vitaminKUg: 65,
+  vitaminB1Mg: 0.11,
+  vitaminB2Mg: 0.17,
+  niacinMg: 12.2,
+  vitaminB6Mg: 0.52,
+  vitaminB12Ug: 0.5,
+  folateUg: 25,
   vitaminCMg: 2,
+  potassiumMg: 420,
   calciumMg: 67,
+  magnesiumMg: 65,
   ironMg: 1.6,
+  zincMg: 2.5,
 };
 
 describe("toRecipe の栄養", () => {
