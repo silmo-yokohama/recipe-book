@@ -49,7 +49,7 @@ export const NUTRIENTS = {
   ironMg: { label: "鉄", unit: "mg", perMeal: perMeal(7.5, 10.5) },
 } as const satisfies Record<NutrientKey, { label: string; unit: string; perMeal: number }>;
 
-/** グラフに出す 3 つのまとまり。並びは画面の順 */
+/** グラフに出す 4 つのまとまり。並びは画面の順 */
 export const NUTRIENT_GROUPS = [
   {
     kind: "more",
@@ -69,6 +69,12 @@ export const NUTRIENT_GROUPS = [
     note: "目安より少ないほど安心",
     keys: ["saltG"],
   },
+  {
+    kind: "more",
+    title: "ビタミン・ミネラル",
+    note: "体の調子を整える栄養。名前を押すと、はたらきが出る",
+    keys: ["vitaminCMg", "calciumMg", "ironMg", "vitaminAUg"],
+  },
 ] as const satisfies readonly {
   kind: NutrientKind;
   title: string;
@@ -76,10 +82,10 @@ export const NUTRIENT_GROUPS = [
   keys: readonly NutrientKey[];
 }[];
 
-/** 「ビタミン・ミネラル」にまとめて出す項目。多いほどよい読み方で、目安に届くものだけ出す */
-export const MICRONUTRIENT_KEYS = [
-  "vitaminCMg",
-  "calciumMg",
-  "ironMg",
-  "vitaminAUg",
-] as const satisfies readonly NutrientKey[];
+/** 名前を押すと出す、体の中でのはたらき。ビタミンとミネラルにだけ付ける */
+export const NUTRIENT_EFFECTS: Partial<Record<NutrientKey, string>> = {
+  vitaminCMg: "肌や血管を丈夫にするコラーゲンづくりを助けます。鉄の吸収も助けます。",
+  calciumMg: "骨や歯をつくります。筋肉を動かしたり、神経が働いたりするのにも使われます。",
+  ironMg: "血液の中で、酸素を体じゅうに運びます。足りないと疲れやすくなります。",
+  vitaminAUg: "暗いところでものを見る働きを助け、肌やのどの粘膜を健やかに保ちます。",
+};

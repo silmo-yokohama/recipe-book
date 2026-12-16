@@ -2,7 +2,6 @@
 import {
   BAR_GUIDES,
   nutrientGroups,
-  richMicronutrients,
   type NutrientGroupView,
   type NutrientRow,
   type Tone,
@@ -78,6 +77,38 @@ function NutrientBar({ kind, row }: { kind: NutrientKind; row: NutrientRow }) {
   );
 }
 
+/** 項目の名前。はたらきがあるものは、押すと小さな窓で出す */
+function NutrientName({ row }: { row: NutrientRow }) {
+  if (row.effect === null) return <span className="font-bold">{row.label}</span>;
+  const id = `nutrient-effect-${row.key}`;
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={id}
+        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-bold"
+      >
+        {row.label}
+        <span
+          aria-hidden="true"
+          className={`inline-flex size-[18px] items-center justify-center rounded-full bg-cream-soft text-[11px] leading-none ${BORDER}`}
+        >
+          ?
+        </span>
+        <span className="sr-only">のはたらき</span>
+      </button>
+      <div
+        id={id}
+        popover="auto"
+        className={`m-auto w-[min(20rem,calc(100vw-2rem))] rounded-[18px] bg-white px-4 py-3.5 text-sm leading-[1.7] text-ink ${BORDER} backdrop:bg-ink/20`}
+      >
+        <p className="m-0 font-bold">{row.label}のはたらき</p>
+        <p className="m-0 mt-1">{row.effect}</p>
+      </div>
+    </>
+  );
+}
+
 function NutrientGroup({ group }: { group: NutrientGroupView }) {
   return (
     <div className={`flex flex-col gap-3 pt-3.5 ${DIVIDER}`}>
@@ -88,7 +119,7 @@ function NutrientGroup({ group }: { group: NutrientGroupView }) {
       {group.rows.map((row) => (
         <div key={row.key} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold">{row.label}</span>
+            <NutrientName row={row} />
             <span
               className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[13px] font-bold ${CHIP_COLORS[row.verdict.tone]}`}
             >
@@ -130,7 +161,6 @@ function Disclosure({ title, children }: { title: string; children: React.ReactN
 
 /** 料理の詳細の、栄養の概算のグラフ */
 export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
-  const micronutrients = richMicronutrients(nutrition);
   return (
     <section
       className={`mx-4 mt-7.5 flex flex-col gap-4 rounded-[26px] bg-white px-4 py-5 ${BORDER}`}
@@ -152,17 +182,6 @@ export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
       {nutrientGroups(nutrition).map((group) => (
         <NutrientGroup key={group.kind} group={group} />
       ))}
-      {micronutrients.length > 0 && (
-        <Disclosure title="ビタミン・ミネラル">
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0 pt-1.5 text-[13px]">
-            {micronutrients.map(({ key, text }) => (
-              <li key={key} className={`rounded-xl px-2.5 py-1 font-bold ${CHIP_COLORS.good}`}>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
-      )}
       <Disclosure title="「1食の目安」って？">
         <p className="mt-1.5 mb-0 text-[13px] leading-[1.7]">
           大人（30〜49歳の男女の平均）が1日にとりたい量の 3 分の 1 です。

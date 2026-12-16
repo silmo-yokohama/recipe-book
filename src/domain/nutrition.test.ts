@@ -1,13 +1,6 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 import { describe, expect, it } from "vitest";
-import {
-  BAR_GUIDES,
-  barPercent,
-  nutrientGroups,
-  nutrientVerdict,
-  ratioText,
-  richMicronutrients,
-} from "./nutrition";
+import { BAR_GUIDES, barPercent, nutrientGroups, nutrientVerdict, ratioText } from "./nutrition";
 import { NUTRIENTS } from "./nutrition-reference";
 import { NUTRIENT_KEYS, type Nutrition } from "./recipe";
 
@@ -90,13 +83,34 @@ describe("ratioText", () => {
 });
 
 describe("nutrientGroups", () => {
-  it("3 つのまとまりを、決まった項目と順で返す", () => {
+  it("4 つのまとまりを、決まった項目と順で返す", () => {
     const groups = nutrientGroups(nutritionAt());
     expect(groups.map((group) => [group.title, group.rows.map((row) => row.label)])).toEqual([
       ["しっかり摂りたい", ["たんぱく質", "食物繊維"]],
       ["ちょうどよく", ["エネルギー", "脂質", "炭水化物"]],
       ["控えめにしたい", ["食塩"]],
+      ["ビタミン・ミネラル", ["ビタミンC", "カルシウム", "鉄", "ビタミンA"]],
     ]);
+  });
+
+  it("ビタミンとミネラルは、目安に届かなくても出し、多いほどよい読み方で判定する", () => {
+    const vitamins = nutrientGroups(
+      nutritionAt({ vitaminCMg: 1.8, calciumMg: 0.5, ironMg: 1, vitaminAUg: 0.1 }),
+    )[3];
+    expect(vitamins.kind).toBe("more");
+    expect(vitamins.rows.map((row) => row.verdict.label)).toEqual([
+      "たっぷり",
+      "少なめ",
+      "目安どおり",
+      "少なめ",
+    ]);
+  });
+
+  it("はたらきは、ビタミンとミネラルにだけ付ける", () => {
+    const rows = nutrientGroups(nutritionAt()).flatMap((group) => group.rows);
+    const withEffect = rows.filter((row) => row.effect !== null).map((row) => row.key);
+    expect(withEffect).toEqual(["vitaminCMg", "calciumMg", "ironMg", "vitaminAUg"]);
+    expect(rows.find((row) => row.key === "ironMg")?.effect).toContain("酸素");
   });
 
   it("量と判定と棒の位置を出す", () => {
@@ -117,25 +131,5 @@ describe("nutrientGroups", () => {
       detail: "397kcal（目安の約5割）",
     });
     expect(range.rows[0].percent).toBeCloseTo(24.81, 2);
-  });
-});
-
-describe("richMicronutrients", () => {
-  it("目安に届くビタミンとミネラルだけを、決まった順で返す", () => {
-    const nutrition = nutritionAt({ vitaminCMg: 1.8, calciumMg: 0.5, ironMg: 1, vitaminAUg: 0.79 });
-    expect(richMicronutrients(nutrition)).toEqual([
-      { key: "vitaminCMg", text: "ビタミンC たっぷり" },
-      { key: "ironMg", text: "鉄 目安どおり" },
-    ]);
-  });
-
-  it("どれも届かなければ空", () => {
-    const nutrition = nutritionAt({
-      vitaminCMg: 0.1,
-      calciumMg: 0.1,
-      ironMg: 0.1,
-      vitaminAUg: 0.1,
-    });
-    expect(richMicronutrients(nutrition)).toEqual([]);
   });
 });

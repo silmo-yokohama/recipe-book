@@ -1,7 +1,7 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 // 栄養の概算を 1 食の目安と比べ、グラフに出す言葉と位置を決める。
 import {
-  MICRONUTRIENT_KEYS,
+  NUTRIENT_EFFECTS,
   NUTRIENT_GROUPS,
   NUTRIENTS,
   type NutrientKind,
@@ -66,6 +66,8 @@ export type NutrientRow = {
   percent: number;
   /** 量と、目安と比べた言い方。「26g（目安の約1.4倍）」 */
   detail: string;
+  /** 名前を押すと出す、体の中でのはたらき。ないものは null */
+  effect: string | null;
 };
 
 export type NutrientGroupView = {
@@ -79,7 +81,7 @@ function ratioOf(nutrition: Nutrition, key: NutrientKey): number {
   return nutrition.perServing[key] / NUTRIENTS[key].perMeal;
 }
 
-/** グラフの 3 つのまとまりを、出す形にする */
+/** グラフのまとまりを、出す形にする */
 export function nutrientGroups(nutrition: Nutrition): NutrientGroupView[] {
   return NUTRIENT_GROUPS.map(({ kind, title, note, keys }) => ({
     kind,
@@ -94,17 +96,8 @@ export function nutrientGroups(nutrition: Nutrition): NutrientGroupView[] {
         verdict: nutrientVerdict(kind, ratio),
         percent: barPercent(ratio),
         detail: `${nutrition.perServing[key]}${unit}（${ratioText(ratio)}）`,
+        effect: NUTRIENT_EFFECTS[key] ?? null,
       };
     }),
   }));
-}
-
-/** ビタミンとミネラルのうち、目安に届くものの名前と判定。届くものがなければ空 */
-export function richMicronutrients(nutrition: Nutrition): { key: NutrientKey; text: string }[] {
-  return MICRONUTRIENT_KEYS.flatMap((key) => {
-    const verdict = nutrientVerdict("more", ratioOf(nutrition, key));
-    return verdict.tone === "good"
-      ? [{ key, text: `${NUTRIENTS[key].label} ${verdict.label}` }]
-      : [];
-  });
 }
