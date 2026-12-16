@@ -37,7 +37,8 @@
 | [0025](spec/0025-list-state-stays-in-screen.md)   | 一覧の絞り込みは画面の中だけで持つ                           | 決定             | [一覧](../specs/screens.md#一覧)                 |
 | [0026](spec/0026-nutrition-reference-per-meal.md) | 栄養の 1 食の目安は、30〜49 歳の男女の平均の 3 分の 1 にする | 一部変更（0029） | [栄養のグラフ](../specs/screens.md#栄養のグラフ) |
 | [0028](spec/0028-cut-diagram-by-cut-pattern.md)   | 切り方の図は、食材ではなく切り方ごとの決まった形で描く       | 決定             | [手順の図解](../specs/screens.md#手順の図解)     |
-| [0029](spec/0029-vitamins-minerals-as-rings.md)   | ビタミンとミネラルを 16 個にし、丸いメーターで出す           | 決定             | [栄養のグラフ](../specs/screens.md#栄養のグラフ) |
+| [0029](spec/0029-vitamins-minerals-as-rings.md)   | ビタミンとミネラルを 16 個にし、丸いメーターで出す           | 一部変更（0032） | [栄養のグラフ](../specs/screens.md#栄養のグラフ) |
+| [0032](spec/0032-change-history-only-recipe.md)   | 変更履歴には、作り方を変えたときだけ残す                     | 決定             | [変更履歴](../specs/data.md#変更履歴)            |
 
 ### 技術（`tech/`）
 
