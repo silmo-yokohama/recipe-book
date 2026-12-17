@@ -14,7 +14,10 @@ export function BackLink({
 }) {
   return (
     <nav className="flex h-15 items-center justify-between px-3">
-      <Link href={href} className="flex h-11 items-center gap-0.5 px-2 text-sm font-bold">
+      <Link
+        href={href}
+        className="flex h-11 shrink-0 items-center gap-0.5 px-2 text-sm font-bold whitespace-nowrap"
+      >
         <BackIcon />
         {children}
       </Link>

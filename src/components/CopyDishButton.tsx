@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { dishCopyText } from "@/domain/copy";
 import { CheckIcon, CopyIcon } from "./icons";
-import { BADGE_SHAPE, PRESSABLE } from "./styles";
+import { BAR_BADGE_SHAPE, PRESSABLE } from "./styles";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -50,7 +50,7 @@ export function CopyDishButton({ title, path }: { title: string; path: string })
       type="button"
       onClick={copy}
       aria-label={status === "idle" ? "料理名とこのページの住所をコピー" : undefined}
-      className={`min-w-35.5 shrink-0 justify-center gap-1.5 bg-white whitespace-nowrap text-ink shadow-pop-2 ${BADGE_SHAPE} ${PRESSABLE}`}
+      className={`min-w-33.75 shrink-0 justify-center gap-1 bg-white whitespace-nowrap text-ink shadow-pop-2 ${BAR_BADGE_SHAPE} ${PRESSABLE}`}
     >
       {status === "copied" ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
       <span aria-live="polite">{LABEL[status]}</span>

@@ -12,7 +12,7 @@ import { ForwardIcon, StarIcon } from "./icons";
 import { NutritionChart } from "./NutritionChart";
 import { PairedRecipes } from "./PairedRecipes";
 import { Pill } from "./Pill";
-import { BADGE_SHAPE, BORDER, HEADING, PRESSABLE } from "./styles";
+import { BADGE_SHAPE, BAR_BADGE_SHAPE, BORDER, HEADING, PRESSABLE } from "./styles";
 import { RecentRecorder } from "./RecentRecorder";
 import { ViewCounter } from "./ViewCounter";
 
@@ -22,9 +22,9 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
       <BackLink
         href={LIST_PATH}
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {recipe.isFavorite && (
-              <span className={`shrink-0 gap-1.5 bg-cream whitespace-nowrap ${BADGE_SHAPE}`}>
+              <span className={`shrink-0 gap-1.5 bg-cream whitespace-nowrap ${BAR_BADGE_SHAPE}`}>
                 <StarIcon />
                 お気に入り
               </span>
