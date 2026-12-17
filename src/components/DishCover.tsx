@@ -79,7 +79,9 @@ export function DishCover({
         className="object-cover"
       />
       {label && (
+        // カードでは料理名が読み上げの名前になるよう、札は目で見るだけにする
         <figcaption
+          aria-hidden={!isHero}
           className={`absolute rounded-lg bg-white/85 font-bold text-ink ${isHero ? "right-3 bottom-3 px-2 py-0.5 text-[11px]" : "right-1.5 bottom-1.5 px-1.5 text-[10px]"}`}
         >
           {label}
