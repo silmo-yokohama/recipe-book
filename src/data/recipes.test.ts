@@ -4,7 +4,15 @@ import { UNITS } from "@/domain/testing";
 import type { Unit } from "@/domain/recipe";
 import type { Json, Tables } from "./database.types";
 import { makeRecipe } from "@/domain/testing";
-import { loadRecipes, RecipeDataError, toRecipe, toUnits, withChanges, withPairs } from "./recipes";
+import {
+  loadRecipes,
+  photoUrl,
+  RecipeDataError,
+  toRecipe,
+  toUnits,
+  withChanges,
+  withPairs,
+} from "./recipes";
 import type { Fetch } from "./supabase";
 
 const units = new Map(Object.values(UNITS).map((unit) => [unit.code, unit]));
@@ -38,6 +46,7 @@ function makeRow(overrides: Record<string, unknown> = {}) {
     source_url: "https://youtu.be/abc",
     main_foods: ["鶏肉"],
     is_favorite: false,
+    photo_path: null as string | null,
     created_at: "2026-12-01T00:00:00+00:00",
     updated_at: "2026-12-02T00:00:00+00:00",
     phases: phasesWith(),
@@ -108,7 +117,24 @@ describe("toUnits", () => {
   });
 });
 
+describe("photoUrl", () => {
+  it("場所の区切りごとに URL で使える形にする", () => {
+    expect(photoUrl("20261201-aaaa/a b.jpg")).toBe(
+      "https://qvleoaszrtkjofslfkwg.supabase.co/storage/v1/object/public/recipe-photos/20261201-aaaa/a%20b.jpg",
+    );
+  });
+});
+
 describe("toRecipe", () => {
+  it("写真の場所を公開の URL に直し、なければ null にする", () => {
+    expect(
+      toRecipe(makeRow({ photo_path: "20261201-aaaa/20261217030405-1.jpg" }), units).photoUrl,
+    ).toBe(
+      "https://qvleoaszrtkjofslfkwg.supabase.co/storage/v1/object/public/recipe-photos/20261201-aaaa/20261217030405-1.jpg",
+    );
+    expect(toRecipe(makeRow(), units).photoUrl).toBeNull();
+  });
+
   it("行を画面の形に直す", () => {
     const recipe = toRecipe(makeRow(), units);
     expect(recipe).toMatchObject({

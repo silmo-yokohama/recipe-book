@@ -25,7 +25,7 @@ import { parseStepText } from "@/domain/steps";
 import { sanitizeSvg, SvgError } from "@/domain/svg";
 import { byTagOrder, type Tag } from "@/domain/tags";
 import type { Json, Tables } from "./database.types";
-import { requestSupabase, type Fetch } from "./supabase";
+import { requestSupabase, SUPABASE_URL, type Fetch } from "./supabase";
 
 type PairRow = Pick<Tables<"recipe_pairs">, "recipe_a" | "recipe_b" | "reason">;
 
@@ -48,6 +48,7 @@ type RecipeRow = Pick<
   | "source_url"
   | "main_foods"
   | "is_favorite"
+  | "photo_path"
   | "created_at"
   | "updated_at"
   | "phases"
@@ -66,6 +67,7 @@ const RECIPE_COLUMNS = [
   "source_url",
   "main_foods",
   "is_favorite",
+  "photo_path",
   "created_at",
   "updated_at",
   "phases",
@@ -402,6 +404,18 @@ function toSourceUrl(value: string | null, recipeId: string): string | null {
   return value;
 }
 
+/** 写真を置く Storage のバケット。正本は docs/specs/data.md#写真 */
+const PHOTO_BUCKET = "recipe-photos";
+
+/**
+ * Storage の写真の場所から、公開の URL を作る。
+ * 場所の形（そのレシピの ID のフォルダーの中の画像）はデータベースの決まりが守る
+ */
+export function photoUrl(path: string): string {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encoded}`;
+}
+
 /** レシピの行を確かめて、画面の形に直す */
 export function toRecipe(row: RecipeRow, units: ReadonlyMap<string, Unit>): Recipe {
   // データベースのカテゴリーが画面の表にないと、ここで型のエラーになる
@@ -420,6 +434,7 @@ export function toRecipe(row: RecipeRow, units: ReadonlyMap<string, Unit>): Reci
     mainFoods: row.main_foods,
     tags,
     isFavorite: row.is_favorite,
+    photoUrl: row.photo_path === null ? null : photoUrl(row.photo_path),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     phases: toPhases(row.phases, row.id, units),

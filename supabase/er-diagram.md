@@ -5,6 +5,7 @@ Supabase のプロジェクト recipe-book（東京）のテーブルのつな�
 - 画面から読めるのは `recipes`、`recipe_changes`、`recipe_pairs`、`tags`、`recipe_tags`、`units`、`recipe_view_counts`
 - 画面から読めないのは `recipe_sources`、`recipe_revisions`
 - `units` と `recipes` は外部キーでつながっていない。`phases` の中の材料の `unit` を、保存の前にトリガーが `units` と照らし合わせる（点線）
+- `photo_path` は Storage のバケット `recipe-photos` の中の場所。テーブルどうしのつながりではないので、図には入れない（[写真](../docs/specs/data.md#写真)）
 
 ```mermaid
 erDiagram
@@ -21,7 +22,7 @@ erDiagram
         text taste "味の総評"
         text_array main_foods "主な食材"
         jsonb nutrition "栄養の概算"
-        text photo_path
+        text photo_path "Storage の写真の場所 自分の ID のフォルダーの中だけ"
         boolean is_favorite
         integer schema_version
         timestamptz created_at
