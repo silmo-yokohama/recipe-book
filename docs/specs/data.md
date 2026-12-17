@@ -174,9 +174,9 @@
 ### 写真を描く仕組み
 
 - 描くのは Edge Function `recipe-photo`（[supabase/functions/recipe-photo/index.ts](../../supabase/functions/recipe-photo/index.ts)）。2 つの動きを持つ
-  - `generate`: 料理ごとの差し込みを受け取り、決まった型の指示文に入れて、角度の違う候補を 2 枚描き、Storage に置く。候補の場所と URL を返す
+  - `generate`: 指示文を 1 つか 2 つ受け取り、1 つにつき 1 枚描いて Storage に置く。候補の場所と URL を返す。指示文はそのまま Gemini に送り、Edge Function は型を持たない
   - `cleanup`: レシピの ID だけを受け取り、そのレシピのフォルダーの画像のうち、いま `photo_path` に付いている 1 枚のほかを消す。写真が付いていなければフォルダーの中を全部消す。消す場所を外から受け取らないので、付いている写真やほかのレシピの画像を消すことはない
-- 指示文の型は Edge Function の中に 1 つだけ置く。料理ごとに変えるのは、料理名（英語とローマ字）、皿に見える材料、器、盛り付け、温かいか、時間帯の光、テーブルの面だけ。家庭の食卓で撮ったような写真にそろえるため（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
+- 指示文は、Claude Duet が料理ごとに英語で丸ごと書く。決まった型は置かず、光、カメラ、具の見え方、盛り付け、食卓の生活感、描かないものといった観点を料理に合わせて書く。観点は [写真を付ける](../operations/runbook.md#写真を付ける) にある。型に差し込む形では、具の形や薬味のような料理ごとの見た目を書き切れないため（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
 - Edge Function は Supabase のログインの印（JWT）を確かめない。代わりに、呼び出しに付いた合い言葉を、service_role だけが呼べる `verify_recipe_photo_token` で確かめる。合い言葉は Vault の `recipe_photo_token` にあり、データベースの中で作った。リポジトリにも会話にも出さない
 - Edge Function を呼ぶのは、データベースの `private.call_recipe_photo(本文)` だけ。合い言葉を付けて pg_net で呼び、受付番号を返す。返事は `net._http_response` に入り、6 時間で消える。`private` のスキーマは API に出さないので、画面からは呼べない
 - Gemini の API キーは Edge Function の秘密（Secrets）の `GEMINI_API_KEY` にある（[環境とサービス](../operations/environments.md#使っているサービス)）

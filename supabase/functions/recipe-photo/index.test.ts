@@ -1,10 +1,7 @@
 // 仕様: docs/specs/data.md#写真
 import { describe, expect, it, vi } from "vitest";
 import {
-  ANGLES,
   BadRequestError,
-  buildPrompt,
-  type Dish,
   type Env,
   extractImage,
   handle,
@@ -14,16 +11,10 @@ import {
   secretKeyFrom,
 } from "./index";
 
-const DISH: Dish = {
-  nameEn: "pork ginger stir-fry",
-  nameRomaji: "butano shogayaki",
-  ingredients: "thin slices of pork glazed with ginger sauce, shredded cabbage",
-  vessel: "a round white ceramic plate",
-  plating: "the pork overlapping on one side, the cabbage piled on the other",
-  hot: true,
-  light: "warm early-evening light",
-  table: "a light oak table",
-};
+const PROMPTS = [
+  "A candid, photorealistic photo of butano shogayaki, seen from a seated diner's eye level.",
+  "A close, low-angle photo of butano shogayaki with the glossy sauce catching the light.",
+];
 
 const ID = "20261216-2zya";
 const NOW = new Date("2026-12-17T03:04:05.678Z");
@@ -93,10 +84,22 @@ function post(body: unknown, token: string | null = "token") {
 }
 
 describe("parseRequest", () => {
-  it("描く呼び出しを、前後の空白を落として読む", () => {
+  it("描く呼び出しの指示文を、前後の空白を落としてそのまま読む", () => {
     expect(
-      parseRequest({ action: "generate", recipeId: ID, dish: { ...DISH, nameEn: "  pork  " } }),
-    ).toEqual({ action: "generate", recipeId: ID, dish: { ...DISH, nameEn: "pork" } });
+      parseRequest({
+        action: "generate",
+        recipeId: ID,
+        prompts: [`  ${PROMPTS[0]}  `, PROMPTS[1]],
+      }),
+    ).toEqual({ action: "generate", recipeId: ID, prompts: PROMPTS });
+  });
+
+  it("指示文が 1 つでも読む", () => {
+    expect(parseRequest({ action: "generate", recipeId: ID, prompts: [PROMPTS[0]] })).toEqual({
+      action: "generate",
+      recipeId: ID,
+      prompts: [PROMPTS[0]],
+    });
   });
 
   it("消す呼び出しはレシピの ID だけを読み、ほかの場所の指定は受け取らない", () => {
@@ -107,38 +110,21 @@ describe("parseRequest", () => {
 
   it.each([
     ["オブジェクトでない", null, /JSON のオブジェクト/],
-    ["ID の形が違う", { action: "generate", recipeId: "abc", dish: DISH }, /recipeId/],
+    ["ID の形が違う", { action: "generate", recipeId: "abc", prompts: PROMPTS }, /recipeId/],
     ["action が違う", { action: "delete", recipeId: ID }, /generate か cleanup/],
-    ["dish がない", { action: "generate", recipeId: ID }, /dish がない/],
-    ["hot がない", { action: "generate", recipeId: ID, dish: { ...DISH, hot: "yes" } }, /dish.hot/],
-    ["空の文", { action: "generate", recipeId: ID, dish: { ...DISH, vessel: " " } }, /dish.vessel/],
+    ["prompts がない", { action: "generate", recipeId: ID }, /1〜2 個/],
+    ["prompts が空", { action: "generate", recipeId: ID, prompts: [] }, /1〜2 個/],
     [
-      "長すぎる文",
-      { action: "generate", recipeId: ID, dish: { ...DISH, plating: "a".repeat(401) } },
-      /長すぎる/,
+      "prompts が 3 つ",
+      { action: "generate", recipeId: ID, prompts: [...PROMPTS, PROMPTS[0]] },
+      /1〜2 個/,
     ],
+    ["空の文", { action: "generate", recipeId: ID, prompts: [PROMPTS[0], " "] }, /prompts\[1\]/],
+    ["文でない", { action: "generate", recipeId: ID, prompts: [42] }, /prompts\[0\]/],
+    ["長すぎる文", { action: "generate", recipeId: ID, prompts: ["a".repeat(6001)] }, /長すぎる/],
   ])("%s なら止める", (_, body, message) => {
     expect(() => parseRequest(body)).toThrow(BadRequestError);
     expect(() => parseRequest(body)).toThrow(message);
-  });
-});
-
-describe("buildPrompt", () => {
-  it("決まった型に、料理ごとの差し込みと角度を入れる", () => {
-    const prompt = buildPrompt(DISH, ANGLES[0]);
-    expect(prompt).toContain(
-      "photo of pork ginger stir-fry (butano shogayaki), a Japanese home-cooked dish",
-    );
-    expect(prompt).toContain(`On the plate: ${DISH.ingredients}. Only these ingredients appear`);
-    expect(prompt).toContain(`It is served in ${DISH.vessel}. Plating: ${DISH.plating}.`);
-    expect(prompt).toContain(`Light: ${DISH.light}.`);
-    expect(prompt).toContain(`Setting: a lived-in dining table, ${DISH.table}.`);
-    expect(prompt).toContain(`Camera: ${ANGLES[0]}.`);
-    expect(prompt).toContain("steam");
-  });
-
-  it("冷たい料理には湯気を書かない", () => {
-    expect(buildPrompt({ ...DISH, hot: false }, ANGLES[1])).not.toContain("steam");
   });
 });
 
@@ -203,7 +189,10 @@ describe("secretKeyFrom", () => {
 describe("handle", () => {
   it("2 枚を描いて置き、候補の場所と URL を返す", async () => {
     const env = makeEnv(okRoute);
-    const response = await handle(post({ action: "generate", recipeId: ID, dish: DISH }), env);
+    const response = await handle(
+      post({ action: "generate", recipeId: ID, prompts: PROMPTS }),
+      env,
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
@@ -226,7 +215,7 @@ describe("handle", () => {
     const geminiCalls = env.calls.filter(([url]) => url.includes("generativelanguage"));
     expect(geminiCalls).toHaveLength(2);
     const geminiBody = JSON.parse(String(geminiCalls[1][1].body));
-    expect(geminiBody.contents[0].parts[0].text).toContain(ANGLES[1]);
+    expect(geminiBody.contents[0].parts[0].text).toBe(PROMPTS[1]);
     expect(geminiBody.generationConfig).toEqual({
       responseModalities: ["IMAGE"],
       imageConfig: { aspectRatio: "4:3", imageSize: "1K" },
@@ -243,6 +232,19 @@ describe("handle", () => {
       "x-upsert": "false",
     });
     expect(new TextDecoder().decode(uploads[0][1].body as Uint8Array)).toBe("png-bytes");
+  });
+
+  it("指示文が 1 つなら 1 枚だけ描く", async () => {
+    const env = makeEnv(okRoute);
+    const response = await handle(
+      post({ action: "generate", recipeId: ID, prompts: [PROMPTS[0]] }),
+      env,
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).candidates.map((c: { path: string }) => c.path)).toEqual([
+      `${ID}/20261217030405-1.png`,
+    ]);
+    expect(env.calls.filter(([url]) => url.includes("generativelanguage"))).toHaveLength(1);
   });
 
   it("古い形の鍵は Authorization にも入れる", async () => {
@@ -263,7 +265,10 @@ describe("handle", () => {
       }
       return okRoute(url, init);
     });
-    const response = await handle(post({ action: "generate", recipeId: ID, dish: DISH }), env);
+    const response = await handle(
+      post({ action: "generate", recipeId: ID, prompts: PROMPTS }),
+      env,
+    );
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.candidates).toHaveLength(1);
@@ -274,7 +279,10 @@ describe("handle", () => {
     const env = makeEnv((url, init) =>
       url.includes("/storage/") ? new Response("denied", { status: 403 }) : okRoute(url, init),
     );
-    const response = await handle(post({ action: "generate", recipeId: ID, dish: DISH }), env);
+    const response = await handle(
+      post({ action: "generate", recipeId: ID, prompts: PROMPTS }),
+      env,
+    );
     expect(response.status).toBe(502);
     expect((await response.json()).errors).toEqual([
       "Storage に置けなかった（403: denied）",

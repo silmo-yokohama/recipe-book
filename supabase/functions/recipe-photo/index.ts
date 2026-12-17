@@ -1,6 +1,6 @@
 // 仕様: docs/specs/data.md#写真
 // 料理の写真を描く Edge Function。Claude Duet の会話から、データベースの private.call_recipe_photo を通して呼ぶ。
-// - generate: 料理の見た目を受け取り、Gemini（Nano Banana 3）で角度の違う候補を 2 枚描いて、Storage に置く
+// - generate: Claude が料理ごとに丸ごと書いた指示文（1〜2 通り）を受け取り、Gemini（Nano Banana 3）で 1 通りにつき 1 枚描いて、Storage に置く。指示文の型は持たない
 // - cleanup: そのレシピのフォルダーにある画像のうち、いま付いている 1 枚のほかを Storage から消す
 // Supabase の Edge Function は 1 つのファイルで動かし、npm の部品は使わない。Node のテストからも読めるようにする。
 
@@ -8,61 +8,28 @@ export const BUCKET = "recipe-photos";
 export const GEMINI_MODEL = "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
-/** 1 つの文に入れてよい長さ。料理ごとの差し込みは短く書く */
-const MAX_TEXT_LENGTH = 400;
+/** 1 つの指示文に入れてよい長さ。料理ごとの指示文は数百語に収まる */
+const MAX_PROMPT_LENGTH = 6000;
+/** 1 回に描く候補の数の上限 */
+export const MAX_PROMPTS = 2;
 const RECIPE_ID = /^[0-9]{8}-[0-9a-z]{4}$/;
 
-/** 料理ごとに Claude が書く、写真の差し込み。すべて英語で書く */
-export type Dish = {
-  /** 料理名の英語 */
-  nameEn: string;
-  /** 料理名のローマ字 */
-  nameRomaji: string;
-  /** 皿に見える材料。ここに書いたものだけが写る */
-  ingredients: string;
-  /** 器 */
-  vessel: string;
-  /** 盛り付け */
-  plating: string;
-  /** 温かい料理なら湯気を足す */
-  hot: boolean;
-  /** 時間帯の光 */
-  light: string;
-  /** テーブルの面 */
-  table: string;
-};
-
 export type PhotoRequest =
-  { action: "generate"; recipeId: string; dish: Dish } | { action: "cleanup"; recipeId: string };
-
-/** 候補の 2 枚の角度。1 枚目は座った目線、2 枚目は低く寄る */
-export const ANGLES = [
-  "shot from a seated diner's eye level at about 45 degrees, the dish slightly off-center",
-  "shot from lower and closer, at about 30 degrees, the food filling more of the frame",
-] as const;
+  | { action: "generate"; recipeId: string; prompts: string[] }
+  | { action: "cleanup"; recipeId: string };
 
 export class BadRequestError extends Error {}
-
-const DISH_TEXT_FIELDS = [
-  "nameEn",
-  "nameRomaji",
-  "ingredients",
-  "vessel",
-  "plating",
-  "light",
-  "table",
-] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function text(value: unknown, name: string): string {
+function prompt(value: unknown, index: number): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new BadRequestError(`${name} が空か、文でない`);
+    throw new BadRequestError(`prompts[${index}] が空か、文でない`);
   }
-  if (value.length > MAX_TEXT_LENGTH) {
-    throw new BadRequestError(`${name} が長すぎる（${MAX_TEXT_LENGTH} 字まで）`);
+  if (value.length > MAX_PROMPT_LENGTH) {
+    throw new BadRequestError(`prompts[${index}] が長すぎる（${MAX_PROMPT_LENGTH} 字まで）`);
   }
   return value.trim();
 }
@@ -80,33 +47,16 @@ export function parseRequest(body: unknown): PhotoRequest {
   const id = recipeId(body.recipeId);
 
   if (body.action === "generate") {
-    const dish = body.dish;
-    if (!isRecord(dish)) throw new BadRequestError("dish がない");
-    if (typeof dish.hot !== "boolean")
-      throw new BadRequestError("dish.hot が true か false でない");
-    const texts = Object.fromEntries(
-      DISH_TEXT_FIELDS.map((field) => [field, text(dish[field], `dish.${field}`)]),
-    ) as Omit<Dish, "hot">;
-    return { action: "generate", recipeId: id, dish: { ...texts, hot: dish.hot } };
+    const prompts = body.prompts;
+    if (!Array.isArray(prompts) || prompts.length === 0 || prompts.length > MAX_PROMPTS) {
+      throw new BadRequestError(`prompts は 1〜${MAX_PROMPTS} 個の指示文の並び`);
+    }
+    return { action: "generate", recipeId: id, prompts: prompts.map(prompt) };
   }
 
   if (body.action === "cleanup") return { action: "cleanup", recipeId: id };
 
   throw new BadRequestError("action は generate か cleanup");
-}
-
-/** 写真の指示文。決まった型に、料理ごとの差し込みと角度を入れる */
-export function buildPrompt(dish: Dish, angle: string): string {
-  const steam = dish.hot ? " A thin wisp of real steam rises from the food." : "";
-  return [
-    `A candid, photorealistic photo of ${dish.nameEn} (${dish.nameRomaji}), a Japanese home-cooked dish, just served on a home dining table.`,
-    `On the plate: ${dish.ingredients}. Only these ingredients appear in the dish.`,
-    `It is served in ${dish.vessel}. Plating: ${dish.plating}. The plating is neat and cared for, like a home cook who wants it to look nice, but not restaurant-perfect: the portion is slightly uneven, a little sauce has run toward the rim, and a few drops and crumbs sit on the table.${steam}`,
-    `Light: ${dish.light}. Window light comes from behind and slightly to the side of the dish, a gentle backlight that makes glossy surfaces glow without blowing out the highlights. Soft natural shadows fall toward the camera, with a faint window-frame pattern on the table.`,
-    `Setting: a lived-in dining table, ${dish.table}. Around the dish, partly cut off by the frame and softly out of focus: chopsticks on a chopstick rest, a glass of barley tea, a soy sauce bottle, a folded kitchen towel and a few everyday things left on the table. The clutter feels real but stays in the background and never covers the food.`,
-    `Camera: ${angle}. Shot handheld on a mirrorless camera with a 35mm lens at f/2.8, focused on the front edge of the food, the background melting into soft bokeh. Very slight handheld softness, mild vignetting, natural true-to-life color and faint grain in the shadows, like a photo on a home-cooking blog.`,
-    "Aspect ratio 4:3. No text, logos or watermarks, no people's faces, no forks or knives, no plastic-looking or oversaturated food.",
-  ].join("\n");
 }
 
 export type GeneratedImage = { mimeType: string; base64: string; usage: unknown };
@@ -230,11 +180,11 @@ async function upload(env: Env, path: string, image: GeneratedImage): Promise<vo
   if (!response.ok) throw new Error(`Storage に置けなかった（${await failureDetail(response)}）`);
 }
 
-async function generate(env: Env, id: string, dish: Dish) {
+async function generate(env: Env, id: string, prompts: string[]) {
   const now = env.now();
   const results = await Promise.allSettled(
-    ANGLES.map(async (angle, index) => {
-      const image = await generateImage(env, buildPrompt(dish, angle));
+    prompts.map(async (text, index) => {
+      const image = await generateImage(env, text);
       const path = photoPath(id, now, index + 1, image.mimeType);
       await upload(env, path, image);
       return { path, url: publicUrl(env.supabaseUrl, path), usage: image.usage };
@@ -314,7 +264,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     }
     const body = parseRequest(await request.json().catch(() => null));
     if (body.action === "cleanup") return json(200, await cleanup(env, body.recipeId));
-    const result = await generate(env, body.recipeId, body.dish);
+    const result = await generate(env, body.recipeId, body.prompts);
     return json(result.candidates.length > 0 ? 200 : 502, result);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
