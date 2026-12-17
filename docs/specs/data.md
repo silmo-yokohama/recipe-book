@@ -18,13 +18,13 @@
 - 全テーブルで RLS を有効にし、画面の役割（`anon`、`authenticated`）には読む決まりだけを置く。書き込みの決まりは作らない
 - 書き込みは Claude Duet が Supabase のコネクタで行う
 - 画面から「読める」テーブルの中身は、公開用の鍵で誰でも読める。作った感想、調整の理由、元から変えた点の理由、栄養の総評と補うひとことなどには料理のことだけを書く（共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと)）
-- 写真は Supabase の Storage に置き、場所を `recipes.photo_path` に持つ
+- 写真は Supabase の Storage に置き、場所を `recipes.photo_path` に持つ。詳しくは [写真](#写真)
 
 ## レシピ本体
 
 - ID は「登録日（日本時間）-英小文字と数字 4 文字」（例: `20261213-k7m2`）。省けば自動で付く
 - 1 つのレシピが持つもの: 料理名、概要、カテゴリー、取り込みかゼロからか、出典の URL、材料と手順、元から変えた点と理由、AI の補足、味の総評、主な食材、栄養の概算、写真の場所、お気に入り、データの形の版、登録日時、更新日時
-- 中身を変えると前の版が `recipe_revisions` に自動で残り、`updated_at` が進む。お気に入りの切り替えでは進まない
+- 中身を変えると前の版が `recipe_revisions` に自動で残り、`updated_at` が進む。お気に入りの切り替えと写真の付け替えでは進まない
 
 ## 材料と手順の形
 
@@ -162,6 +162,27 @@
 - 閲覧数を記録できなかったときも、料理の詳細はそのまま出す
 
 実装: [src/data/views.ts](../../src/data/views.ts)、[記録する部品](../../src/components/ViewCounter.tsx)
+
+## 写真
+
+- 写真は AI（Gemini の Nano Banana 3）が描いた料理のイメージ。画面では「AI が生成したイメージ」と出す（[料理の詳細](screens.md#料理の詳細)）
+- Storage の公開のバケット `recipe-photos` に置く。URL を知っていれば誰でも見られる。中身を並べて見る決まりと書き込みの決まりは作らないので、画面からは一覧も、置くことも、消すこともできない
+- 1 枚 5MB まで。形は JPEG、PNG、WebP
+- 場所は `レシピの ID/描いた時刻-番号.jpg`（例: `20261216-2zya/20261217030405-1.jpg`）。`recipes.photo_path` には、そのレシピの ID のフォルダーの中の画像しか入れられない（データベースの決まり `recipes_photo_path_in_own_folder`）
+- 写真を付け替えても、前の版は残さず、`updated_at` も進めない。レシピの中身は変わらないため（[変更履歴](#変更履歴) にも書かない）
+
+### 写真を描く仕組み
+
+- 描くのは Edge Function `recipe-photo`（[supabase/functions/recipe-photo/index.ts](../../supabase/functions/recipe-photo/index.ts)）。2 つの動きを持つ
+  - `generate`: 料理ごとの差し込みを受け取り、決まった型の指示文に入れて、角度の違う候補を 2 枚描き、Storage に置く。候補の場所と URL を返す
+  - `cleanup`: 選ばれなかった候補を消す。そのレシピのフォルダーの中の画像しか消さない
+- 指示文の型は Edge Function の中に 1 つだけ置く。料理ごとに変えるのは、料理名（英語とローマ字）、皿に見える材料、器、盛り付け、温かいか、時間帯の光、テーブルの面だけ。家庭の食卓で撮ったような写真にそろえるため（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
+- Edge Function は Supabase のログインの印（JWT）を確かめない。代わりに、呼び出しに付いた合い言葉を、service_role だけが呼べる `verify_recipe_photo_token` で確かめる。合い言葉は Vault の `recipe_photo_token` にあり、データベースの中で作った。リポジトリにも会話にも出さない
+- Edge Function を呼ぶのは、データベースの `private.call_recipe_photo(本文)` だけ。合い言葉を付けて pg_net で呼び、受付番号を返す。返事は `net._http_response` に入り、6 時間で消える。`private` のスキーマは API に出さないので、画面からは呼べない
+- Gemini の API キーは Edge Function の秘密（Secrets）の `GEMINI_API_KEY` にある（[環境とサービス](../operations/environments.md#使っているサービス)）
+- 写真を付ける手順は [写真を付ける](../operations/runbook.md#写真を付ける) にある
+
+実装: [写真の URL](../../src/data/recipes.ts)、[写真の部品](../../src/components/RecipePhoto.tsx)、[定義](../../supabase/migrations/20261217000000_recipe_photos.sql)
 
 ## 型の定義
 

@@ -17,6 +17,8 @@
 
 - 使う鍵は公開用の鍵（publishable key）だけ。公開してよい種類の鍵なので、接続先の URL と一緒に、読み出しの層の 1 ファイルにだけ置く
 - 書き込みの鍵は画面にもリポジトリにも置かない
+- 料理の写真は、Storage の公開の URL を画面がそのまま読む。写真の場所から URL を作るのは読み出しの層（[写真](data.md#写真)）
+- 写真を描く Edge Function は画面から呼ばない。リポジトリの [supabase/functions/](../../supabase/functions/) に置き、Supabase のコネクタで出す。Supabase の Edge Function は 1 つのファイルで動かし、npm の部品を使わないので、Node のテストからも読める
 - 画面から Supabase に直接つなぐのは閲覧数だけ。詳細を開くと `count_recipe_view` を呼び、よく見る順を選んだときだけ `recipe_view_counts` を読む
 - Supabase へは部品（supabase-js）を足さず、REST の素の読み出し（`fetch`）でつなぐ
 
