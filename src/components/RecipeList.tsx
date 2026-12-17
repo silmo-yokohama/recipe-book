@@ -32,8 +32,12 @@ type ViewCountsState =
 /** 一覧の上の札（お気に入り、カテゴリ）の形 */
 const CHIP_SHAPE = "h-10.5 rounded-[21px]";
 const CATEGORY_CHIP_SHAPE = `${CHIP_SHAPE} px-4`;
-/** 横に流れる札の並び */
-const RAIL = "-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
+/**
+ * 横に流れる札の並び。
+ * relative は、札の中の読み上げ用の文字（sr-only、位置は absolute）をこの並びの中に閉じ込めるため。
+ * ないと、はみ出した札の文字が並びの外に出て、ページが横に広がる
+ */
+const RAIL = "relative -mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
 
 export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [text, setText] = useState("");
