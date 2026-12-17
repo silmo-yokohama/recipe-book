@@ -6,7 +6,7 @@ import { LIST_PATH, listPath, recipeDetailPath, recipeStepsPath } from "@/domain
 import type { Recipe } from "@/domain/recipe";
 import { sourceSiteName } from "@/domain/source";
 import { BackLink } from "./BackLink";
-import { CategoryCover } from "./CategoryCover";
+import { DishCover } from "./DishCover";
 import { CopyDishButton } from "./CopyDishButton";
 import { ForwardIcon, StarIcon } from "./icons";
 import { NutritionChart } from "./NutritionChart";
@@ -14,7 +14,6 @@ import { PairedRecipes } from "./PairedRecipes";
 import { Pill } from "./Pill";
 import { BADGE_SHAPE, BAR_BADGE_SHAPE, BORDER, HEADING, PRESSABLE } from "./styles";
 import { RecentRecorder } from "./RecentRecorder";
-import { RecipePhoto } from "./RecipePhoto";
 import { ViewCounter } from "./ViewCounter";
 
 export function RecipeDetail({ recipe }: { recipe: Recipe }) {
@@ -37,11 +36,12 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         もどる
       </BackLink>
       <div className="mx-4 mt-1">
-        {recipe.photoUrl ? (
-          <RecipePhoto url={recipe.photoUrl} title={recipe.title} />
-        ) : (
-          <CategoryCover category={recipe.category} variant="hero" />
-        )}
+        <DishCover
+          category={recipe.category}
+          photoUrl={recipe.photoUrl}
+          title={recipe.title}
+          variant="hero"
+        />
       </div>
       <section className="flex flex-col gap-3 px-5 pt-7.5">
         <div className="flex items-center gap-2">

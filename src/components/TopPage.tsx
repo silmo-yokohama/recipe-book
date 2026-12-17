@@ -8,7 +8,7 @@ import type { ListItem } from "@/domain/list";
 import { LIST_PATH, listPath, recipeDetailPath, TOP_PATH } from "@/domain/paths";
 import { pickRecent } from "@/domain/recent";
 import { categoryCounts, freshItems, moodTags, RECENT_COUNT, type LogEntry } from "@/domain/top";
-import { CategoryCover } from "./CategoryCover";
+import { DishCover } from "./DishCover";
 import { CategoryIcon, LogoIcon, SearchIcon } from "./icons";
 import { RecipeCard } from "./RecipeCard";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
@@ -73,7 +73,12 @@ function RecentRecipes({ items }: { items: readonly ListItem[] }) {
             href={recipeDetailPath(item.id)}
             className={`flex w-33 shrink-0 flex-col gap-2 rounded-[18px] bg-white p-2.5 text-ink no-underline shadow-pop-3 ${TILE_TILTS[index % TILE_TILTS.length]} ${BORDER} ${PRESSABLE}`}
           >
-            <CategoryCover category={item.category} variant="tile" />
+            <DishCover
+              category={item.category}
+              photoUrl={item.photoUrl}
+              title={item.title}
+              variant="tile"
+            />
             <span className="text-[13px] leading-[1.4] font-bold">{item.title}</span>
           </Link>
         ))}

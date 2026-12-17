@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { ListItem } from "@/domain/list";
 import { LIST_PATH, recipeDetailPath } from "@/domain/paths";
 import { greeting, pickIndex } from "@/domain/top";
-import { CategoryCover } from "./CategoryCover";
+import { DishCover } from "./DishCover";
 import { SearchIcon, ShuffleIcon, SteamingPotIcon } from "./icons";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
 import { useOpenedAt } from "./useOpenedAt";
@@ -52,7 +52,12 @@ export function TopHero({ items }: { items: readonly ListItem[] }) {
             href={recipeDetailPath(picked.id)}
             className={`flex -rotate-2 items-center gap-3 rounded-[18px] bg-white p-2.5 text-ink no-underline shadow-pop-3 motion-safe:animate-pop-in ${BORDER} ${PRESSABLE}`}
           >
-            <CategoryCover category={picked.category} variant="thumb" />
+            <DishCover
+              category={picked.category}
+              photoUrl={picked.photoUrl}
+              title={picked.title}
+              variant="thumb"
+            />
             <span className="flex min-w-0 flex-col">
               <span className="text-xs font-bold text-muted">今日はこれ！</span>
               <span className="leading-[1.4] font-bold">{picked.title}</span>
