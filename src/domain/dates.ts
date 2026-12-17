@@ -63,12 +63,6 @@ export function formatJapaneseMonthDay(isoDateTime: string): string {
   return `${month}月${day}日`;
 }
 
-/** 日時（ISO 8601）を、日本時間の「2026年12月8日」の形にする */
-export function formatJapaneseDate(isoDateTime: string): string {
-  const [year, month, day] = dateParts(tokyoDate(isoDateTime));
-  return `${year}年${month}月${day}日`;
-}
-
 /** 「2026-12-08」を「2026.12.8」の形にする */
 export function formatDotDate(date: string): string {
   const [year, month, day] = dateParts(date);

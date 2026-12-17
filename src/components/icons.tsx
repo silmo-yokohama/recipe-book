@@ -47,8 +47,14 @@ export function ShuffleIcon(props: IconProps) {
   );
 }
 
-/** サイトの印のおわん */
-export function LogoIcon({ size = 30 }: { size?: number }) {
+/** サイトの印のおわん。濃い地に置くときは、線の色を stroke-paper に変える */
+export function LogoIcon({
+  size = 30,
+  strokeClassName = "stroke-ink",
+}: {
+  size?: number;
+  strokeClassName?: "stroke-ink" | "stroke-paper";
+}) {
   return (
     <svg
       width={size}
@@ -57,7 +63,7 @@ export function LogoIcon({ size = 30 }: { size?: number }) {
       strokeWidth={2.5}
       strokeLinejoin="round"
       aria-hidden="true"
-      className="fill-mustard stroke-ink"
+      className={`fill-mustard ${strokeClassName}`}
     >
       <path d="M6 20h32a16 14 0 0 1-32 0z" />
       <path d="M18 34h8v4h-8z" />

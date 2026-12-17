@@ -2,13 +2,7 @@
 // トップに並べるもの。カテゴリーの数、気分のタグ、新しく入った・変わった料理、更新履歴、おまかせの 1 品。
 import { recipeBadge, type Badge } from "./badges";
 import { CATEGORIES, type Category } from "./categories";
-import {
-  formatJapaneseDate,
-  formatJapaneseMonthDay,
-  formatShortDate,
-  tokyoDate,
-  tokyoHour,
-} from "./dates";
+import { formatJapaneseMonthDay, formatShortDate, tokyoDate, tokyoHour } from "./dates";
 import type { ListItem } from "./list";
 import type { Recipe } from "./recipe";
 import { tagGroups } from "./tags";
@@ -136,15 +130,6 @@ export function updateLog(
     )
     .slice(0, LOG_COUNT)
     .map(({ recipeId, title, kind, date, note }) => ({ recipeId, title, kind, date, note }));
-}
-
-/** いちばん最近に料理を登録したか中身を変えた日（「2026年12月11日」）。料理がなければ null */
-export function lastUpdated(recipes: readonly Pick<Recipe, "updatedAt">[]): string | null {
-  // 登録したときは updatedAt が createdAt と同じなので、updatedAt だけを見ればよい
-  const latest = recipes
-    .map((recipe) => recipe.updatedAt)
-    .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
-  return latest === undefined ? null : formatJapaneseDate(latest);
 }
 
 /**

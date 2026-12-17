@@ -60,6 +60,9 @@
   --shadow-pop-3: 3px 3px 0 var(--color-ink);
   --shadow-pop-4: 4px 4px 0 var(--color-ink);
   --shadow-pop-5: 5px 5px 0 var(--color-ink);
+  /* 濃い地（フッター）の上のボタンの影 */
+  --shadow-pop-paper-1: 1px 1px 0 var(--color-paper);
+  --shadow-pop-paper-2: 2px 2px 0 var(--color-paper);
 
   /* トップの湯気と、おまかせの 1 品が出るときの動き */
   --animate-steam: steam 2.4s ease-in-out infinite;

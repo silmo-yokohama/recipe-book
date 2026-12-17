@@ -8,20 +8,26 @@ export const TOP_PATH = "/";
 /** 一覧。料理の詳細とレシピは、この下に料理の ID を付けた住所 */
 export const LIST_PATH = "/dishes";
 
-/** 一覧を開いたときに最初からかける絞り込み。住所の ?category= と ?tag= で渡す */
+/** 一覧を開いたときに最初からかける絞り込み。住所の ?category=、?tag=、?favorites= で渡す */
 export type ListEntry = {
   category: Category | null;
   tags: string[];
+  /** お気に入りだけを出す */
+  favoritesOnly: boolean;
 };
 
 const CATEGORY_PARAM = "category";
 const TAG_PARAM = "tag";
+const FAVORITES_PARAM = "favorites";
+/** お気に入りだけを出すときの ?favorites= の値 */
+const FAVORITES_ON = "1";
 
 /** 絞り込みをかけた一覧の住所。タグは ?tag= を重ねて渡す */
 export function listPath(entry: Partial<ListEntry> = {}): string {
   const params = new URLSearchParams();
   if (entry.category) params.set(CATEGORY_PARAM, entry.category);
   for (const tag of entry.tags ?? []) params.append(TAG_PARAM, tag);
+  if (entry.favoritesOnly) params.set(FAVORITES_PARAM, FAVORITES_ON);
   const search = params.toString();
   return search ? `${LIST_PATH}?${search}` : LIST_PATH;
 }
@@ -34,6 +40,7 @@ export function parseListEntry(search: string): ListEntry {
   return {
     category: category !== null && isCategory(category) ? category : null,
     tags: [...new Set(tags)],
+    favoritesOnly: params.get(FAVORITES_PARAM) === FAVORITES_ON,
   };
 }
 

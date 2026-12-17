@@ -27,7 +27,8 @@ import { useOpenedAt } from "./useOpenedAt";
 
 /** よく見る順の閲覧数の読み込み。選ぶまでは読まない */
 type ViewCountsState =
-  { status: "idle" | "loading" | "failed" } | { status: "loaded"; counts: ViewCounts };
+  | { status: "idle" | "loading" | "failed" }
+  | { status: "loaded"; counts: ViewCounts };
 
 /** 一覧の上の札（お気に入り、カテゴリ）の形 */
 const CHIP_SHAPE = "h-10.5 rounded-[21px]";
@@ -53,6 +54,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
     if (search && entry) {
       setCategory(entry.category);
       setPickedTags(entry.tags);
+      setFavoritesOnly(entry.favoritesOnly);
     }
   }
   useEffect(() => {
