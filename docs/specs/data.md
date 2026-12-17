@@ -167,15 +167,15 @@
 
 - 写真は AI（Gemini の Nano Banana 3）が描いた料理のイメージ。画面では「AI が生成したイメージ」と出す（[料理の詳細](screens.md#料理の詳細)）
 - Storage の公開のバケット `recipe-photos` に置く。URL を知っていれば誰でも見られる。中身を並べて見る決まりと書き込みの決まりは作らないので、画面からは一覧も、置くことも、消すこともできない
-- 1 枚 5MB まで。形は JPEG、PNG、WebP
-- 場所は `レシピの ID/描いた時刻-番号.jpg`（例: `20261216-2zya/20261217030405-1.jpg`）。`recipes.photo_path` には、そのレシピの ID のフォルダーの中の画像しか入れられない（データベースの決まり `recipes_photo_path_in_own_folder`）
+- 1 枚 5MB まで。形は JPEG、PNG、WebP。Gemini は PNG で返すことが多く、1 枚が重くなりやすい。画面では Vercel の画像の変換で、画面の幅に縮めて出す（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
+- 場所は `レシピの ID/描いた時刻-番号.拡張子`（例: `20261216-2zya/20261217030405-1.png`）。`recipes.photo_path` には、そのレシピの ID のフォルダーの中の画像しか入れられない（データベースの決まり `recipes_photo_path_in_own_folder`）
 - 写真を付け替えても、前の版は残さず、`updated_at` も進めない。レシピの中身は変わらないため（[変更履歴](#変更履歴) にも書かない）
 
 ### 写真を描く仕組み
 
 - 描くのは Edge Function `recipe-photo`（[supabase/functions/recipe-photo/index.ts](../../supabase/functions/recipe-photo/index.ts)）。2 つの動きを持つ
   - `generate`: 料理ごとの差し込みを受け取り、決まった型の指示文に入れて、角度の違う候補を 2 枚描き、Storage に置く。候補の場所と URL を返す
-  - `cleanup`: 選ばれなかった候補を消す。そのレシピのフォルダーの中の画像しか消さない
+  - `cleanup`: レシピの ID だけを受け取り、そのレシピのフォルダーの画像のうち、いま `photo_path` に付いている 1 枚のほかを消す。写真が付いていなければフォルダーの中を全部消す。消す場所を外から受け取らないので、付いている写真やほかのレシピの画像を消すことはない
 - 指示文の型は Edge Function の中に 1 つだけ置く。料理ごとに変えるのは、料理名（英語とローマ字）、皿に見える材料、器、盛り付け、温かいか、時間帯の光、テーブルの面だけ。家庭の食卓で撮ったような写真にそろえるため（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
 - Edge Function は Supabase のログインの印（JWT）を確かめない。代わりに、呼び出しに付いた合い言葉を、service_role だけが呼べる `verify_recipe_photo_token` で確かめる。合い言葉は Vault の `recipe_photo_token` にあり、データベースの中で作った。リポジトリにも会話にも出さない
 - Edge Function を呼ぶのは、データベースの `private.call_recipe_photo(本文)` だけ。合い言葉を付けて pg_net で呼び、受付番号を返す。返事は `net._http_response` に入り、6 時間で消える。`private` のスキーマは API に出さないので、画面からは呼べない

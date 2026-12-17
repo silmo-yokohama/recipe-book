@@ -67,10 +67,20 @@ function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status });
 }
 
-/** 合い言葉は通し、Gemini と Storage は成功する */
+const ATTACHED = `${ID}/20261217030405-1.png`;
+
+/** 合い言葉は通し、Gemini と Storage は成功する。レシピには候補の 1 枚目が付いている */
 const okRoute: Route = (url) => {
   if (url.endsWith("/rpc/verify_recipe_photo_token")) return jsonResponse(200, true);
   if (url.includes("generativelanguage")) return jsonResponse(200, geminiResponse());
+  if (url.includes("/rest/v1/recipes?")) return jsonResponse(200, [{ photo_path: ATTACHED }]);
+  if (url.includes("/storage/v1/object/list/")) {
+    return jsonResponse(200, [
+      { name: "20261217030405-1.png", id: "a" },
+      { name: "20261217030405-2.png", id: "b" },
+      { name: "old", id: null },
+    ]);
+  }
   return jsonResponse(200, {});
 };
 
@@ -89,13 +99,10 @@ describe("parseRequest", () => {
     ).toEqual({ action: "generate", recipeId: ID, dish: { ...DISH, nameEn: "pork" } });
   });
 
-  it("消す呼び出しを読む", () => {
-    const paths = [`${ID}/20261217030405-1.png`];
-    expect(parseRequest({ action: "cleanup", recipeId: ID, paths })).toEqual({
-      action: "cleanup",
-      recipeId: ID,
-      paths,
-    });
+  it("消す呼び出しはレシピの ID だけを読み、ほかの場所の指定は受け取らない", () => {
+    expect(
+      parseRequest({ action: "cleanup", recipeId: ID, paths: ["20261216-bj6a/1-1.jpg"] }),
+    ).toEqual({ action: "cleanup", recipeId: ID });
   });
 
   it.each([
@@ -109,17 +116,6 @@ describe("parseRequest", () => {
       "長すぎる文",
       { action: "generate", recipeId: ID, dish: { ...DISH, plating: "a".repeat(401) } },
       /長すぎる/,
-    ],
-    ["消す場所が空", { action: "cleanup", recipeId: ID, paths: [] }, /paths/],
-    [
-      "ほかのレシピの写真",
-      { action: "cleanup", recipeId: ID, paths: ["20261216-bj6a/1-1.jpg"] },
-      /このレシピの写真でない/,
-    ],
-    [
-      "フォルダーごと",
-      { action: "cleanup", recipeId: ID, paths: [`${ID}/`] },
-      /このレシピの写真でない/,
     ],
   ])("%s なら止める", (_, body, message) => {
     expect(() => parseRequest(body)).toThrow(BadRequestError);
@@ -251,7 +247,7 @@ describe("handle", () => {
 
   it("古い形の鍵は Authorization にも入れる", async () => {
     const env = makeEnv(okRoute, "eyJold");
-    await handle(post({ action: "cleanup", recipeId: ID, paths: [`${ID}/a-1.jpg`] }), env);
+    await handle(post({ action: "cleanup", recipeId: ID }), env);
     expect(env.calls[0][1].headers).toMatchObject({
       apikey: "eyJold",
       Authorization: "Bearer eyJold",
@@ -286,27 +282,75 @@ describe("handle", () => {
     ]);
   });
 
-  it("選ばれなかった候補を消す", async () => {
+  it("いま付いている 1 枚を残して、フォルダーのほかの画像を消す", async () => {
     const env = makeEnv(okRoute);
-    const paths = [`${ID}/20261217030405-2.png`];
-    const response = await handle(post({ action: "cleanup", recipeId: ID, paths }), env);
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ removed: paths });
-    const [url, init] = env.calls[1];
+    expect(await response.json()).toEqual({
+      kept: ATTACHED,
+      removed: [`${ID}/20261217030405-2.png`],
+    });
+    expect(env.calls[1][0]).toBe(`${SUPABASE_URL}/rest/v1/recipes?id=eq.${ID}&select=photo_path`);
+    const [listUrl, listInit] = env.calls[2];
+    expect(listUrl).toBe(`${SUPABASE_URL}/storage/v1/object/list/recipe-photos`);
+    expect(JSON.parse(String(listInit.body))).toEqual({ prefix: `${ID}/`, limit: 1000, offset: 0 });
+    const [url, init] = env.calls[3];
     expect(url).toBe(`${SUPABASE_URL}/storage/v1/object/recipe-photos`);
     expect(init.method).toBe("DELETE");
-    expect(JSON.parse(String(init.body))).toEqual({ prefixes: paths });
+    expect(JSON.parse(String(init.body))).toEqual({ prefixes: [`${ID}/20261217030405-2.png`] });
+  });
+
+  it("写真が付いていなければ、フォルダーの画像を全部消す", async () => {
+    const env = makeEnv((url, init) =>
+      url.includes("/rest/v1/recipes?")
+        ? jsonResponse(200, [{ photo_path: null }])
+        : okRoute(url, init),
+    );
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
+    expect(await response.json()).toEqual({
+      kept: null,
+      removed: [`${ID}/20261217030405-1.png`, `${ID}/20261217030405-2.png`],
+    });
+  });
+
+  it("消すものがなければ、消す呼び出しをしない", async () => {
+    const env = makeEnv((url, init) =>
+      url.includes("/storage/v1/object/list/") ? jsonResponse(200, []) : okRoute(url, init),
+    );
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
+    expect(await response.json()).toEqual({ kept: ATTACHED, removed: [] });
+    expect(env.calls.some(([, init]) => init.method === "DELETE")).toBe(false);
+  });
+
+  it("レシピがなければ 400 を返し、何も消さない", async () => {
+    const env = makeEnv((url, init) =>
+      url.includes("/rest/v1/recipes?") ? jsonResponse(200, []) : okRoute(url, init),
+    );
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: `レシピがない: ${ID}` });
+    expect(env.calls.some(([, init]) => init.method === "DELETE")).toBe(false);
+  });
+
+  it.each([
+    ["レシピを読めない", "/rest/v1/recipes?", "レシピを読めなかった（500: no）"],
+    ["一覧を読めない", "/storage/v1/object/list/", "Storage の一覧を読めなかった（500: no）"],
+  ])("%s なら 500 を返し、何も消さない", async (_, part, error) => {
+    const env = makeEnv((url, init) =>
+      url.includes(part) ? new Response("no", { status: 500 }) : okRoute(url, init),
+    );
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error });
+    expect(env.calls.some(([, init]) => init.method === "DELETE")).toBe(false);
   });
 
   it("消せなければ 500 を返す", async () => {
     const env = makeEnv((url, init) =>
       init.method === "DELETE" ? new Response("no", { status: 500 }) : okRoute(url, init),
     );
-    const response = await handle(
-      post({ action: "cleanup", recipeId: ID, paths: [`${ID}/a-1.jpg`] }),
-      env,
-    );
+    const response = await handle(post({ action: "cleanup", recipeId: ID }), env);
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "Storage から消せなかった（500: no）" });
   });

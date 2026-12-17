@@ -25,7 +25,7 @@ import { parseStepText } from "@/domain/steps";
 import { sanitizeSvg, SvgError } from "@/domain/svg";
 import { byTagOrder, type Tag } from "@/domain/tags";
 import type { Json, Tables } from "./database.types";
-import { requestSupabase, SUPABASE_URL, type Fetch } from "./supabase";
+import { PHOTO_BASE_URL, requestSupabase, type Fetch } from "./supabase";
 
 type PairRow = Pick<Tables<"recipe_pairs">, "recipe_a" | "recipe_b" | "reason">;
 
@@ -404,16 +404,12 @@ function toSourceUrl(value: string | null, recipeId: string): string | null {
   return value;
 }
 
-/** 写真を置く Storage のバケット。正本は docs/specs/data.md#写真 */
-const PHOTO_BUCKET = "recipe-photos";
-
 /**
  * Storage の写真の場所から、公開の URL を作る。
  * 場所の形（そのレシピの ID のフォルダーの中の画像）はデータベースの決まりが守る
  */
 export function photoUrl(path: string): string {
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encoded}`;
+  return `${PHOTO_BASE_URL}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 /** レシピの行を確かめて、画面の形に直す */

@@ -1,7 +1,7 @@
 // 仕様: docs/specs/data.md#写真
 // 料理の写真を描く Edge Function。Claude Duet の会話から、データベースの private.call_recipe_photo を通して呼ぶ。
 // - generate: 料理の見た目を受け取り、Gemini（Nano Banana 3）で角度の違う候補を 2 枚描いて、Storage に置く
-// - cleanup: 選ばれなかった候補を Storage から消す
+// - cleanup: そのレシピのフォルダーにある画像のうち、いま付いている 1 枚のほかを Storage から消す
 // Supabase の Edge Function は 1 つのファイルで動かし、npm の部品は使わない。Node のテストからも読めるようにする。
 
 export const BUCKET = "recipe-photos";
@@ -11,8 +11,6 @@ const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GE
 /** 1 つの文に入れてよい長さ。料理ごとの差し込みは短く書く */
 const MAX_TEXT_LENGTH = 400;
 const RECIPE_ID = /^[0-9]{8}-[0-9a-z]{4}$/;
-/** データベースの recipes_photo_path_in_own_folder と同じ形 */
-const PHOTO_PATH = /^[0-9]{8}-[0-9a-z]{4}\/[0-9A-Za-z_-]+\.(jpg|png|webp)$/;
 
 /** 料理ごとに Claude が書く、写真の差し込み。すべて英語で書く */
 export type Dish = {
@@ -35,8 +33,7 @@ export type Dish = {
 };
 
 export type PhotoRequest =
-  | { action: "generate"; recipeId: string; dish: Dish }
-  | { action: "cleanup"; recipeId: string; paths: string[] };
+  { action: "generate"; recipeId: string; dish: Dish } | { action: "cleanup"; recipeId: string };
 
 /** 候補の 2 枚の角度。1 枚目は座った目線、2 枚目は低く寄る */
 export const ANGLES = [
@@ -93,18 +90,7 @@ export function parseRequest(body: unknown): PhotoRequest {
     return { action: "generate", recipeId: id, dish: { ...texts, hot: dish.hot } };
   }
 
-  if (body.action === "cleanup") {
-    const paths = body.paths;
-    if (!Array.isArray(paths) || paths.length === 0) {
-      throw new BadRequestError("paths が空か、並びでない");
-    }
-    for (const path of paths) {
-      if (typeof path !== "string" || !PHOTO_PATH.test(path) || !path.startsWith(`${id}/`)) {
-        throw new BadRequestError(`このレシピの写真でない場所は消さない: ${String(path)}`);
-      }
-    }
-    return { action: "cleanup", recipeId: id, paths: paths as string[] };
-  }
+  if (body.action === "cleanup") return { action: "cleanup", recipeId: id };
 
   throw new BadRequestError("action は generate か cleanup");
 }
@@ -161,7 +147,10 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
 };
 
-/** Storage での写真の場所。レシピの ID のフォルダーに、描いた時刻と番号で置く */
+/**
+ * Storage での写真の場所。レシピの ID のフォルダーに、描いた時刻と番号で置く。
+ * 形はデータベースの決まり recipes_photo_path_in_own_folder に合わせる
+ */
 export function photoPath(id: string, now: Date, index: number, mimeType: string): string {
   const extension = EXTENSIONS[mimeType];
   if (extension === undefined) throw new Error(`置けない画像の形: ${mimeType}`);
@@ -261,14 +250,52 @@ async function generate(env: Env, id: string, dish: Dish) {
   };
 }
 
-async function cleanup(env: Env, paths: string[]) {
-  const response = await env.fetch(`${env.supabaseUrl}/storage/v1/object/${BUCKET}`, {
-    method: "DELETE",
+/** いまそのレシピに付いている写真の場所。付いていなければ null */
+async function attachedPhoto(env: Env, id: string): Promise<string | null> {
+  const response = await env.fetch(
+    `${env.supabaseUrl}/rest/v1/recipes?id=eq.${id}&select=photo_path`,
+    { headers: supabaseHeaders(env.secretKey) },
+  );
+  if (!response.ok) throw new Error(`レシピを読めなかった（${await failureDetail(response)}）`);
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows) || rows.length === 0) throw new BadRequestError(`レシピがない: ${id}`);
+  const path = isRecord(rows[0]) ? rows[0].photo_path : null;
+  return typeof path === "string" ? path : null;
+}
+
+/** そのレシピのフォルダーにある画像の場所の一覧 */
+async function photosInFolder(env: Env, id: string): Promise<string[]> {
+  const response = await env.fetch(`${env.supabaseUrl}/storage/v1/object/list/${BUCKET}`, {
+    method: "POST",
     headers: { ...supabaseHeaders(env.secretKey), "Content-Type": "application/json" },
-    body: JSON.stringify({ prefixes: paths }),
+    body: JSON.stringify({ prefix: `${id}/`, limit: 1000, offset: 0 }),
   });
-  if (!response.ok) throw new Error(`Storage から消せなかった（${await failureDetail(response)}）`);
-  return { removed: paths };
+  if (!response.ok)
+    throw new Error(`Storage の一覧を読めなかった（${await failureDetail(response)}）`);
+  const items: unknown = await response.json();
+  if (!Array.isArray(items)) return [];
+  // フォルダーは id が null で返るので、ファイルだけにする
+  return items.flatMap((item) =>
+    isRecord(item) && typeof item.name === "string" && item.id !== null
+      ? [`${id}/${item.name}`]
+      : [],
+  );
+}
+
+/** いま付いている 1 枚を残して、そのレシピのフォルダーの画像を消す。写真がなければ全部消す */
+async function cleanup(env: Env, id: string) {
+  const keep = await attachedPhoto(env, id);
+  const paths = (await photosInFolder(env, id)).filter((path) => path !== keep);
+  if (paths.length > 0) {
+    const response = await env.fetch(`${env.supabaseUrl}/storage/v1/object/${BUCKET}`, {
+      method: "DELETE",
+      headers: { ...supabaseHeaders(env.secretKey), "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: paths }),
+    });
+    if (!response.ok)
+      throw new Error(`Storage から消せなかった（${await failureDetail(response)}）`);
+  }
+  return { kept: keep, removed: paths };
 }
 
 function json(status: number, body: unknown): Response {
@@ -286,7 +313,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
       return json(401, { error: "合い言葉が違う" });
     }
     const body = parseRequest(await request.json().catch(() => null));
-    if (body.action === "cleanup") return json(200, await cleanup(env, body.paths));
+    if (body.action === "cleanup") return json(200, await cleanup(env, body.recipeId));
     const result = await generate(env, body.recipeId, body.dish);
     return json(result.candidates.length > 0 ? 200 : 502, result);
   } catch (error) {

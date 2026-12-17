@@ -21,7 +21,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 ## テスト
 
 - 決まりの層（`src/domain/`）と読み出しの層（`src/data/`）の関数には、必ず単体テストを付ける（[層の分け方](../specs/architecture.md#層の分け方)）
-- テストのファイルは、対象のファイルの隣に置く。`src/` は `*.test.ts`、`scripts/` は `*.test.mjs` にする。この名前でないと Vitest が拾わない（[vitest.config.mts](../../vitest.config.mts)）
+- テストのファイルは、対象のファイルの隣に置く。`src/` と `supabase/functions/` は `*.test.ts`、`scripts/` は `*.test.mjs` にする。この名前でないと Vitest が拾わない（[vitest.config.mts](../../vitest.config.mts)）
 - カバレッジの下限の数字は、決まりの層ができたら決める（[roadmap.md](../roadmap.md#未決のこと)）
 - 手元で速く回すときは `npm test`（カバレッジなし）
 - E2E テストを入れるかは未決（[roadmap.md](../roadmap.md#未決のこと)）

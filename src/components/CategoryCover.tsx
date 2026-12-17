@@ -2,7 +2,7 @@
 // 仕様: docs/specs/screens.md#トップ
 import { categoryColor, type Category } from "@/domain/categories";
 import { CategoryIcon } from "./icons";
-import { BORDER } from "./styles";
+import { BORDER, HERO_FRAME } from "./styles";
 
 const VARIANTS = {
   /** 一覧のカードの上半分 */
@@ -12,7 +12,7 @@ const VARIANTS = {
   /** トップのおまかせの 1 品の、小さな四角 */
   thumb: { className: `size-13 shrink-0 rounded-xl ${BORDER}`, iconSize: 30 },
   /** 料理の詳細の、写真の代わり */
-  hero: { className: `aspect-4/3 w-full rounded-[26px] shadow-pop-5 ${BORDER}`, iconSize: 96 },
+  hero: { className: HERO_FRAME, iconSize: 96 },
 } as const;
 
 /** 写真がないときの表紙。カテゴリーの色と絵を出す */

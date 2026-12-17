@@ -20,5 +20,8 @@ export const PRESSED = "translate-x-0.5 translate-y-0.5 shadow-pop-1";
 /** 小さい札（食材の候補、タグ）の形 */
 export const SMALL_CHIP_SHAPE = "h-9.5 rounded-[19px] px-3.5";
 
+/** 料理の詳細の上の、写真か表紙の枠 */
+export const HERO_FRAME = `aspect-4/3 w-full rounded-[26px] shadow-pop-5 ${BORDER}`;
+
 /** 見出しの文字 */
 export const HEADING = "font-heading font-extrabold";

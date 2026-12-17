@@ -51,7 +51,7 @@
    from net._http_response where id = 受付番号;
    ```
 
-3. **見て確かめる:** 返事の `candidates` にある URL を開き、写っているものを並べて、皿に見える材料と比べる。ないはずの具、違う器、文字、崩れた箸や手などが写っていれば、差し込みを直して描き直す。描き直しは 2 回まで。それでも合わなければ写真なしのままにして、会話で伝える。描いた候補は、合わなかったものも含めて最後に 6 で消す
+3. **見て確かめる:** 返事の `candidates` にある URL を開き、写っているものを並べて、皿に見える材料と比べる。ないはずの具、違う器、文字、崩れた箸や手などが写っていれば、差し込みを直して描き直す。描き直しは 2 回まで。それでも合わなければ写真なしのままにして、会話で伝える。描いた候補は、合わなかったものも含めて最後に 6 でまとめて消す
 4. **選んでもらう:** 合う候補の URL を会話で見せ、どれにするかを SilMo さんに選んでもらう
 5. **付ける:** 選んだ候補の場所を `recipes.photo_path` に書く。付け替えても前の版は残らず、更新の印も付かない
 
@@ -59,21 +59,16 @@
    update public.recipes set photo_path = '選んだ場所' where id = 'レシピの ID';
    ```
 
-6. **残りを消す:** そのレシピのフォルダーにある、付けた 1 枚のほかの画像を消す。消す場所は SQL で選び、Edge Function に渡す
+6. **残りを消す:** 次の SQL で、そのレシピのフォルダーにある、付けた 1 枚のほかの画像を消す。写真を付けなかったときは、描いた候補が全部消える。どれを残すかは Edge Function が `recipes.photo_path` を読んで決めるので、消す場所は渡さない
 
    ```sql
    select private.call_recipe_photo(jsonb_build_object(
      'action', 'cleanup',
-     'recipeId', 'レシピの ID',
-     'paths', (
-       select jsonb_agg(o.name) from storage.objects o
-       where o.bucket_id = 'recipe-photos' and o.name like 'レシピの ID/%'
-         and o.name <> (select r.photo_path from public.recipes r where r.id = 'レシピの ID')
-     )
+     'recipeId', 'レシピの ID'
    ));
    ```
 
-   消すものがないとき（`paths` が null）は呼ばない。Storage の画像は SQL では消さない。中のファイルが残ってしまうため
+   返事の `kept` が残した 1 枚、`removed` が消した画像。Storage の画像は SQL では消さない。中のファイルが残ってしまうため
 
 7. **組み立て直して確かめる:** [レシピを保存して画面に出す](#レシピを保存して画面に出す) の 2 と 3 のとおり。写真と「AI が生成したイメージ」の札が出ていることを確かめる
 

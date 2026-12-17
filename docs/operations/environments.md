@@ -18,16 +18,16 @@
 
 ## 鍵、トークン、変数の置き場所
 
-| もの                                                        | 置き場所                                           | 決まり                                                                                                            |
-| ----------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Supabase の公開用の鍵と URL                                 | [src/data/supabase.ts](../../src/data/supabase.ts) | 公開してよい種類の鍵なのでコードに置く（[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方)） |
-| Supabase の書き込みの鍵                                     | どこにも置かない                                   | 書き込みは Claude Duet が Supabase のコネクタで行う                                                               |
-| Vercel の本番のデプロイを作る権限                           | どこにも置かない                                   | 組み立て直しは Claude Duet が Vercel のコネクタで行う（[運用の手順](runbook.md#レシピを保存して画面に出す)）      |
-| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` | GitHub の Actions の変数                           | Supabase を止めないための読み出しで使う（[運用の手順](runbook.md#supabase-を止めない)）                           |
-| Gemini の API キー                                          | Supabase の Edge Function の秘密 `GEMINI_API_KEY`  | SilMo さんが入れた。会話にもリポジトリにも出さない（[写真](../specs/data.md#写真を描く仕組み)）                   |
-| 写真を描く Edge Function の合い言葉                         | Supabase の Vault `recipe_photo_token`             | データベースの中で作り、データベースの中だけで使う（[写真](../specs/data.md#写真を描く仕組み)）                   |
-| AI レビューのトークン                                       | AWS のパラメータストア                             | 全部の開発リポジトリで 1 つを使う（[トークンの置き場所](../development/review.md#トークンの置き場所)）            |
-| GitHub のトークン                                           | Actions が実行ごとに出す                           | ワークフローごとに、要る権限だけを書く                                                                            |
+| もの                                                        | 置き場所                                           | 決まり                                                                                                                                                                                                               |
+| ----------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase の公開用の鍵と URL                                 | [src/data/supabase.ts](../../src/data/supabase.ts) | 公開してよい種類の鍵なのでコードに置く（[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方)）                                                                                                    |
+| Supabase の書き込みの鍵                                     | Supabase が Edge Function の動く場所に入れる       | 手元にもリポジトリにも置かない。書き込みは Claude Duet が Supabase のコネクタで行う。Edge Function の中では `recipe-photo` だけが、写真を置く・消すのに使う（[写真を描く仕組み](../specs/data.md#写真を描く仕組み)） |
+| Vercel の本番のデプロイを作る権限                           | どこにも置かない                                   | 組み立て直しは Claude Duet が Vercel のコネクタで行う（[運用の手順](runbook.md#レシピを保存して画面に出す)）                                                                                                         |
+| リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` | GitHub の Actions の変数                           | Supabase を止めないための読み出しで使う（[運用の手順](runbook.md#supabase-を止めない)）                                                                                                                              |
+| Gemini の API キー                                          | Supabase の Edge Function の秘密 `GEMINI_API_KEY`  | SilMo さんが入れた。会話にもリポジトリにも出さない（[写真](../specs/data.md#写真を描く仕組み)）                                                                                                                      |
+| 写真を描く Edge Function の合い言葉                         | Supabase の Vault `recipe_photo_token`             | データベースの中で作り、データベースの中だけで使う（[写真](../specs/data.md#写真を描く仕組み)）                                                                                                                      |
+| AI レビューのトークン                                       | AWS のパラメータストア                             | 全部の開発リポジトリで 1 つを使う（[トークンの置き場所](../development/review.md#トークンの置き場所)）                                                                                                               |
+| GitHub のトークン                                           | Actions が実行ごとに出す                           | ワークフローごとに、要る権限だけを書く                                                                                                                                                                               |
 
 鍵やトークンをリポジトリと画面に置かない決まりは [秘密と個人情報](../development/quality.md#秘密と個人情報) にある。
 
@@ -50,4 +50,5 @@
 - **Supabase:** 1 週間ほどアクセスが少ないと止まる。毎日 1 回読んで防ぐ（[運用の手順](runbook.md#supabase-を止めない)）
 - **AI レビュー:** サブスクの利用量を使う。作業中の PR は下書きにしておき、レビューを動かさない（[PR の流れ](../development/workflow.md#pr-の流れ)）
 - **Gemini:** 写真は Google AI Pro に付く月 10 ドルの API クレジットの中で描く。サブスクの外でお金がかかるので、SilMo さんが決めた例外にあたる（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）。前払いの残高を自動で足す設定は切ってある。1 回の呼び出しで 2 枚描き、描き直しは 2 回まで（[写真を付ける](runbook.md#写真を付ける)）
+- **Vercel の画像の変換:** 詳細の写真を画面の幅に縮めて出すのに使う。Hobby はお金がかからず、無料の上限を超えると変換が止まるだけ。写真は料理ごとに 1 枚なので上限に届かない見込み
 - **GitHub Actions:** 非公開のリポジトリは、無料で使える時間に上限がある。予算の決め方は [AI レビュー](../development/review.md#最初に一度だけする設定) にある

@@ -13,7 +13,8 @@ import {
   withChanges,
   withPairs,
 } from "./recipes";
-import type { Fetch } from "./supabase";
+import { SUPABASE_URL, type Fetch } from "./supabase";
+import { publicUrl } from "../../supabase/functions/recipe-photo/index";
 
 const units = new Map(Object.values(UNITS).map((unit) => [unit.code, unit]));
 
@@ -122,6 +123,11 @@ describe("photoUrl", () => {
     expect(photoUrl("20261201-aaaa/a b.jpg")).toBe(
       "https://qvleoaszrtkjofslfkwg.supabase.co/storage/v1/object/public/recipe-photos/20261201-aaaa/a%20b.jpg",
     );
+  });
+
+  it("写真を置く Edge Function が返す URL と同じになる", () => {
+    const path = "20261201-aaaa/20261217030405-1.png";
+    expect(photoUrl(path)).toBe(publicUrl(SUPABASE_URL, path));
   });
 });
 

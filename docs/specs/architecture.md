@@ -38,8 +38,9 @@
 - 掛け算する単位かどうかは、`units` テーブルを正にする。コードに単位の名前を並べない
 - カテゴリーの日本語名、色、絵は 1 つの表にまとめ、一覧の表紙、詳細のチップ、絞り込みのチップが同じ表を見る
 - 色、影、文字の種類は、カンプの値を Tailwind のテーマ（`src/app/globals.css` の `@theme`）に 1 回だけ書く。字は `src/app/layout.tsx` で next/font が Google Fonts から読み込む
-- 部品どうしでそろえる見た目（太い枠、押したときの動き）は [src/components/styles.ts](../../src/components/styles.ts) に書く
+- 部品どうしでそろえる見た目（太い枠、押したときの動き、詳細の大きな絵の枠）は [src/components/styles.ts](../../src/components/styles.ts) に書く
 - ページの住所は [src/domain/paths.ts](../../src/domain/paths.ts) にだけ書く
+- 写真の公開の URL の頭は [src/data/supabase.ts](../../src/data/supabase.ts) の `PHOTO_BASE_URL` にだけ書く。画像の変換に通してよい住所（`next.config.ts`）も、これから作る。Edge Function は Node の外で動くので同じ値を読めず、自分で URL を作る。2 つが同じ URL を作ることはテストで確かめる
 - Supabase のテーブルの型は、Supabase から自動で作る型の定義を使い、手で書き写さない。材料と手順のような JSON の列の中身だけは、読み出しの層で形を確かめる
 
 ## kitchen-log との関係
