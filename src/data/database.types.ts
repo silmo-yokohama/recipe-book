@@ -330,6 +330,7 @@ export type Database = {
     Functions: {
       count_recipe_view: { Args: { p_recipe_id: string }; Returns: number };
       new_recipe_id: { Args: Record<PropertyKey, never>; Returns: string };
+      verify_recipe_photo_token: { Args: { p_token: string }; Returns: boolean };
     };
     Enums: {
       recipe_category: "main" | "side" | "soup" | "staple" | "snack" | "sweets";
