@@ -147,7 +147,12 @@ describe("toListItem", () => {
       { kind: "cuisine", name: "韓国", sortOrder: 13 },
       { kind: "taste", name: "辛い", sortOrder: 33 },
     ];
-    const recipe = makeRecipe({ tags, summary: "概要", sourceUrl: null });
+    const recipe = makeRecipe({
+      tags,
+      summary: "概要",
+      sourceUrl: null,
+      photoUrl: "https://example.com/photo.jpg",
+    });
     expect(toListItem(recipe)).toEqual({
       id: recipe.id,
       title: recipe.title,
@@ -155,6 +160,7 @@ describe("toListItem", () => {
       mainFoods: recipe.mainFoods,
       tags,
       isFavorite: recipe.isFavorite,
+      photoUrl: "https://example.com/photo.jpg",
       createdAt: recipe.createdAt,
       updatedAt: recipe.updatedAt,
     });

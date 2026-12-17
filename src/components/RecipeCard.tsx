@@ -5,7 +5,7 @@ import type { Badge } from "@/domain/badges";
 import { categoryInfo } from "@/domain/categories";
 import { cardTags, type ListItem } from "@/domain/list";
 import { recipeDetailPath } from "@/domain/paths";
-import { CategoryCover } from "./CategoryCover";
+import { DishCover } from "./DishCover";
 import { StarIcon } from "./icons";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
 
@@ -36,7 +36,12 @@ export function RecipeCard({
       href={recipeDetailPath(item.id)}
       className={`relative flex flex-col rounded-[20px] bg-white shadow-pop-3 ${BORDER} ${PRESSABLE}`}
     >
-      <CategoryCover category={item.category} variant="card" />
+      <DishCover
+        category={item.category}
+        photoUrl={item.photoUrl}
+        title={item.title}
+        variant="card"
+      />
       {badge && (
         <span
           className={`absolute -top-2.5 -left-1.5 rounded-xl px-2.5 py-0.5 text-[13px] text-white ${HEADING} ${BORDER} ${tilt === "left" ? "-rotate-8" : "rotate-6"} ${BADGES[badge].className}`}
