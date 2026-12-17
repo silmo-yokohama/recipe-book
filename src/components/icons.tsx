@@ -41,6 +41,10 @@ export function CheckIcon(props: IconProps) {
   return <LineIcon {...props} d="M5 12.5l4.5 4.5L19 7.5" />;
 }
 
+export function CopyIcon(props: IconProps) {
+  return <LineIcon {...props} d="M9 9h11v11H9zM5 15H4V4h11v1" />;
+}
+
 export function ShuffleIcon(props: IconProps) {
   return (
     <LineIcon {...props} d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" />
