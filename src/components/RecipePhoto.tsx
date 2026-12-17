@@ -4,7 +4,7 @@ import { HERO_FRAME } from "./styles";
 
 /**
  * 料理の詳細の写真。AI が描いたものなので、そうと分かる札を重ねる。
- * Gemini は PNG で返すことがあり重いので、Vercel の画像の変換で画面の幅に縮めて出す
+ * Gemini の画像は 1 枚 800KB ほどと重いので、Vercel の画像の変換で画面の幅に縮めて出す
  */
 export function RecipePhoto({ url, title }: { url: string; title: string }) {
   return (
