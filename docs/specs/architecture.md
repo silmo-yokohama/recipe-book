@@ -17,6 +17,8 @@
 
 - 使う鍵は公開用の鍵（publishable key）だけ。公開してよい種類の鍵なので、接続先の URL と一緒に、読み出しの層の 1 ファイルにだけ置く
 - 書き込みの鍵は画面にもリポジトリにも置かない
+- 料理の写真は、Storage の公開の URL を Vercel の画像の変換（next/image）に通して読む。通してよい住所は `next.config.ts` が `PHOTO_BASE_URL` から作る。写真の場所から URL を作るのは読み出しの層（[写真](data.md#写真)）
+- 写真を描く Edge Function は画面から呼ばない。リポジトリの [supabase/functions/](../../supabase/functions/) に置き、Supabase のコネクタで出す。Supabase の Edge Function は 1 つのファイルで動かし、npm の部品を使わないので、Node のテストからも読める
 - 画面から Supabase に直接つなぐのは閲覧数だけ。詳細を開くと `count_recipe_view` を呼び、よく見る順を選んだときだけ `recipe_view_counts` を読む
 - Supabase へは部品（supabase-js）を足さず、REST の素の読み出し（`fetch`）でつなぐ
 
@@ -36,8 +38,9 @@
 - 掛け算する単位かどうかは、`units` テーブルを正にする。コードに単位の名前を並べない
 - カテゴリーの日本語名、色、絵は 1 つの表にまとめ、一覧の表紙、詳細のチップ、絞り込みのチップが同じ表を見る
 - 色、影、文字の種類は、カンプの値を Tailwind のテーマ（`src/app/globals.css` の `@theme`）に 1 回だけ書く。字は `src/app/layout.tsx` で next/font が Google Fonts から読み込む
-- 部品どうしでそろえる見た目（太い枠、押したときの動き）は [src/components/styles.ts](../../src/components/styles.ts) に書く
+- 部品どうしでそろえる見た目（太い枠、押したときの動き、詳細の大きな絵の枠）は [src/components/styles.ts](../../src/components/styles.ts) に書く
 - ページの住所は [src/domain/paths.ts](../../src/domain/paths.ts) にだけ書く
+- 写真の公開の URL の頭は [src/data/supabase.ts](../../src/data/supabase.ts) の `PHOTO_BASE_URL` にだけ書く。画像の変換に通してよい住所（`next.config.ts`）も、これから作る。Edge Function は Node の外で動くので同じ値を読めず、自分で URL を作る。2 つが同じ URL を作ることはテストで確かめる
 - Supabase のテーブルの型は、Supabase から自動で作る型の定義を使い、手で書き写さない。材料と手順のような JSON の列の中身だけは、読み出しの層で形を確かめる
 
 ## kitchen-log との関係
