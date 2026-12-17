@@ -2,6 +2,7 @@
 // どのページにも下に出すフッター。サイトの名前、各ページへの入り口、カテゴリー、クレジットを置く。
 import Link from "next/link";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
+import { FOOD_COMPOSITION_TABLE, INTAKE_STANDARD } from "@/domain/nutrition-reference";
 import { LIST_PATH, listPath, TOP_PATH } from "@/domain/paths";
 import { LogoIcon } from "./icons";
 import { HEADING, PRESSABLE_ON_INK } from "./styles";
@@ -16,10 +17,10 @@ const PAGE_LINKS = [
   { label: "お気に入り", href: listPath({ favoritesOnly: true }) },
 ] as const;
 
-/** 栄養の数値の出どころ。数値を出す画面の注記と同じ資料 */
+/** 栄養の数値と 1 食の目安の出どころ */
 const CREDITS = [
-  "栄養の数値: 文部科学省「日本食品標準成分表（八訂）増補2023年」をもとに AI が概算",
-  "1食の目安: 厚生労働省「日本人の食事摂取基準（2025年版）」から計算",
+  `栄養の数値: 文部科学省「${FOOD_COMPOSITION_TABLE}」をもとに AI が概算`,
+  `1食の目安: 厚生労働省「${INTAKE_STANDARD}」から計算`,
 ] as const;
 
 export function SiteFooter({ counts }: { counts: Record<Category, number> }) {

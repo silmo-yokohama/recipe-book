@@ -1,6 +1,12 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
-// 栄養の 1 食の目安と、画面での分け方。値の決め方は docs/decisions/spec/0026-nutrition-reference-per-meal.md にある。
+// 栄養の 1 食の目安と、画面での分け方、数値の出どころの名前。値の決め方は docs/decisions/spec/0026-nutrition-reference-per-meal.md にある。
 import type { NutrientKey } from "./recipe";
+
+/** 栄養の数値のもとにした資料。数値はこの表から scripts/food-table で計算する */
+export const FOOD_COMPOSITION_TABLE = "日本食品標準成分表（八訂）増補2023年";
+
+/** 1 食の目安のもとにした資料 */
+export const INTAKE_STANDARD = "日本人の食事摂取基準（2025年版）";
 
 /**
  * グラフの読み方。
@@ -40,7 +46,7 @@ function gramsFromEnergyShare(percent: number, kcalPerGram: number): number {
 
 /**
  * 項目ごとの名前、読み方、単位、1 食の目安。
- * 日本人の食事摂取基準（2025 年版）の 30〜49 歳、身体活動レベル「ふつう」の値から出す
+ * 1 食の目安のもとにした資料（INTAKE_STANDARD）の 30〜49 歳、身体活動レベル「ふつう」の値から出す
  */
 export const NUTRIENTS = {
   energyKcal: {

@@ -2,7 +2,7 @@
 // 仕様: docs/specs/screens.md#一覧
 // 一覧の画面。検索、絞り込み、並び替えは、書き出したレシピをもとに画面の中で行う。
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { loadViewCounts } from "@/data/views";
 import { recipeBadge } from "@/domain/badges";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
@@ -15,14 +15,14 @@ import {
   type ViewCounts,
   viewCountOf,
 } from "@/domain/list";
-import { TOP_PATH } from "@/domain/paths";
+import { type ListEntry, TOP_PATH } from "@/domain/paths";
 import { knownTags, tagGroups } from "@/domain/tags";
 import { BackIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
+import { ListEntryReader } from "./ListEntryReader";
 import { RecipeCard } from "./RecipeCard";
 import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
 import { chipClass, ToggleChip } from "./ToggleChip";
-import { clearListEntry, useListEntry } from "./useListEntry";
 import { useOpenedAt } from "./useOpenedAt";
 
 /** よく見る順の閲覧数の読み込み。選ぶまでは読まない */
@@ -44,21 +44,12 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [viewCounts, setViewCounts] = useState<ViewCountsState>({ status: "idle" });
   const [sheetOpen, setSheetOpen] = useState(false);
   const openedAt = useOpenedAt();
-  const { search, entry } = useListEntry();
-  // 住所に最初の絞り込みが来たら（詳細のタグから開いたなど）、画面の絞り込みに移す。
-  // 住所からはすぐ消すので、詳細を見て戻るリンク（? のない住所）で戻っても絞り込みが残る
-  const [readSearch, setReadSearch] = useState<string | null>(null);
-  if (search !== readSearch) {
-    setReadSearch(search);
-    if (search && entry) {
-      setCategory(entry.category);
-      setPickedTags(entry.tags);
-      setFavoritesOnly(entry.favoritesOnly);
-    }
+  /** 住所に来た最初の絞り込み（詳細のタグやフッターから開いたなど）を、画面の絞り込みに移す */
+  function applyEntry(entry: ListEntry) {
+    setCategory(entry.category);
+    setPickedTags(entry.tags);
+    setFavoritesOnly(entry.favoritesOnly);
   }
-  useEffect(() => {
-    if (search) clearListEntry();
-  }, [search]);
 
   const groups = tagGroups(items);
   const tags = knownTags(groups, pickedTags);
@@ -86,6 +77,9 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <ListEntryReader onEntry={applyEntry} />
+      </Suspense>
       <header className="flex h-15 items-center gap-1 px-3">
         <Link
           href={TOP_PATH}
