@@ -2,22 +2,20 @@
 import Link from "next/link";
 import { categoryColor, categoryInfo } from "@/domain/categories";
 import { recipeDateLine } from "@/domain/dates";
-import { LIST_PATH, listPath, recipeStepsPath } from "@/domain/paths";
+import { LIST_PATH, listPath, recipeDetailPath, recipeStepsPath } from "@/domain/paths";
 import type { Recipe } from "@/domain/recipe";
 import { sourceSiteName } from "@/domain/source";
 import { BackLink } from "./BackLink";
 import { CategoryCover } from "./CategoryCover";
+import { CopyDishButton } from "./CopyDishButton";
 import { ForwardIcon, StarIcon } from "./icons";
 import { NutritionChart } from "./NutritionChart";
 import { PairedRecipes } from "./PairedRecipes";
 import { Pill } from "./Pill";
-import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { BADGE_SHAPE, BAR_BADGE_SHAPE, BORDER, HEADING, PRESSABLE } from "./styles";
 import { RecentRecorder } from "./RecentRecorder";
 import { RecipePhoto } from "./RecipePhoto";
 import { ViewCounter } from "./ViewCounter";
-
-/** お気に入りとタグの札の形。色と隙間はそれぞれで足す */
-const TAG_SHAPE = `flex h-8.5 items-center rounded-[17px] px-3 text-[13px] font-bold ${BORDER}`;
 
 export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   return (
@@ -25,12 +23,15 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
       <BackLink
         href={LIST_PATH}
         right={
-          recipe.isFavorite && (
-            <span className={`gap-1.5 bg-cream ${TAG_SHAPE}`}>
-              <StarIcon />
-              お気に入り
-            </span>
-          )
+          <div className="flex items-center gap-1">
+            {recipe.isFavorite && (
+              <span className={`shrink-0 gap-1.5 bg-cream whitespace-nowrap ${BAR_BADGE_SHAPE}`}>
+                <StarIcon />
+                お気に入り
+              </span>
+            )}
+            <CopyDishButton title={recipe.title} path={recipeDetailPath(recipe.id)} />
+          </div>
         }
       >
         もどる
@@ -57,7 +58,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
                 <Link
                   href={listPath({ tags: [tag.name] })}
                   aria-label={`${tag.name}のタグで一覧をしぼる`}
-                  className={`bg-white text-ink no-underline shadow-pop-2 ${TAG_SHAPE} ${PRESSABLE}`}
+                  className={`bg-white text-ink no-underline shadow-pop-2 ${BADGE_SHAPE} ${PRESSABLE}`}
                 >
                   #{tag.name}
                 </Link>
