@@ -4,6 +4,11 @@
 // 書き込みの鍵はここにも、ほかのどこにも置かない。
 
 export const SUPABASE_URL = "https://qvleoaszrtkjofslfkwg.supabase.co";
+/**
+ * 料理の写真を置く Storage の公開のバケットの URL。写真の場所をこの後ろに付けると、誰でも見られる URL になる。
+ * 写真を描く Edge Function も同じ形の URL を返す（一致はテストで確かめる）
+ */
+export const PHOTO_BASE_URL = `${SUPABASE_URL}/storage/v1/object/public/recipe-photos`;
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_19u8P3dj4hHvtRZ0oQ5Jsw_UPLEKwdx";
 
 /** テストで差し替えられるように、fetch を外から渡せるようにする */

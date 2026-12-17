@@ -51,6 +51,7 @@ export function makeRecipe(overrides: Partial<Recipe> = {}): Recipe {
     mainFoods: ["鶏肉"],
     tags: [],
     isFavorite: false,
+    photoUrl: null,
     createdAt: "2026-12-01T00:00:00+00:00",
     updatedAt: "2026-12-01T00:00:00+00:00",
     phases: [],

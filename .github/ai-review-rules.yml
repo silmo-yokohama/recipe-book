@@ -43,5 +43,5 @@ reviewers:
     - .gitleaks.toml
     - next.config.ts
   performance: [src/, supabase/, next.config.ts]
-  test: ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.mjs"]
-  refactoring: ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.mjs"]
+  test: ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.mjs", "supabase/functions/**/*.ts"]
+  refactoring: ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.mjs", "supabase/functions/**/*.ts"]

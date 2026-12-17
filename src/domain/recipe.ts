@@ -154,6 +154,8 @@ export type Recipe = {
   /** 並びはタグの表の順 */
   tags: Tag[];
   isFavorite: boolean;
+  /** AI が描いた料理の写真の URL。なければ null */
+  photoUrl: string | null;
   /** 登録した日時（ISO 8601） */
   createdAt: string;
   /** 中身を変えた日時（ISO 8601） */

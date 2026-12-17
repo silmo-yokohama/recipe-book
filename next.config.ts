@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHOTO_BASE_URL } from "./src/data/supabase";
 import { oldPathRedirects } from "./src/domain/paths";
 
 const nextConfig: NextConfig = {
@@ -11,6 +12,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // 料理の写真は Supabase の Storage の公開のバケットからだけ読み、画面の幅に縮めて出す
+  images: {
+    remotePatterns: [new URL(`${PHOTO_BASE_URL}/**`)],
   },
   // 前の住所（/recipes/… と、絞り込みを付けた /）で開いても、今の住所へ移す
   async redirects() {

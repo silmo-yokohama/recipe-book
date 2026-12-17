@@ -28,5 +28,8 @@ export const BADGE_SHAPE = `${BADGE_BASE} px-3`;
 /** 上のバーの札とボタンの形。幅 360px でも上のバーに並ぶよう、タグの札より余白を詰める */
 export const BAR_BADGE_SHAPE = `${BADGE_BASE} px-2.5`;
 
+/** 料理の詳細の上の、写真か表紙の枠 */
+export const HERO_FRAME = `aspect-4/3 w-full rounded-[26px] shadow-pop-5 ${BORDER}`;
+
 /** 見出しの文字 */
 export const HEADING = "font-heading font-extrabold";
