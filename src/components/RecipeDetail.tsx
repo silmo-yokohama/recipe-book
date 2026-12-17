@@ -24,7 +24,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         right={
           <div className="flex items-center gap-2">
             {recipe.isFavorite && (
-              <span className={`gap-1.5 bg-cream ${BADGE_SHAPE}`}>
+              <span className={`shrink-0 gap-1.5 bg-cream whitespace-nowrap ${BADGE_SHAPE}`}>
                 <StarIcon />
                 お気に入り
               </span>
