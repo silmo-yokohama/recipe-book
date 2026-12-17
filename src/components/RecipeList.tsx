@@ -2,7 +2,7 @@
 // 仕様: docs/specs/screens.md#一覧
 // 一覧の画面。検索、絞り込み、並び替えは、書き出したレシピをもとに画面の中で行う。
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { loadViewCounts } from "@/data/views";
 import { recipeBadge } from "@/domain/badges";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
@@ -15,14 +15,14 @@ import {
   type ViewCounts,
   viewCountOf,
 } from "@/domain/list";
-import { TOP_PATH } from "@/domain/paths";
+import { type ListEntry, TOP_PATH } from "@/domain/paths";
 import { knownTags, tagGroups } from "@/domain/tags";
 import { BackIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
+import { ListEntryReader } from "./ListEntryReader";
 import { RecipeCard } from "./RecipeCard";
 import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
 import { chipClass, ToggleChip } from "./ToggleChip";
-import { clearListEntry, useListEntry } from "./useListEntry";
 import { useOpenedAt } from "./useOpenedAt";
 
 /** よく見る順の閲覧数の読み込み。選ぶまでは読まない */
@@ -32,8 +32,18 @@ type ViewCountsState =
 /** 一覧の上の札（お気に入り、カテゴリ）の形 */
 const CHIP_SHAPE = "h-10.5 rounded-[21px]";
 const CATEGORY_CHIP_SHAPE = `${CHIP_SHAPE} px-4`;
-/** 横に流れる札の並び */
-const RAIL = "-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
+/**
+ * 入力欄と選ぶ欄の字の大きさ。
+ * iPhone の Safari は 16px より小さい字の欄を押すと画面を拡大するので、16px にそろえる
+ */
+const FORM_TEXT = "text-base";
+
+/**
+ * 横に流れる札の並び。
+ * relative は、札の中の読み上げ用の文字（sr-only、位置は absolute）をこの並びの中に閉じ込めるため。
+ * ないと、はみ出した札の文字が並びの外に出て、ページが横に広がる
+ */
+const RAIL = "relative -mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-1.5 [scrollbar-width:none]";
 
 export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [text, setText] = useState("");
@@ -44,20 +54,12 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [viewCounts, setViewCounts] = useState<ViewCountsState>({ status: "idle" });
   const [sheetOpen, setSheetOpen] = useState(false);
   const openedAt = useOpenedAt();
-  const { search, entry } = useListEntry();
-  // 住所に最初の絞り込みが来たら（詳細のタグから開いたなど）、画面の絞り込みに移す。
-  // 住所からはすぐ消すので、詳細を見て戻るリンク（? のない住所）で戻っても絞り込みが残る
-  const [readSearch, setReadSearch] = useState<string | null>(null);
-  if (search !== readSearch) {
-    setReadSearch(search);
-    if (search && entry) {
-      setCategory(entry.category);
-      setPickedTags(entry.tags);
-    }
+  /** 住所に来た最初の絞り込み（詳細のタグやフッターから開いたなど）を、画面の絞り込みに移す */
+  function applyEntry(entry: ListEntry) {
+    setCategory(entry.category);
+    setPickedTags(entry.tags);
+    setFavoritesOnly(entry.favoritesOnly);
   }
-  useEffect(() => {
-    if (search) clearListEntry();
-  }, [search]);
 
   const groups = tagGroups(items);
   const tags = knownTags(groups, pickedTags);
@@ -85,6 +87,9 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <ListEntryReader onEntry={applyEntry} />
+      </Suspense>
       <header className="flex h-15 items-center gap-1 px-3">
         <Link
           href={TOP_PATH}
@@ -106,7 +111,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder="料理名・食材で探す"
-            className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none"
+            className={`min-w-0 flex-1 border-0 bg-transparent text-ink outline-none ${FORM_TEXT}`}
           />
         </label>
         {foods.length > 0 && (
@@ -184,7 +189,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
             <select
               value={sort}
               onChange={(event) => changeSort(event.target.value as SortOrder)}
-              className={`h-10.5 rounded-[14px] bg-white px-2.5 text-sm font-bold text-ink ${BORDER}`}
+              className={`h-10.5 rounded-[14px] bg-white px-2.5 font-bold text-ink ${BORDER} ${FORM_TEXT}`}
             >
               {SORT_ORDERS.map(({ id, label }) => (
                 <option key={id} value={id}>

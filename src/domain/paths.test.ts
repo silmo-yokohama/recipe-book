@@ -29,7 +29,7 @@ describe("ページの住所", () => {
 describe("絞り込みをかけた一覧の住所", () => {
   it("何もなければ一覧の住所のまま", () => {
     expect(listPath()).toBe("/dishes");
-    expect(listPath({ category: null, tags: [] })).toBe("/dishes");
+    expect(listPath({ category: null, tags: [], favoritesOnly: false })).toBe("/dishes");
   });
 
   it("カテゴリーは ?category=、タグは ?tag= を重ねる", () => {
@@ -38,15 +38,27 @@ describe("絞り込みをかけた一覧の住所", () => {
     expect(parseListEntry(path.slice(path.indexOf("?")))).toEqual({
       category: "main",
       tags: ["和", "甘辛"],
+      favoritesOnly: false,
+    });
+  });
+
+  it("お気に入りだけは ?favorites=1", () => {
+    const path = listPath({ favoritesOnly: true });
+    expect(path).toBe("/dishes?favorites=1");
+    expect(parseListEntry(path.slice(path.indexOf("?")))).toEqual({
+      category: null,
+      tags: [],
+      favoritesOnly: true,
     });
   });
 
   it("知らないカテゴリー、空のタグ、重なったタグは読まない", () => {
-    expect(parseListEntry("?category=dessert&tag=&tag=和&tag=和")).toEqual({
+    expect(parseListEntry("?category=dessert&tag=&tag=和&tag=和&favorites=yes")).toEqual({
       category: null,
       tags: ["和"],
+      favoritesOnly: false,
     });
-    expect(parseListEntry("")).toEqual({ category: null, tags: [] });
+    expect(parseListEntry("")).toEqual({ category: null, tags: [], favoritesOnly: false });
   });
 });
 

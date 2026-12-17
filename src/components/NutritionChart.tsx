@@ -1,5 +1,6 @@
 // 仕様: docs/specs/screens.md#栄養のグラフ
 import { nutrientGroups, type NutrientGroupView, type NutrientRow } from "@/domain/nutrition";
+import { INTAKE_STANDARD } from "@/domain/nutrition-reference";
 import type { Nutrition } from "@/domain/recipe";
 import { SmilingPotIcon } from "./icons";
 import { MainNutrientTabs } from "./MainNutrientTabs";
@@ -178,7 +179,7 @@ export function NutritionChart({ nutrition }: { nutrition: Nutrition }) {
       <Disclosure title="「1食の目安」って？">
         <p className="mt-1.5 mb-0 text-[13px] leading-[1.7]">
           大人（30〜49歳の男女の平均）が1日にとりたい量の 3 分の 1 です。
-          日本人の食事摂取基準（2025年版）の値から計算しています。食塩はスープや煮汁を全部飲んだときの値です。
+          {INTAKE_STANDARD}の値から計算しています。食塩はスープや煮汁を全部飲んだときの値です。
         </p>
       </Disclosure>
     </section>

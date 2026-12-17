@@ -7,7 +7,6 @@ import {
   FRESH_COUNT,
   freshItems,
   greeting,
-  lastUpdated,
   LOG_COUNT,
   moodTags,
   pickIndex,
@@ -167,17 +166,6 @@ describe("updateLog", () => {
       makeRecipe({ id: `r${index}`, createdAt: `2026-12-1${index}T09:00:00+09:00` }),
     );
     expect(updateLog(recipes).map((entry) => entry.recipeId)).toEqual(["r4", "r3", "r2", "r1"]);
-  });
-});
-
-describe("lastUpdated", () => {
-  it("いちばん新しい登録か更新の日を、日本時間の日付で出す", () => {
-    const recipes = [
-      { updatedAt: "2026-12-08T03:00:00+00:00" },
-      { updatedAt: "2026-12-10T15:30:00+00:00" },
-    ];
-    expect(lastUpdated(recipes)).toBe("2026年12月11日");
-    expect(lastUpdated([])).toBeNull();
   });
 });
 

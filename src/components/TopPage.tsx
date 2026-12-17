@@ -28,16 +28,7 @@ const LOG_KINDS: Record<LogEntry["kind"], { label: string; className: string }> 
   adjusted: { label: "調整", className: "bg-blueberry" },
 };
 
-export function TopPage({
-  items,
-  log,
-  lastUpdated,
-}: {
-  items: readonly ListItem[];
-  log: readonly LogEntry[];
-  /** いちばん最近に登録か更新をした日。料理がなければ null */
-  lastUpdated: string | null;
-}) {
+export function TopPage({ items, log }: { items: readonly ListItem[]; log: readonly LogEntry[] }) {
   return (
     <>
       <header className="flex h-15 items-center justify-between pr-4 pl-5">
@@ -60,11 +51,6 @@ export function TopPage({
         <Categories items={items} />
         <UpdateLog log={log} />
       </main>
-      <footer className="mt-7.5 flex flex-col gap-1 border-t-2 border-ink bg-ink px-5 pt-5.5 pb-7.5 text-[13px] text-paper">
-        <span className={`text-base ${HEADING}`}>レシピ帳</span>
-        <span>登録と修正は Claude Duet との会話から。</span>
-        {lastUpdated && <span className="text-crumb">最終更新 {lastUpdated}</span>}
-      </footer>
     </>
   );
 }

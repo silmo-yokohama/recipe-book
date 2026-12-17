@@ -1,6 +1,9 @@
 // 仕様: docs/specs/architecture.md#同じことを-2-か所に書かない
 import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Zen_Maru_Gothic } from "next/font/google";
+import { SiteFooter } from "@/components/SiteFooter";
+import { getAllRecipes } from "@/data/catalog";
+import { categoryCounts } from "@/domain/top";
 import "./globals.css";
 
 // 日本語の字は Google Fonts が細かく分けて配り、使う字の分だけ読み込まれる。
@@ -29,11 +32,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const recipes = await getAllRecipes();
   return (
     <html lang="ja" className={`h-full antialiased ${heading.variable} ${body.variable}`}>
       <body className="flex min-h-full flex-col">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</div>
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+          {/* ページの中身。下に置く帯（詳細の「作り方を見る」など）がフッターに重ならないよう、包んで分ける */}
+          <div className="flex flex-1 flex-col">{children}</div>
+          <SiteFooter counts={categoryCounts(recipes)} />
+        </div>
       </body>
     </html>
   );
