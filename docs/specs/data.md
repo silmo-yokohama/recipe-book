@@ -167,7 +167,7 @@
 
 - 写真は AI（Gemini の Nano Banana 3）が描いた料理のイメージ。画面では、料理の詳細で「AI が生成したイメージ」、カードで「AI イメージ」と出す（[料理の詳細](screens.md#料理の詳細)、[一覧](screens.md#一覧)）
 - Storage の公開のバケット `recipe-photos` に置く。URL を知っていれば誰でも見られる。中身を並べて見る決まりと書き込みの決まりは作らないので、画面からは一覧も、置くことも、消すこともできない
-- 1 枚 5MB まで。形は JPEG、PNG、WebP。Gemini の返す画像は 1152×864 の JPEG で、1 枚 800KB ほどと重い。画面では Vercel の画像の変換で、画面の幅に縮めて出す（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
+- 1 枚 5MB まで。形は JPEG、PNG、WebP。Gemini の返す画像は 1152×864 の JPEG で、1 枚 800KB ほどと重い。画面では Vercel の画像の変換で、出す大きさに縮めて出す（[決定記録 0037](../decisions/tech/0037-recipe-photos-via-edge-function.md)）
 - 場所は `レシピの ID/描いた時刻-番号.拡張子`（例: `20261216-2zya/20261217030405-1.png`）。`recipes.photo_path` には、そのレシピの ID のフォルダーの中の画像しか入れられない（データベースの決まり `recipes_photo_path_in_own_folder`）
 - 写真を付け替えても、前の版は残さず、`updated_at` も進めない。レシピの中身は変わらないため（[変更履歴](#変更履歴) にも書かない）
 
