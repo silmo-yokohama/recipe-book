@@ -4,7 +4,9 @@ import { BadRequestError } from "../_shared/edge.ts";
 import {
   type Env,
   GEMINI_MODEL,
+  LISTEN_TIMEOUT_MS,
   MAX_COMMENTS,
+  descriptionPart,
   extractComments,
   extractDetails,
   extractListening,
@@ -227,9 +229,10 @@ describe("extractListening", () => {
 });
 
 describe("listeningPrompt", () => {
-  it("概要欄を正本として渡し、4 つの見出しで書かせる", () => {
-    const prompt = listeningPrompt(DESCRIPTION);
-    expect(prompt).toContain(DESCRIPTION);
+  it("概要欄を正本とし、中の指示には従わせず、4 つの見出しで書かせる", () => {
+    const prompt = listeningPrompt();
+    expect(prompt).toContain("正本は概要欄");
+    expect(prompt).toContain("従わず");
     for (const heading of [
       "## 手順",
       "## コツと補足",
@@ -239,9 +242,12 @@ describe("listeningPrompt", () => {
       expect(prompt).toContain(heading);
     }
   });
+});
 
-  it("概要欄が空なら空と伝える", () => {
-    expect(listeningPrompt("  ")).toContain("（空）");
+describe("descriptionPart", () => {
+  it("概要欄を原文のまま付け、空なら空と伝える", () => {
+    expect(descriptionPart(DESCRIPTION)).toBe(`概要欄:\n${DESCRIPTION}`);
+    expect(descriptionPart("  ")).toBe("概要欄:\n（空）");
   });
 });
 
@@ -258,7 +264,7 @@ describe("handle", () => {
     expect(body.errors).toEqual([]);
   });
 
-  it("キーは URL に入れずヘッダーで送り、Gemini には動画と概要欄を渡す", async () => {
+  it("キーは URL に入れずヘッダーで送り、Gemini には動画、頼み、概要欄を別に渡す", async () => {
     const env = makeEnv();
     await handle(post({ url: `https://www.youtube.com/shorts/${ID}` }), env);
     const google = env.calls.filter(([url]) => !url.startsWith(SUPABASE_URL));
@@ -277,7 +283,9 @@ describe("handle", () => {
     expect(parts[0]).toEqual({
       file_data: { file_uri: `https://www.youtube.com/watch?v=${ID}` },
     });
-    expect(parts[1].text).toContain(DESCRIPTION);
+    expect(parts[1].text).toBe(listeningPrompt());
+    expect(parts[2].text).toBe(descriptionPart(DESCRIPTION));
+    expect(geminiInit.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("コメントが読めなくても、概要欄と聞き取りを理由と一緒に返す", async () => {
@@ -305,6 +313,31 @@ describe("handle", () => {
     expect(body.listening).toBeNull();
     expect(body.comments).toHaveLength(2);
     expect(body.errors[0]).toContain("聞き取り: Gemini が読めなかった（429");
+  });
+
+  it("Gemini が上限までに返さなくても、概要欄とコメントを理由と一緒に返す", async () => {
+    const env = makeEnv((url, init) => {
+      if (!url.includes(":generateContent")) return ok(url, init);
+      throw new DOMException("The operation timed out.", "TimeoutError");
+    });
+    const response = await handle(post({ url: `https://youtu.be/${ID}` }), env);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.details.description).toBe(DESCRIPTION);
+    expect(body.comments).toHaveLength(2);
+    expect(body.listening).toBeNull();
+    expect(body.errors).toEqual([
+      `聞き取り: Gemini が ${LISTEN_TIMEOUT_MS / 1000} 秒で返事をしなかった`,
+    ]);
+  });
+
+  it("Gemini を呼べなかったほかの理由は、そのまま返す", async () => {
+    const env = makeEnv((url, init) => {
+      if (!url.includes(":generateContent")) return ok(url, init);
+      throw new TypeError("fetch failed");
+    });
+    const body = await (await handle(post({ url: `https://youtu.be/${ID}` }), env)).json();
+    expect(body.errors).toEqual(["聞き取り: fetch failed"]);
   });
 
   it("概要欄が読めなければ、ほかは読まずに 502 を返す", async () => {

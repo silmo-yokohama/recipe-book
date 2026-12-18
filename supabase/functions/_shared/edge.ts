@@ -86,6 +86,11 @@ export function secretKeyFrom(get: (name: string) => string | undefined): string
   throw new Error("Supabase の秘密の鍵が動く場所にない");
 }
 
+/** 動く場所の変数から、Supabase につなぐのに要るものを組み立てる */
+export function supabaseEnvFrom(get: (name: string) => string | undefined): SupabaseEnv {
+  return { supabaseUrl: get("SUPABASE_URL") ?? "", secretKey: secretKeyFrom(get), fetch };
+}
+
 type DenoLike = {
   serve: (handler: (request: Request) => Promise<Response>) => void;
   env: { get: (name: string) => string | undefined };

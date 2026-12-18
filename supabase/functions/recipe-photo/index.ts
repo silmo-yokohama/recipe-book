@@ -2,7 +2,7 @@
 // 料理の写真を描く Edge Function。Claude Duet の会話から、データベースの private.call_recipe_photo を通して呼ぶ。
 // - generate: Claude が料理ごとに丸ごと書いた指示文（1〜2 通り）を受け取り、Gemini（Nano Banana 3）で 1 通りにつき 1 枚描いて、Storage に置く。指示文の型は持たない
 // - cleanup: そのレシピのフォルダーにある画像のうち、いま付いている 1 枚のほかを Storage から消す
-// npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts にある。Node のテストからも読めるようにする。
+// npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts に、Gemini の住所などは ../_shared/gemini.ts にある。Node のテストからも読めるようにする。
 
 import {
   BadRequestError,
@@ -12,14 +12,15 @@ import {
   guarded,
   isRecord,
   json,
-  secretKeyFrom,
   serveOnDeno,
+  supabaseEnvFrom,
   supabaseHeaders,
 } from "../_shared/edge.ts";
+import { geminiUrl, geminiUsage } from "../_shared/gemini.ts";
 
 export const BUCKET = "recipe-photos";
 export const GEMINI_MODEL = "gemini-nano-banana-3";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_URL = geminiUrl(GEMINI_MODEL);
 
 /** 1 つの指示文に入れてよい長さ。料理ごとの指示文は数百語に収まる */
 const MAX_PROMPT_LENGTH = 6000;
@@ -94,7 +95,7 @@ export function extractImage(response: unknown): GeneratedImage {
   return {
     mimeType: typeof mimeType === "string" ? mimeType : "image/png",
     base64: image.data as string,
-    usage: isRecord(response) ? (response.usageMetadata ?? null) : null,
+    usage: geminiUsage(response),
   };
 }
 
@@ -246,10 +247,8 @@ export async function handle(request: Request, env: Env): Promise<Response> {
 serveOnDeno(
   (get) => (request) =>
     handle(request, {
-      supabaseUrl: get("SUPABASE_URL") ?? "",
-      secretKey: secretKeyFrom(get),
+      ...supabaseEnvFrom(get),
       geminiApiKey: get("GEMINI_API_KEY") ?? "",
-      fetch,
       now: () => new Date(),
     }),
 );

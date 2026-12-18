@@ -1,6 +1,13 @@
 // 仕様: docs/specs/data.md#edge-function-の呼び方
 import { describe, expect, it, vi } from "vitest";
-import { BadRequestError, type SupabaseEnv, guarded, json, secretKeyFrom } from "./edge.ts";
+import {
+  BadRequestError,
+  type SupabaseEnv,
+  guarded,
+  json,
+  secretKeyFrom,
+  supabaseEnvFrom,
+} from "./edge.ts";
 
 const SUPABASE_URL = "https://example.supabase.co";
 const CHECK = { rpc: "verify_test_token", header: "x-test-token" };
@@ -108,5 +115,22 @@ describe("secretKeyFrom", () => {
       secretKeyFrom(env({ SUPABASE_SECRET_KEYS: "{}", SUPABASE_SERVICE_ROLE_KEY: "old" })),
     ).toBe("old");
     expect(() => secretKeyFrom(env({}))).toThrow("秘密の鍵が動く場所にない");
+  });
+});
+
+describe("supabaseEnvFrom", () => {
+  it("Supabase の住所と秘密の鍵を読み、なければ住所を空にする", () => {
+    const values: Record<string, string> = {
+      SUPABASE_URL: SUPABASE_URL,
+      SUPABASE_SECRET_KEYS: '{"default":"sb_secret_a"}',
+    };
+    const env = supabaseEnvFrom((name) => values[name]);
+    expect(env.supabaseUrl).toBe(SUPABASE_URL);
+    expect(env.secretKey).toBe("sb_secret_a");
+    expect(env.fetch).toBe(fetch);
+    expect(
+      supabaseEnvFrom((name) => (name === "SUPABASE_SERVICE_ROLE_KEY" ? "old" : undefined))
+        .supabaseUrl,
+    ).toBe("");
   });
 });
