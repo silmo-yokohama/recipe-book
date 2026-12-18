@@ -124,3 +124,31 @@ export function selectRecipes<T extends ListItem>(
     .filter((item) => matchesText(item, terms))
     .sort(compare(query.sort, viewCounts));
 }
+
+/**
+ * 一覧で一度に出す品数。「もっと見る」を押すたびに、この数ずつ足す。
+ * カードは 2 列なので、行が半端にならないよう偶数にする
+ */
+export const LIST_PAGE_SIZE = 20;
+
+/** どの条件のときに、何品まで出すことにしたか */
+export type ShowLimit = { key: string; count: number };
+
+/**
+ * 検索、絞り込み、並び順をひとつの文字にまとめる。
+ * これが変わったら、出す数を最初の数に戻す。結果の変わらない違い（前後の空白、タグを選んだ順）は同じにする
+ */
+export function listQueryKey(query: ListQuery): string {
+  const tags = [...query.tags].sort();
+  return JSON.stringify([query.text.trim(), query.category, query.favoritesOnly, tags, query.sort]);
+}
+
+/** 今の条件で出す数。条件が、もっと見るを押したときと違えば最初の数に戻す */
+export function shownCount(limit: ShowLimit | null, key: string): number {
+  return limit !== null && limit.key === key ? limit.count : LIST_PAGE_SIZE;
+}
+
+/** もっと見るを押したあとの、出す数 */
+export function showMore(limit: ShowLimit | null, key: string): ShowLimit {
+  return { key, count: shownCount(limit, key) + LIST_PAGE_SIZE };
+}

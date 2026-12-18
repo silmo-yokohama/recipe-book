@@ -8,9 +8,14 @@ import { recipeBadge } from "@/domain/badges";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
 import {
   foodSuggestions,
-  selectRecipes,
-  SORT_ORDERS,
   type ListItem,
+  type ListQuery,
+  listQueryKey,
+  selectRecipes,
+  type ShowLimit,
+  showMore,
+  shownCount,
+  SORT_ORDERS,
   type SortOrder,
   type ViewCounts,
   viewCountOf,
@@ -53,6 +58,8 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const [sort, setSort] = useState<SortOrder>("new");
   const [viewCounts, setViewCounts] = useState<ViewCountsState>({ status: "idle" });
   const [sheetOpen, setSheetOpen] = useState(false);
+  /** もっと見るで広げた数。絞り込みと同じく画面の中だけで持つ */
+  const [showLimit, setShowLimit] = useState<ShowLimit | null>(null);
   const openedAt = useOpenedAt();
   /** 住所に来た最初の絞り込み（詳細のタグやフッターから開いたなど）を、画面の絞り込みに移す */
   function applyEntry(entry: ListEntry) {
@@ -65,7 +72,11 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const tags = knownTags(groups, pickedTags);
   const counts = viewCounts.status === "loaded" ? viewCounts.counts : undefined;
   const showViews = sort === "views" && counts !== undefined;
-  const shown = selectRecipes(items, { text, category, favoritesOnly, tags, sort }, counts);
+  const query: ListQuery = { text, category, favoritesOnly, tags, sort };
+  const shown = selectRecipes(items, query, counts);
+  const queryKey = listQueryKey(query);
+  const visible = shown.slice(0, shownCount(showLimit, queryKey));
+  const rest = shown.length - visible.length;
   const typed = text.trim();
   const foods = foodSuggestions(items, typed);
 
@@ -229,7 +240,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
         </p>
       </div>
       <main className="grid grid-cols-2 gap-x-3.5 gap-y-4 px-4 pt-2.5 pb-10">
-        {shown.map((item, index) => (
+        {visible.map((item, index) => (
           <RecipeCard
             key={item.id}
             item={item}
@@ -240,6 +251,16 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
         ))}
         {shown.length === 0 && (
           <p className="col-span-full my-6 text-center text-muted">合う料理がありません</p>
+        )}
+        {rest > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowLimit(showMore(showLimit, queryKey))}
+            className={`col-span-full mx-auto mt-2 flex h-12.5 items-center gap-2 rounded-[25px] bg-white px-6 text-[17px] text-ink shadow-pop-3 ${BORDER} ${PRESSABLE} ${HEADING}`}
+          >
+            もっと見る
+            <span className="font-sans text-[13px] font-bold text-muted">あと{rest}品</span>
+          </button>
         )}
       </main>
       <TagSheet

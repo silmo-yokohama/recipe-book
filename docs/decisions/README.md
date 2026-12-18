@@ -44,6 +44,7 @@
 | [0034](spec/0034-tag-sheet-and-food-chips.md)        | タグは下から出る画面で選び、食材の候補は検索の欄の下に並べる              | 決定             | [一覧](../specs/screens.md#一覧)                                     |
 | [0035](spec/0035-top-page-and-dishes-paths.md)       | トップ画面を / に置き、料理の画面は /dishes の下に移す                    | 一部変更（0036） | [トップ](../specs/screens.md#トップ)                                 |
 | [0036](spec/0036-site-footer.md)                     | フッターを全ページ共通にし、ページへの入り口とクレジットを置く            | 決定             | [全ページ共通のフッター](../specs/screens.md#全ページ共通のフッター) |
+| [0038](spec/0038-list-show-more.md)                  | 一覧は 20 品ずつ出し、「もっと見る」で足す                                | 決定             | [一覧](../specs/screens.md#一覧)                                     |
 
 ### 技術（`tech/`）
 
