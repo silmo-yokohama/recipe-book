@@ -1,6 +1,6 @@
 // 仕様: docs/specs/data.md#edge-function-の呼び方
 // Claude Duet の会話から呼ぶ Edge Function に共通の部分。合い言葉の確かめ、返事の形、失敗の扱い、動く場所の変数の読み方。
-// Supabase の Edge Function は npm の部品を使わず、関数のフォルダーの index.ts からこのファイルだけを読む。Node のテストからも読める。
+// Supabase の Edge Function は npm の部品を使わず、関数のフォルダーの index.ts と共通の _shared/ のファイルだけを読む。Node のテストからも読める。
 
 export class BadRequestError extends Error {}
 
