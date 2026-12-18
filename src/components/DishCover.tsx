@@ -29,6 +29,12 @@ const VARIANTS = {
     iconSize: 30,
     sizes: "52px",
   },
+  /** 料理の詳細の「いっしょに作るなら」の、相手の料理の四角 */
+  pair: {
+    className: `size-17 shrink-0 rounded-[14px] ${BORDER}`,
+    iconSize: 36,
+    sizes: "68px",
+  },
   /** 料理の詳細の上の大きな写真 */
   hero: {
     className: HERO_FRAME,

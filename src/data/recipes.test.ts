@@ -491,11 +491,17 @@ describe("withChanges", () => {
 });
 
 describe("withPairs", () => {
-  const soup = makeRecipe({ id: "20261216-bbbb", title: "けんちん汁", category: "soup" });
+  const soupPhoto = "https://example.com/20261216-bbbb/1.jpg";
+  const soup = makeRecipe({
+    id: "20261216-bbbb",
+    title: "けんちん汁",
+    category: "soup",
+    photoUrl: soupPhoto,
+  });
   const main = makeRecipe({ id: "20261216-aaaa", title: "手羽元の生姜煮", category: "main" });
   const side = makeRecipe({ id: "20261215-cccc", title: "青菜のおひたし", category: "side" });
 
-  it("組の両方のレシピに、相手を新しい順で持たせる", () => {
+  it("組の両方のレシピに、相手を写真と一緒に新しい順で持たせる", () => {
     const recipes = withPairs(
       [soup, main, side],
       [
@@ -504,11 +510,29 @@ describe("withPairs", () => {
       ],
     );
     expect(recipes.find(({ id }) => id === main.id)?.pairs).toEqual([
-      { id: soup.id, title: "けんちん汁", category: "soup", reason: "和の献立になる" },
-      { id: side.id, title: "青菜のおひたし", category: "side", reason: "塩分が控えめで釣り合う" },
+      {
+        id: soup.id,
+        title: "けんちん汁",
+        category: "soup",
+        photoUrl: soupPhoto,
+        reason: "和の献立になる",
+      },
+      {
+        id: side.id,
+        title: "青菜のおひたし",
+        category: "side",
+        photoUrl: null,
+        reason: "塩分が控えめで釣り合う",
+      },
     ]);
     expect(recipes.find(({ id }) => id === side.id)?.pairs).toEqual([
-      { id: main.id, title: "手羽元の生姜煮", category: "main", reason: "塩分が控えめで釣り合う" },
+      {
+        id: main.id,
+        title: "手羽元の生姜煮",
+        category: "main",
+        photoUrl: null,
+        reason: "塩分が控えめで釣り合う",
+      },
     ]);
   });
 
@@ -565,6 +589,7 @@ describe("loadRecipes", () => {
         id: "20261202-bbbb",
         title: "豆腐の味噌汁",
         category: "soup",
+        photoUrl: null,
         reason: "汁物を足すと献立になる",
       },
     ]);
