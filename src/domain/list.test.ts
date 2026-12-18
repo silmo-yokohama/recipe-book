@@ -4,8 +4,13 @@ import {
   CARD_TAG_COUNT,
   cardTags,
   foodSuggestions,
+  keepLimit,
+  LIST_PAGE_SIZE,
+  listQueryKey,
   normalizeForSearch,
   selectRecipes,
+  showMore,
+  shownCount,
   toListItem,
   viewCountOf,
   type ListQuery,
@@ -207,5 +212,63 @@ describe("viewCountOf", () => {
 
   it("一度も開いていないレシピは 0 回", () => {
     expect(viewCountOf({ a: 3 }, "b")).toBe(0);
+  });
+});
+
+describe("listQueryKey", () => {
+  const base: ListQuery = {
+    text: "鶏",
+    category: null,
+    favoritesOnly: false,
+    tags: ["和", "辛い"],
+    sort: "new",
+  };
+
+  it("結果の変わらない違い（前後の空白、タグを選んだ順）は同じにする", () => {
+    expect(listQueryKey({ ...base, text: " 鶏 ", tags: ["辛い", "和"] })).toBe(listQueryKey(base));
+  });
+
+  it.each<[string, Partial<ListQuery>]>([
+    ["検索の文字", { text: "豚" }],
+    ["カテゴリー", { category: "main" }],
+    ["お気に入り", { favoritesOnly: true }],
+    ["タグ", { tags: ["和"] }],
+    ["並び順", { sort: "old" }],
+  ])("%sが変わると変わる", (_, change) => {
+    expect(listQueryKey({ ...base, ...change })).not.toBe(listQueryKey(base));
+  });
+});
+
+describe("shownCount と showMore", () => {
+  it("初めは決まった数だけ出す", () => {
+    expect(shownCount(null, "a")).toBe(LIST_PAGE_SIZE);
+  });
+
+  it("もっと見るを押すたびに、決まった数ずつ足す", () => {
+    const once = showMore(null, "a");
+    expect(shownCount(once, "a")).toBe(LIST_PAGE_SIZE * 2);
+    expect(shownCount(showMore(once, "a"), "a")).toBe(LIST_PAGE_SIZE * 3);
+  });
+
+  it("条件が変わったら最初の数に戻し、そこから足す", () => {
+    const opened = showMore(showMore(null, "a"), "a");
+    expect(shownCount(opened, "b")).toBe(LIST_PAGE_SIZE);
+    expect(shownCount(showMore(opened, "b"), "b")).toBe(LIST_PAGE_SIZE * 2);
+  });
+
+  it("条件を変えて元に戻しても、前に広げた数は戻らない", () => {
+    const opened = showMore(showMore(null, "a"), "a");
+    const afterChange = keepLimit(opened, "b");
+    expect(afterChange).toBeNull();
+    expect(shownCount(keepLimit(afterChange, "a"), "a")).toBe(LIST_PAGE_SIZE);
+  });
+
+  it("条件が同じなら、広げた数をそのまま持つ", () => {
+    const opened = showMore(null, "a");
+    expect(keepLimit(opened, "a")).toBe(opened);
+  });
+
+  it("2 列でそろうよう、決まった数は偶数", () => {
+    expect(LIST_PAGE_SIZE % 2).toBe(0);
   });
 });

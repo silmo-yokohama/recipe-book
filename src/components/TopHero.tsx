@@ -8,7 +8,7 @@ import { LIST_PATH, recipeDetailPath } from "@/domain/paths";
 import { greeting, pickIndex } from "@/domain/top";
 import { DishCover } from "./DishCover";
 import { SearchIcon, ShuffleIcon, SteamingPotIcon } from "./icons";
-import { BORDER, HEADING, PRESSABLE } from "./styles";
+import { BORDER, HEADING, PILL_BUTTON_SHAPE, PRESSABLE } from "./styles";
 import { useOpenedAt } from "./useOpenedAt";
 
 export function TopHero({ items }: { items: readonly ListItem[] }) {
@@ -37,7 +37,7 @@ export function TopHero({ items }: { items: readonly ListItem[] }) {
         <button
           type="button"
           onClick={() => setPick(pickIndex(items.length, pick, Math.random))}
-          className={`flex h-12.5 items-center gap-2 self-start rounded-[25px] bg-tomato px-5 text-base font-bold text-white shadow-pop-3 ${BORDER} ${PRESSABLE}`}
+          className={`self-start bg-tomato px-5 text-base font-bold text-white ${PILL_BUTTON_SHAPE}`}
         >
           <ShuffleIcon size={20} />
           おまかせで1品えらぶ
