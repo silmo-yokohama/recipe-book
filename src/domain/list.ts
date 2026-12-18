@@ -143,6 +143,14 @@ export function listQueryKey(query: ListQuery): string {
   return JSON.stringify([query.text.trim(), query.category, query.favoritesOnly, tags, query.sort]);
 }
 
+/**
+ * 条件が変わったら、広げた数を捨てる（null）。同じ条件ならそのまま返す。
+ * 捨てずに持っていると、条件を変えて元に戻したときに前に広げた数が戻ってしまうため
+ */
+export function keepLimit(limit: ShowLimit | null, key: string): ShowLimit | null {
+  return limit !== null && limit.key === key ? limit : null;
+}
+
 /** 今の条件で出す数。条件が、もっと見るを押したときと違えば最初の数に戻す */
 export function shownCount(limit: ShowLimit | null, key: string): number {
   return limit !== null && limit.key === key ? limit.count : LIST_PAGE_SIZE;

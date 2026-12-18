@@ -4,6 +4,7 @@ import {
   CARD_TAG_COUNT,
   cardTags,
   foodSuggestions,
+  keepLimit,
   LIST_PAGE_SIZE,
   listQueryKey,
   normalizeForSearch,
@@ -253,6 +254,18 @@ describe("shownCount と showMore", () => {
     const opened = showMore(showMore(null, "a"), "a");
     expect(shownCount(opened, "b")).toBe(LIST_PAGE_SIZE);
     expect(shownCount(showMore(opened, "b"), "b")).toBe(LIST_PAGE_SIZE * 2);
+  });
+
+  it("条件を変えて元に戻しても、前に広げた数は戻らない", () => {
+    const opened = showMore(showMore(null, "a"), "a");
+    const afterChange = keepLimit(opened, "b");
+    expect(afterChange).toBeNull();
+    expect(shownCount(keepLimit(afterChange, "a"), "a")).toBe(LIST_PAGE_SIZE);
+  });
+
+  it("条件が同じなら、広げた数をそのまま持つ", () => {
+    const opened = showMore(null, "a");
+    expect(keepLimit(opened, "a")).toBe(opened);
   });
 
   it("2 列でそろうよう、決まった数は偶数", () => {

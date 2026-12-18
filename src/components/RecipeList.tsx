@@ -10,6 +10,7 @@ import {
   foodSuggestions,
   type ListItem,
   type ListQuery,
+  keepLimit,
   listQueryKey,
   selectRecipes,
   type ShowLimit,
@@ -25,7 +26,7 @@ import { knownTags, tagGroups } from "@/domain/tags";
 import { BackIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
 import { ListEntryReader } from "./ListEntryReader";
 import { RecipeCard } from "./RecipeCard";
-import { BORDER, HEADING, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
+import { BORDER, HEADING, PILL_BUTTON_SHAPE, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
 import { chipClass, ToggleChip } from "./ToggleChip";
 import { useOpenedAt } from "./useOpenedAt";
@@ -75,7 +76,10 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
   const query: ListQuery = { text, category, favoritesOnly, tags, sort };
   const shown = selectRecipes(items, query, counts);
   const queryKey = listQueryKey(query);
-  const visible = shown.slice(0, shownCount(showLimit, queryKey));
+  // 条件が変わったら、広げた数を描画のうちに捨てる。条件を変えた手元のどこからでも最初の数に戻すため
+  const keptLimit = keepLimit(showLimit, queryKey);
+  if (keptLimit !== showLimit) setShowLimit(keptLimit);
+  const visible = shown.slice(0, shownCount(keptLimit, queryKey));
   const rest = shown.length - visible.length;
   const typed = text.trim();
   const foods = foodSuggestions(items, typed);
@@ -255,8 +259,8 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
         {rest > 0 && (
           <button
             type="button"
-            onClick={() => setShowLimit(showMore(showLimit, queryKey))}
-            className={`col-span-full mx-auto mt-2 flex h-12.5 items-center gap-2 rounded-[25px] bg-white px-6 text-[17px] text-ink shadow-pop-3 ${BORDER} ${PRESSABLE} ${HEADING}`}
+            onClick={() => setShowLimit(showMore(keptLimit, queryKey))}
+            className={`col-span-full mx-auto mt-2 bg-white px-6 text-[17px] text-ink ${PILL_BUTTON_SHAPE} ${HEADING}`}
           >
             もっと見る
             <span className="font-sans text-[13px] font-bold text-muted">あと{rest}品</span>
