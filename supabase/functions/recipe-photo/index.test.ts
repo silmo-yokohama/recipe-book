@@ -1,15 +1,7 @@
 // 仕様: docs/specs/data.md#写真
 import { describe, expect, it, vi } from "vitest";
-import {
-  BadRequestError,
-  type Env,
-  extractImage,
-  handle,
-  parseRequest,
-  photoPath,
-  publicUrl,
-  secretKeyFrom,
-} from "./index";
+import { BadRequestError } from "../_shared/edge.ts";
+import { type Env, extractImage, handle, parseRequest, photoPath, publicUrl } from "./index";
 
 const PROMPTS = [
   "A candid, photorealistic photo of butano shogayaki, seen from a seated diner's eye level.",
@@ -165,24 +157,6 @@ describe("photoPath と publicUrl", () => {
 
   it("置けない形の画像なら止める", () => {
     expect(() => photoPath(ID, NOW, 1, "image/gif")).toThrow("置けない画像の形: image/gif");
-  });
-});
-
-describe("secretKeyFrom", () => {
-  it("新しい形の鍵を先に読み、なければ古い形の鍵を読む", () => {
-    const env = (values: Record<string, string>) => (name: string) => values[name];
-    expect(
-      secretKeyFrom(
-        env({
-          SUPABASE_SECRET_KEYS: '{"default":"sb_secret_a"}',
-          SUPABASE_SERVICE_ROLE_KEY: "old",
-        }),
-      ),
-    ).toBe("sb_secret_a");
-    expect(
-      secretKeyFrom(env({ SUPABASE_SECRET_KEYS: "{}", SUPABASE_SERVICE_ROLE_KEY: "old" })),
-    ).toBe("old");
-    expect(() => secretKeyFrom(env({}))).toThrow("秘密の鍵が動く場所にない");
   });
 });
 

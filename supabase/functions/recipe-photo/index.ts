@@ -2,7 +2,20 @@
 // 料理の写真を描く Edge Function。Claude Duet の会話から、データベースの private.call_recipe_photo を通して呼ぶ。
 // - generate: Claude が料理ごとに丸ごと書いた指示文（1〜2 通り）を受け取り、Gemini（Nano Banana 3）で 1 通りにつき 1 枚描いて、Storage に置く。指示文の型は持たない
 // - cleanup: そのレシピのフォルダーにある画像のうち、いま付いている 1 枚のほかを Storage から消す
-// Supabase の Edge Function は 1 つのファイルで動かし、npm の部品は使わない。Node のテストからも読めるようにする。
+// npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts にある。Node のテストからも読めるようにする。
+
+import {
+  BadRequestError,
+  type SupabaseEnv,
+  errorMessage,
+  failureDetail,
+  guarded,
+  isRecord,
+  json,
+  secretKeyFrom,
+  serveOnDeno,
+  supabaseHeaders,
+} from "../_shared/edge.ts";
 
 export const BUCKET = "recipe-photos";
 export const GEMINI_MODEL = "gemini-nano-banana-3";
@@ -17,12 +30,6 @@ const RECIPE_ID = /^[0-9]{8}-[0-9a-z]{4}$/;
 export type PhotoRequest =
   | { action: "generate"; recipeId: string; prompts: string[] }
   | { action: "cleanup"; recipeId: string };
-
-export class BadRequestError extends Error {}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function prompt(value: unknown, index: number): string {
   if (typeof value !== "string" || value.trim() === "") {
@@ -119,37 +126,12 @@ function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-/** 動く場所から受け取るもの。テストでは差し替える */
-export type Env = {
-  supabaseUrl: string;
-  /** Supabase の秘密の鍵。Storage への書き込みと、合い言葉の確かめに使う */
-  secretKey: string;
+/** 動く場所から受け取るもの。テストでは差し替える。Supabase の秘密の鍵は Storage への書き込みにも使う */
+export type Env = SupabaseEnv & {
+  /** 写真の前払いのプロジェクトの Gemini のキー。描くことにだけ使う */
   geminiApiKey: string;
-  fetch: typeof fetch;
   now: () => Date;
 };
-
-/** 新しい形の鍵（sb_secret_）は apikey だけで送り、古い形の鍵は Authorization にも入れる */
-function supabaseHeaders(secretKey: string): Record<string, string> {
-  return secretKey.startsWith("sb_secret_")
-    ? { apikey: secretKey }
-    : { apikey: secretKey, Authorization: `Bearer ${secretKey}` };
-}
-
-async function failureDetail(response: Response): Promise<string> {
-  return `${response.status}: ${(await response.text()).slice(0, 500)}`;
-}
-
-async function verifyToken(env: Env, token: string | null): Promise<boolean> {
-  if (!token) return false;
-  const response = await env.fetch(`${env.supabaseUrl}/rest/v1/rpc/verify_recipe_photo_token`, {
-    method: "POST",
-    headers: { ...supabaseHeaders(env.secretKey), "Content-Type": "application/json" },
-    body: JSON.stringify({ p_token: token }),
-  });
-  if (!response.ok) throw new Error(`合い言葉を確かめられない（${await failureDetail(response)}）`);
-  return (await response.json()) === true;
-}
 
 async function generateImage(env: Env, prompt: string): Promise<GeneratedImage> {
   const response = await env.fetch(GEMINI_URL, {
@@ -193,9 +175,7 @@ async function generate(env: Env, id: string, prompts: string[]) {
   return {
     candidates: results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
     errors: results.flatMap((result) =>
-      result.status === "rejected"
-        ? [String(result.reason instanceof Error ? result.reason.message : result.reason)]
-        : [],
+      result.status === "rejected" ? [errorMessage(result.reason)] : [],
     ),
   };
 }
@@ -248,51 +228,23 @@ async function cleanup(env: Env, id: string) {
   return { kept: keep, removed: paths };
 }
 
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
-
 /** 呼び出し 1 回を受けて、返事を返す */
 export async function handle(request: Request, env: Env): Promise<Response> {
-  if (request.method !== "POST") return json(405, { error: "POST だけを受ける" });
-  try {
-    if (!(await verifyToken(env, request.headers.get("x-recipe-photo-token")))) {
-      return json(401, { error: "合い言葉が違う" });
-    }
-    const body = parseRequest(await request.json().catch(() => null));
-    if (body.action === "cleanup") return json(200, await cleanup(env, body.recipeId));
-    const result = await generate(env, body.recipeId, body.prompts);
-    return json(result.candidates.length > 0 ? 200 : 502, result);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return json(error instanceof BadRequestError ? 400 : 500, { error: message });
-  }
+  return guarded(
+    request,
+    env,
+    { rpc: "verify_recipe_photo_token", header: "x-recipe-photo-token" },
+    async (raw) => {
+      const body = parseRequest(raw);
+      if (body.action === "cleanup") return json(200, await cleanup(env, body.recipeId));
+      const result = await generate(env, body.recipeId, body.prompts);
+      return json(result.candidates.length > 0 ? 200 : 502, result);
+    },
+  );
 }
 
-/** Supabase の秘密の鍵を、動く場所の変数から読む。新しい形を先に見る */
-export function secretKeyFrom(get: (name: string) => string | undefined): string {
-  const keys = get("SUPABASE_SECRET_KEYS");
-  if (keys) {
-    const parsed: unknown = JSON.parse(keys);
-    if (isRecord(parsed) && typeof parsed.default === "string") return parsed.default;
-  }
-  const legacy = get("SUPABASE_SERVICE_ROLE_KEY");
-  if (legacy) return legacy;
-  throw new Error("Supabase の秘密の鍵が動く場所にない");
-}
-
-type DenoLike = {
-  serve: (handler: (request: Request) => Promise<Response>) => void;
-  env: { get: (name: string) => string | undefined };
-};
-
-const deno = (globalThis as { Deno?: DenoLike }).Deno;
-if (deno !== undefined) {
-  const get = (name: string) => deno.env.get(name);
-  deno.serve((request) =>
+serveOnDeno(
+  (get) => (request) =>
     handle(request, {
       supabaseUrl: get("SUPABASE_URL") ?? "",
       secretKey: secretKeyFrom(get),
@@ -300,5 +252,4 @@ if (deno !== undefined) {
       fetch,
       now: () => new Date(),
     }),
-  );
-}
+);
