@@ -153,7 +153,7 @@ export function keepLimit(limit: ShowLimit | null, key: string): ShowLimit | nul
 
 /** 今の条件で出す数。条件が、もっと見るを押したときと違えば最初の数に戻す */
 export function shownCount(limit: ShowLimit | null, key: string): number {
-  return limit !== null && limit.key === key ? limit.count : LIST_PAGE_SIZE;
+  return keepLimit(limit, key)?.count ?? LIST_PAGE_SIZE;
 }
 
 /** もっと見るを押したあとの、出す数 */
