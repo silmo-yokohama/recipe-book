@@ -140,6 +140,8 @@ export type PairedRecipe = {
   id: string;
   title: string;
   category: Category;
+  /** AI が描いた料理の写真の URL。なければ null */
+  photoUrl: string | null;
   /** 合わせやすい理由 */
   reason: string;
 };

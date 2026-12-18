@@ -1,9 +1,9 @@
 // 仕様: docs/specs/screens.md#料理の詳細
 import Link from "next/link";
-import { categoryColor, categoryInfo } from "@/domain/categories";
+import { categoryInfo } from "@/domain/categories";
 import { recipeDetailPath } from "@/domain/paths";
 import type { PairedRecipe } from "@/domain/recipe";
-import { CategoryIcon } from "./icons";
+import { DishCover } from "./DishCover";
 import { BORDER, HEADING, PRESSABLE } from "./styles";
 
 /** 料理の詳細の、合わせやすい料理へのリンク */
@@ -17,12 +17,12 @@ export function PairedRecipes({ pairs }: { pairs: PairedRecipe[] }) {
           href={recipeDetailPath(pair.id)}
           className={`flex gap-3 rounded-[20px] bg-white p-3 text-ink shadow-pop-3 ${BORDER} ${PRESSABLE}`}
         >
-          <div
-            className={`flex size-17 shrink-0 items-center justify-center rounded-[14px] ${BORDER}`}
-            style={{ backgroundColor: categoryColor(pair.category) }}
-          >
-            <CategoryIcon category={pair.category} size={36} strokeWidth={2.5} />
-          </div>
+          <DishCover
+            category={pair.category}
+            photoUrl={pair.photoUrl}
+            title={pair.title}
+            variant="pair"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-xs font-bold text-muted">
               {categoryInfo(pair.category).label}

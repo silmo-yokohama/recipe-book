@@ -466,7 +466,13 @@ export function withPairs(recipes: readonly Recipe[], pairRows: readonly PairRow
     if (!partners) return recipe;
     const pairs: PairedRecipe[] = recipes
       .filter((partner) => partners.has(partner.id))
-      .map(({ id, title, category }) => ({ id, title, category, reason: partners.get(id)! }));
+      .map(({ id, title, category, photoUrl }) => ({
+        id,
+        title,
+        category,
+        photoUrl,
+        reason: partners.get(id)!,
+      }));
     return { ...recipe, pairs };
   });
 }
