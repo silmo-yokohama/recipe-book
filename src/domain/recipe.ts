@@ -136,12 +136,7 @@ export type RecipeChange = {
 };
 
 /** 合わせやすい料理の相手 */
-export type PairedRecipe = {
-  id: string;
-  title: string;
-  category: Category;
-  /** AI が描いた料理の写真の URL。なければ null */
-  photoUrl: string | null;
+export type PairedRecipe = Pick<Recipe, "id" | "title" | "category" | "photoUrl"> & {
   /** 合わせやすい理由 */
   reason: string;
 };
