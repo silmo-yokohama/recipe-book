@@ -1,6 +1,6 @@
 # 変更の進め方（recipe-book）
 
-このリポジトリだけの進め方。ブランチ、コミット、PR、マージの流れは、共通の [変更の進め方](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md) に従う。ここには、技術で違うところと、このリポジトリだけの決まりを書く。
+このリポジトリだけの進め方。ブランチ、コミット、PR、マージの流れは、共通の [変更の進め方（FLOW）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md) に従う。ここには、技術で違うところと、このリポジトリだけの決まりを書く。
 
 ## 変更の入口
 
@@ -13,23 +13,23 @@
 
 ## ブランチ
 
-共通の [ブランチ](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#ブランチ) のとおり。データベースの形を変える `db` も使う。
+共通の [ブランチ（FLOW-03）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-03) のとおり。データベースの形を変える `db` も使う。
 
 ## コミット
 
-共通の [コミット](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#コミット) のとおり。作者は SilMo さんの GitHub アカウントにする。作者が違うと Vercel にデプロイが載らないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
+共通の [コミット（FLOW-04〜FLOW-06）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-04) のとおり。作者は SilMo さんの GitHub アカウントにする。作者が違うと Vercel にデプロイが載らないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
 
 ## PR の流れ
 
-共通の [PR の流れ](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#pr-の流れ) のとおり。PR は [PR のひな形](../../.github/pull_request_template.md) で書き、`app-change` ラベルを付けて下書きを外す。自動の検査は [品質の決まり](quality.md#自動の検査)、AI レビューの作りは [AI レビュー](review.md) にある。
+共通の [PR の流れ（FLOW-08〜FLOW-10）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-08) のとおり。PR は [PR のひな形](../../.github/pull_request_template.md) で書き、`app-change` ラベルを付けて下書きを外す。自動の検査は [品質の決まり](quality.md#自動の検査)、AI レビューの作りは [AI レビュー](review.md) にある。
 
 ## マージの条件
 
-共通の [マージの条件](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#マージの条件) のとおり。SilMo さんの OK が要るかは、共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) に、下の [当てはめ](#ok-が要る変更の当てはめ) を合わせて判断する。マージしたら、どの PR をマージしたかを SilMo さんに一行で伝える。
+共通の [マージの条件（FLOW-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-11) のとおり。SilMo さんの OK が要るかは、共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) に、下の [当てはめ](#ok-が要る変更の当てはめ) を合わせて判断する。マージしたら、どの PR をマージしたかを SilMo さんに一行で伝える。
 
 ## OK が要る変更の当てはめ
 
-共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) が、このリポジトリでどれに当たるか。読み方は共通の [各リポジトリが書くこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#各リポジトリが書くこと) のとおり（足すものだけで、ゆるめられない）。
+共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) が、このリポジトリでどれに当たるか。読み方は共通の [各リポジトリが書くこと（APV-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-13) のとおり（足すものだけで、ゆるめられない）。
 
 ファイルの場所と部品の版で決まるもの（画面を描く部品、migration、依存の定義と lock、取り込みの設定、CI のワークフロー、検査の設定、アプリの設定、AI レビューへの案内、守りが書いてある仕様書とレビューの前提）は、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。ここには、ファイルの場所で決まらないものだけを書く。
 
@@ -46,7 +46,7 @@
 
 ## 部品の更新
 
-Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品と GitHub Actions の更新を PR で出す。`app-change` ラベルが付いて出る。扱いは共通の [部品の更新の PR](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/workflow.md#部品の更新の-pr) と [PR に書くこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#pr-に書くこと) のとおり。
+Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品と GitHub Actions の更新を PR で出す。`app-change` ラベルが付いて出る。扱いは共通の [部品の更新の PR（FLOW-12、FLOW-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12) と [PR に書くこと（APV-10〜APV-12）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-10) のとおり。
 
 ### 大きい版上げを止めている部品
 

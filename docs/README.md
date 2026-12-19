@@ -1,6 +1,6 @@
 # 文書の地図
 
-このリポジトリの文書は、ここに並べたものが正本。置き場所の意味と書き方の決まりは、共通の [文書と決定記録の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#文書の置き方) にある。
+このリポジトリの文書は、ここに並べたものが正本。置き場所の意味と書き方の決まりは、共通の [文書の置き方（DOC-01〜DOC-03）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-01) にある。
 
 ほかの開発リポジトリを始めるときは、この置き方をそのまま写さず、共通の [新しいプロジェクトのひな形](https://github.com/silmo-yokohama/ai-review/blob/v1/templates/project/README.md) から始める。このリポジトリは、そのひな形を埋めた例として読む。
 
@@ -18,11 +18,11 @@
 
 ## 仕様書の決まり
 
-共通の [仕様書の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#仕様書の決まり) のとおり。
+共通の [仕様書の決まり（DOC-04〜DOC-07）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-04) のとおり。
 
 ## コードと文書の行き来
 
-共通の [コードと文書の行き来](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#コードと文書の行き来) のとおり。コードのファイルの先頭には、`// 仕様: docs/specs/data.md#材料と手順の形` のように書く。このリポジトリの検査の作りは次のとおり。
+共通の [コードと文書の行き来（DOC-08、DOC-09）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-08) のとおり。コードのファイルの先頭には、`// 仕様: docs/specs/data.md#材料と手順の形` のように書く。このリポジトリの検査の作りは次のとおり。
 
 - `npm run check:docs` が、文書の中のリンクと、コードの `仕様:` の行が指す先が実在するかを確かめる。PR ごとに自動で回る。見るファイルは git と同じで、`.gitignore` にあるものは見ない。`docs/archive/` も見ない。あわせて、決定記録が [決定記録の決まり](decisions/README.md#決まり) のとおりかも確かめる
 - 検査が見るリンクは、インラインの形（題付きと `<>` で囲んだ先を含む）と参照の形の定義。脚注の定義（`[^1]:`）はリンクとして数えない。`/` で始まるリンクはリポジトリの根から解く。道筋に括弧を含むリンクは使わない
@@ -57,4 +57,4 @@
 | 決定記録       | ADR（Architecture Decision Record、`docs/decisions/`） | 決めたことと理由の記録                                                                                                               |
 | 正本           | source of truth                                        | 同じことが何か所かにあるとき、元になる 1 か所                                                                                        |
 | ひな形         | template                                               |                                                                                                                                      |
-| 当てはめ       | per-repository mapping                                 | 共通の決まり（ai-review）が、このリポジトリのどのファイルや部品に当たるか                                                            |
+| 当てはめ       | per-repository mapping                                 | 共通の決まり（dev-guideline）が、このリポジトリのどのファイルや部品に当たるか                                                        |

@@ -1,5 +1,5 @@
 // 仕様: docs/decisions/README.md#決まり
-// 決定記録の書き方の正本は、共通の決まり https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#決定記録
+// 決定記録の書き方の正本は、共通の決まり DOC-12〜DOC-14 https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-12
 // 決定記録が README の決まりと共通の書き方のとおりかを確かめる。
 import { readFileSync } from "node:fs";
 import path from "node:path";

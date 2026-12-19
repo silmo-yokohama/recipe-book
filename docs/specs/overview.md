@@ -8,7 +8,7 @@
 
 - レシピの書き込みはすべて Claude Duet との会話から行う。画面は見るだけで、ほかの入口は作らない
 - 画面はログインなしで開けるが、検索エンジンには出さない（`src/app/layout.tsx` の `robots` と `next.config.ts` のヘッダー）
-- お金の決まりは共通の [お金](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#お金) のとおり。このリポジトリでの当てはめは [お金の決まり](../operations/environments.md#お金の決まり)、使うサービスとプランは [環境とサービス](../operations/environments.md#使っているサービス) にある
+- お金の決まりは共通の [お金（COST）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) のとおり。このリポジトリでの当てはめは [お金の決まり](../operations/environments.md#お金の決まり)、使うサービスとプランは [環境とサービス](../operations/environments.md#使っているサービス) にある
 
 ## 全体の構成
 

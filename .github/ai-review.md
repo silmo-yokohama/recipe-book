@@ -17,12 +17,10 @@ AI レビューのまとめ役が、共通の手順のあとに読むファイ�
 
 まとめ役が自分で見る。
 
-- 仕様書（`docs/specs/`）には今の仕様だけを書く。仕様が変わるのに仕様書が直っていない、仕様書に過去の仕様が残っている、は警告
-- [書く基準](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/docs.md#書く基準) に当たる新しい決定に決定記録（`docs/decisions/`）がない、は警告。書く基準に当たらない手直しで記録がないのはよい。マージ済みの決定記録を書き換えている（誤字と、先頭の `状態` を除く）、も警告
-- `src/` のファイルの先頭に `// 仕様:` の行がない、は提案
-- PR の本文の「SilMo さんの OK」が、共通の [OK が要る変更](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#ok-が要る変更) 、このリポジトリの [担当と OK の一覧](ai-review-rules.yml) と [当てはめ](../docs/development/workflow.md#ok-が要る変更の当てはめ) に照らして要るのに「要らない」になっている、または書かれていない（ひな形の「要る／要らない:」のまま、または理由がない）、は警告。[Dependabot の PR](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/approval.md#pr-に書くこと) は欄がなくてよい。変わったファイルと上がる版から、OK が要る変更と当てはめに照らして要るかどうかを判断し、結果（要る／要らないと理由）をレビュー結果の「その他」に書く
+- 共通の決まりに反しているときの扱いは、共通の手順の「共通の決まりの強さ」のとおり。このリポジトリでは、仕様書は `docs/specs/`、決定記録は `docs/decisions/`、コードの `仕様:` の行は `src/` のファイルの先頭に当てはめる（[DOC-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-04)、[DOC-07](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-07)、[DOC-08](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-08)、[DOC-10](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-10)、[DOC-13](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-13)）
+- PR の本文の「SilMo さんの OK」（共通の [APV-10](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-10)）が、共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) 、このリポジトリの [担当と OK の一覧](ai-review-rules.yml) と [当てはめ](../docs/development/workflow.md#ok-が要る変更の当てはめ) に照らして要るのに「要らない」になっている、または書かれていない（ひな形の「要る／要らない:」のまま、または理由がない）、は警告。[Dependabot の PR（APV-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-11) は欄がなくてよい。変わったファイルと上がる版から、OK が要る変更と当てはめに照らして要るかどうかを判断し、結果（要る／要らないと理由）をレビュー結果の「その他」に書く
 - データベースの変更が [データベースの変更](../docs/development/workflow.md#データベースの変更) の手順を守っていない、RLS を緩めている、は警告以上
-- 共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと) に当たることが画面やリポジトリに入っている、はクリティカル
+- 共通の [個人的なこと（SEC-04）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md#sec-04) に当たることが画面やリポジトリに入っている、はクリティカル
 
 ## 検査のコマンド
 
