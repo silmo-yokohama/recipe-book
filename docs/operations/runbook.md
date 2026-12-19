@@ -2,11 +2,26 @@
 
 本番を動かし続けるための手順。使っているサービスと鍵の置き場所は [環境とサービス](environments.md)、変更を入れる流れは [変更の進め方](../development/workflow.md) にある。
 
+## AI が本番を変えてよい道
+
+共通の [AGT-02](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md#agt-02) が認める「運用の文書が AI に認めた道」は、次の表のものだけ。進めるのは AI（Claude Duet の Claude。レシピの会話の AI も、PR の作業をする AI も同じ）。表の条件は道の範囲だけを書き、細かい条件と進め方はリンク先の手順が正本。表にない本番の変更（サービスの本番の設定を変える、データやファイルを消す、権限を変えるなど）は、AI が自分でせず、SilMo さんに伝える。表に道を足す、条件をゆるめる変更は [APV-05](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-05) に当たり、SilMo さんの OK が要る。
+
+| 道                         | 本番で変わるもの                     | 条件                                                                                   | 手順                                                                |
+| -------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| レシピを保存する           | Supabase のレシピのデータ            | 保存の前に SilMo さんの OK をもらう                                                    | [レシピを保存して画面に出す](#レシピを保存して画面に出す) の 1      |
+| 本番を組み立て直す         | Vercel の本番のデプロイ              | レシピや写真を保存したあと                                                             | [レシピを保存して画面に出す](#レシピを保存して画面に出す) の 2      |
+| 動画の読み取りを頼む       | 頼みと返事の記録（Supabase）         | 動画のリンクを渡されたとき                                                             | [動画から取り込む](#動画から取り込む)                               |
+| 写真を描いて付ける         | Storage の画像と、レシピの写真の場所 | 保存したレシピに付けるとき                                                             | [写真を付ける](#写真を付ける)                                       |
+| データベースの変更を当てる | Supabase のテーブルの形              | マージの条件（SilMo さんの OK を含む）がそろってから、マージの前                       | [データベースの変更](../development/workflow.md#データベースの変更) |
+| Edge Function を初めて出す | Supabase の Edge Function            | その関数を足す PR で、マージの条件（SilMo さんの OK を含む）がそろってから、マージの前 | [本番に出す](#本番に出す)                                           |
+| Edge Function を出し直す   | Supabase の Edge Function            | その関数を変える PR の、マージの前                                                     | [本番に出す](#本番に出す)                                           |
+
 ## 本番に出す
 
 - アプリの変更は、PR を main にマージすると、Vercel が本番を組み立て直して出す。マージのあとは、Vercel の本番のデプロイが成功したかを確かめる
 - データベースの変更は、マージの前に Supabase に適用する（[データベースの変更](../development/workflow.md#データベースの変更)）
-- Edge Function（[supabase/functions/](../../supabase/functions/)）を変えたときも、マージの前に Supabase のコネクタで出し直す。JWT の確かめは切ったままにする。共通の `_shared/` を変えたら、写真の `recipe-photo` と動画の `recipe-video` の両方を出し直す（[Edge Function の呼び方](../specs/data.md#edge-function-の呼び方)）
+- Edge Function（[supabase/functions/](../../supabase/functions/)）を足したときは、マージの条件がそろってから、マージの前に Supabase のコネクタで初めて出す。JWT の確かめは [Edge Function の呼び方](../specs/data.md#edge-function-の呼び方) のとおりにする。そこの決まりで呼ばない関数は、出す前に SilMo さんに伝える
+- Edge Function（[supabase/functions/](../../supabase/functions/)）を変えたときも、マージの前に Supabase のコネクタで出し直す。JWT の確かめと、共通の `_shared/` を変えたときに出し直す関数は、[Edge Function の呼び方](../specs/data.md#edge-function-の呼び方) のとおりにする
 
 ## レシピを保存して画面に出す
 
@@ -144,7 +159,7 @@ YouTube の動画のリンクを渡されたときに、[登録の流れ](../spe
 | Claude の GitHub アプリをリポジトリに入れる（作業する AI が使う。レビューには使わない）                                                                                                                                                                      | SilMo さん                        | 済み                                                                        |
 | AI レビューのトークンを AWS に置き、Actions の予算を決める                                                                                                                                                                                                   | SilMo さん（Claude が手順を書く） | [AI レビューの設定](../development/review.md#最初に一度だけする設定) にある |
 | Gemini の API キーを Supabase の Edge Function の秘密 `GEMINI_API_KEY` に入れる（[写真を付ける](#写真を付ける) で使う）                                                                                                                                      | SilMo さん                        | 済み                                                                        |
-| 写真を描く Edge Function `recipe-photo` を JWT の確かめなしで出す（[写真を描く仕組み](../specs/data.md#写真を描く仕組み)）。中身を変えたら出し直す                                                                                                           | Claude                            |                                                                             |
+| 写真を描く Edge Function `recipe-photo` を JWT の確かめなしで出す（[写真を描く仕組み](../specs/data.md#写真を描く仕組み)）。中身を変えたら出し直す                                                                                                           | Claude                            | 済み                                                                        |
 | 課金を設定しない Google のプロジェクトで API キーを作り、YouTube Data API を有効にして、Supabase の Edge Function の秘密 `GOOGLE_FREE_API_KEY` に入れる（[動画から取り込む](#動画から取り込む) で使う。写真の Recipe Book Image のプロジェクトでは作らない） | SilMo さん                        |                                                                             |
-| 動画を読む Edge Function `recipe-video` を JWT の確かめなしで出す（[動画を読む](../specs/data.md#動画を読む)）。中身を変えたら出し直す                                                                                                                       | Claude                            |                                                                             |
+| 動画を読む Edge Function `recipe-video` を JWT の確かめなしで出す（[動画を読む](../specs/data.md#動画を読む)）。中身を変えたら出し直す                                                                                                                       | Claude                            | 済み                                                                        |
 | リポジトリの変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY` を入れる（[Supabase を止めない](#supabase-を止めない) で使う）                                                                                                                                   | SilMo さん                        | 済み                                                                        |
