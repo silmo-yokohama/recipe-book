@@ -21,7 +21,7 @@
 - アプリの変更は、PR を main にマージすると、Vercel が本番を組み立て直して出す。マージのあとは、Vercel の本番のデプロイが成功したかを確かめる
 - データベースの変更は、マージの前に Supabase に適用する（[データベースの変更](../development/workflow.md#データベースの変更)）
 - Edge Function（[supabase/functions/](../../supabase/functions/)）を足したときは、マージの条件がそろってから、マージの前に Supabase のコネクタで初めて出す。JWT の確かめは [Edge Function の呼び方](../specs/data.md#edge-function-の呼び方) のとおりにする。そこの決まりで呼ばない関数は、出す前に SilMo さんに伝える
-- Edge Function（[supabase/functions/](../../supabase/functions/)）を変えたときも、マージの前に Supabase のコネクタで出し直す。JWT の確かめは切ったままにする。共通の `_shared/` を変えたら、写真の `recipe-photo` と動画の `recipe-video` の両方を出し直す（[Edge Function の呼び方](../specs/data.md#edge-function-の呼び方)）
+- Edge Function（[supabase/functions/](../../supabase/functions/)）を変えたときも、マージの前に Supabase のコネクタで出し直す。JWT の確かめと、共通の `_shared/` を変えたときに出し直す関数は、[Edge Function の呼び方](../specs/data.md#edge-function-の呼び方) のとおりにする
 
 ## レシピを保存して画面に出す
 
