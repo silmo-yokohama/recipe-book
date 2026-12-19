@@ -14,11 +14,15 @@
 
 <!-- 手元で確かめたこと。画面が変わるときは、プレビューで見るところ -->
 
+## AI の使い方
+
+<!-- 共通の FLOW-07（https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-07）のとおりに書く -->
+
 ## SilMo さんの OK
 
 <!--
-マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは、共通の決まり（ai-review の rules/approval.md の「OK が要る変更」）と、.github/ai-review-rules.yml と、docs/development/workflow.md の「OK が要る変更の当てはめ」にある。迷ったら「要る」にする。
-要るときは、一覧のどれに当たるかを書く。
+マージの前に SilMo さんの OK が要るかと、その理由。どんな変更で要るかは、共通の決まり（dev-guideline の rules/approval.md の APV-01〜APV-08）と、.github/ai-review-rules.yml と、docs/development/workflow.md の「OK が要る変更の当てはめ」にある。迷ったら「要る」にする。
+要るときは、どの ID に当たるかを書く。
 -->
 
 要る／要らない:
@@ -36,7 +40,7 @@ SilMo さんが受け入れてよいと言ったものだけを残してマー�
 
 - [ ] `npm run check` が手元で通る
 - [ ] 仕様が変わるなら、`docs/specs` を同じ PR で直した（今の仕様だけを書き、古い仕様は消した）
-- [ ] 決定記録の書く基準（ai-review の rules/docs.md）に当たる決定があれば、`docs/decisions` に決定記録を足した
+- [ ] 決定記録の書く基準（dev-guideline の DOC-10）に当たる決定があれば、`docs/decisions` に決定記録を足した
 - [ ] 新しいコードのファイルの頭に `// 仕様:` の行がある
 - [ ] 決まりの層と読み出しの層の変更に、テストを足した
 - [ ] データベースを変えるなら、migration を足し、データの仕様と ER 図を直し、型を作り直した

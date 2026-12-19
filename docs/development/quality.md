@@ -1,6 +1,6 @@
 # 品質の決まり（recipe-book）
 
-このリポジトリだけの品質の決まり。共通の部分は [品質の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/quality.md) に従う。
+このリポジトリだけの品質の決まり。共通の部分は [品質の決まり（QA）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md) に従う。
 
 ## 自動の検査
 
@@ -38,11 +38,11 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## 部品（npm パッケージ）を足すとき
 
-共通の [部品を足すとき](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/quality.md#部品を足すとき) と [部品の取り込み](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#部品の取り込み) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
+共通の [部品を足すとき（QA-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-11) と [部品の取り込み（DEP）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
 
 ## 秘密と個人情報
 
-共通の [安全とお金](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md) のとおり。このリポジトリで置いてよい鍵は、[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方) に書いたものだけ。gitleaks には [.gitleaks.toml](../../.gitleaks.toml) でその値だけを見逃させる。SilMo さんが OK を出している（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
+共通の [秘密と個人的なこと（SEC）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md) のとおり。このリポジトリで置いてよい鍵は、[Supabase とのつなぎ方](../specs/architecture.md#supabase-とのつなぎ方) に書いたものだけ。gitleaks には [.gitleaks.toml](../../.gitleaks.toml) でその値だけを見逃させる。SilMo さんが OK を出している（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
 
 ## レビュー
 

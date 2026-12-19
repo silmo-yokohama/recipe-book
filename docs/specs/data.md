@@ -17,7 +17,7 @@
 
 - 全テーブルで RLS を有効にし、画面の役割（`anon`、`authenticated`）には読む決まりだけを置く。書き込みの決まりは作らない
 - 書き込みは Claude Duet が Supabase のコネクタで行う
-- 画面から「読める」テーブルの中身は、公開用の鍵で誰でも読める。作った感想、調整の理由、元から変えた点の理由、栄養の総評と補うひとことなどには料理のことだけを書く（共通の [個人的なこと](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#個人的なこと)）
+- 画面から「読める」テーブルの中身は、公開用の鍵で誰でも読める。作った感想、調整の理由、元から変えた点の理由、栄養の総評と補うひとことなどには料理のことだけを書く（共通の [個人的なこと（SEC-04）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md#sec-04)）
 - 写真は Supabase の Storage に置き、場所を `recipes.photo_path` に持つ。詳しくは [写真](#写真)
 
 ## レシピ本体

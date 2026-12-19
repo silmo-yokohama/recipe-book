@@ -46,7 +46,7 @@
 
 ## お金の決まり
 
-共通の [お金](https://github.com/silmo-yokohama/ai-review/blob/v1/rules/safety.md#お金) のとおり。新しいサービスや有料の機能を足す前に、無料の範囲で収まるかを確かめ、決定記録に残す。
+共通の [お金（COST）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) のとおり。新しいサービスや有料の機能を足す前に、無料の範囲で収まるかを確かめ、決定記録に残す。
 
 無料の範囲で使うために気をつけていること:
 
