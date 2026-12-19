@@ -17,15 +17,15 @@
 
 ## コミット
 
-共通の [コミット（FLOW-04〜FLOW-06）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-04) のとおり。作者は SilMo さんの GitHub アカウントにする。作者が違うと Vercel にデプロイが載らないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
+共通の [コミット（FLOW-04〜FLOW-06）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-04) のとおり。このリポジトリでは、作者が違うと Vercel にデプロイが載らないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
 
 ## PR の流れ
 
-共通の [PR の流れ（FLOW-08〜FLOW-10）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-08) のとおり。PR は [PR のひな形](../../.github/pull_request_template.md) で書き、`app-change` ラベルを付けて下書きを外す。自動の検査は [品質の決まり](quality.md#自動の検査)、AI レビューの作りは [AI レビュー](review.md) にある。
+共通の [PR の流れ（FLOW-07〜FLOW-10）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-07) のとおり。PR は [PR のひな形](../../.github/pull_request_template.md) で書き、`app-change` ラベルを付けて下書きを外す。自動の検査は [品質の決まり](quality.md#自動の検査)、AI レビューの作りは [AI レビュー](review.md) にある。
 
 ## マージの条件
 
-共通の [マージの条件（FLOW-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-11) のとおり。SilMo さんの OK が要るかは、共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) に、下の [当てはめ](#ok-が要る変更の当てはめ) を合わせて判断する。マージしたら、どの PR をマージしたかを SilMo さんに一行で伝える。
+共通の [マージの条件（FLOW-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-11) のとおり。SilMo さんの OK が要るかは、共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) に、下の [当てはめ](#ok-が要る変更の当てはめ) を合わせて判断する。当たらない変更とマージのあとは、共通の [APV-09](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-09) のとおり。
 
 ## OK が要る変更の当てはめ
 

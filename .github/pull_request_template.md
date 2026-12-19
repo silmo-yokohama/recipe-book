@@ -16,7 +16,7 @@
 
 ## AI の使い方
 
-<!-- 使った AI の道具（Claude Code、Claude Duet など）、AI がやった範囲、SilMo さんが見たところ（見ていなければ「見ていない」）。共通の決まりの FLOW-07 -->
+<!-- 共通の FLOW-07（https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-07）のとおりに書く -->
 
 ## SilMo さんの OK
 
