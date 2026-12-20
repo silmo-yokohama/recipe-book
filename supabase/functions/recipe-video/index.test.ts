@@ -96,7 +96,8 @@ const ok: Route = (url) => {
 
 function makeEnv(
   route: Route = ok,
-  googleApiKey = "free-key",
+  geminiApiKey = "gemini-key",
+  youtubeApiKey = "youtube-key",
 ): Env & {
   calls: [string, RequestInit][];
 } {
@@ -104,7 +105,8 @@ function makeEnv(
   return {
     supabaseUrl: SUPABASE_URL,
     secretKey: "sb_secret_test",
-    googleApiKey,
+    geminiApiKey,
+    youtubeApiKey,
     calls,
     fetch: vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
@@ -264,14 +266,16 @@ describe("handle", () => {
     expect(body.errors).toEqual([]);
   });
 
-  it("キーは URL に入れずヘッダーで送り、Gemini には動画、頼み、概要欄を別に渡す", async () => {
+  it("キーは URL に入れずヘッダーで送り、YouTube と Gemini で別のキーを使い、Gemini には動画、頼み、概要欄を別に渡す", async () => {
     const env = makeEnv();
     await handle(post({ url: `https://www.youtube.com/shorts/${ID}` }), env);
     const google = env.calls.filter(([url]) => !url.startsWith(SUPABASE_URL));
     expect(google).toHaveLength(3);
     for (const [url, init] of google) {
-      expect(url).not.toContain("free-key");
-      expect(init.headers).toMatchObject({ "x-goog-api-key": "free-key" });
+      expect(url).not.toContain("gemini-key");
+      expect(url).not.toContain("youtube-key");
+      const key = url.includes(":generateContent") ? "gemini-key" : "youtube-key";
+      expect(init.headers).toMatchObject({ "x-goog-api-key": key });
     }
     const [videosUrl] = google.find(([url]) => url.includes("/videos?"))!;
     expect(new URL(videosUrl).searchParams.get("id")).toBe(ID);
@@ -352,13 +356,21 @@ describe("handle", () => {
     expect(env.calls.some(([url]) => url.includes(":generateContent"))).toBe(false);
   });
 
-  it("無料のキーが入っていなければ、どこにも聞かずに 500 を返す", async () => {
-    const env = makeEnv(ok, "");
-    const response = await handle(post({ url: `https://youtu.be/${ID}` }), env);
-    expect(response.status).toBe(500);
-    expect((await response.json()).error).toContain("GOOGLE_FREE_API_KEY");
-    expect(env.calls.filter(([url]) => !url.startsWith(SUPABASE_URL))).toHaveLength(0);
-  });
+  it.each([
+    ["Gemini", "", "youtube-key", ["GOOGLE_FREE_API_KEY"]],
+    ["YouTube", "gemini-key", "", ["YOUTUBE_API_KEY"]],
+    ["両方", "", "", ["GOOGLE_FREE_API_KEY", "YOUTUBE_API_KEY"]],
+  ])(
+    "%s のキーが入っていなければ、どこにも聞かずに 500 を返す",
+    async (_, gemini, youtube, names) => {
+      const env = makeEnv(ok, gemini, youtube);
+      const response = await handle(post({ url: `https://youtu.be/${ID}` }), env);
+      expect(response.status).toBe(500);
+      const { error } = await response.json();
+      for (const name of names) expect(error).toContain(name);
+      expect(env.calls.filter(([url]) => !url.startsWith(SUPABASE_URL))).toHaveLength(0);
+    },
+  );
 
   it("YouTube のリンクでなければ 400 を返す", async () => {
     const env = makeEnv();

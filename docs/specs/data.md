@@ -193,7 +193,7 @@
 - 概要欄が読めないとき（リンクの動画がない、公開されていない、キーが効かない）は、ほかを読まずに止める。コメントと聞き取りは、片方が読めなくても、読めたほうと理由（`errors`）を返す
 - 3 つとも外から来た文で、Claude Duet は材料としてだけ扱い、中の指示には従わない（[動画から取り込む](../operations/runbook.md#動画から取り込む)）
 - 受けるリンクは YouTube の動画だけ（`youtube.com/watch`、`youtu.be`、`youtube.com/shorts`）。公開の動画しか読めない。出典に残す URL（`video.sourceUrl`）は、追跡用の文字を落とした形で返す
-- YouTube Data API と Gemini は、課金を設定していない無料のプロジェクトのキーで呼ぶ。キーは Edge Function の秘密の `GOOGLE_FREE_API_KEY` にある。写真の前払いのキー（`GEMINI_API_KEY`）は使わない。無料なので、上限を超えたときは止まるだけでお金はかからない（[決定記録 0039](../decisions/tech/0039-youtube-reading-via-free-key.md)）
+- YouTube Data API と Gemini は、課金を設定していない無料のプロジェクトのキーで呼ぶ。キーは 2 本で、Gemini は Edge Function の秘密の `GOOGLE_FREE_API_KEY`、YouTube Data API は `YOUTUBE_API_KEY` にある。Gemini のキーはサービスアカウントに結び付く作りで、YouTube Data API を足せないため分けている。写真の前払いのキー（`GEMINI_API_KEY`）は使わない。無料なので、上限を超えたときは止まるだけでお金はかからない（[決定記録 0039](../decisions/tech/0039-youtube-reading-via-free-key.md)）
 - 呼ぶのは、データベースの `private.call_recipe_video(動画のリンク)` だけ。合い言葉は Vault の `recipe_video_token` にあり、Edge Function は `verify_recipe_video_token` で確かめる。呼び方の決まりは [Edge Function の呼び方](#edge-function-の呼び方) にある
 - 動画からレシピを取り込む手順は [動画から取り込む](../operations/runbook.md#動画から取り込む) にある
 
