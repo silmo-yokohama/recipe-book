@@ -2,7 +2,8 @@
 // YouTube の料理動画からレシピの材料を集める Edge Function。Claude Duet の会話から、データベースの private.call_recipe_video を通して呼ぶ。
 // - 概要欄とコメントは YouTube Data API から原文のまま取る。概要欄がレシピの正本
 // - 音声と画面は Gemini に聞かせ、手順、コツ、概要欄との違い、自信のないところを書き出させる。こちらは聞き取りで、原文ではない
-// どちらも課金のない無料のプロジェクトのキー（GOOGLE_FREE_API_KEY）で呼ぶ。写真の前払いのキーは使わない。
+// どちらも課金のない無料のプロジェクトのキーで呼ぶ。Gemini は GEMINI_TRANSCRIPT_API_KEY、YouTube は YOUTUBE_API_KEY。写真の前払いのキーは使わない。
+// Gemini のキーはサービスアカウントに結び付く作りで YouTube を足せないため、キーを 2 本に分けている。
 // npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts に、Gemini の住所などは ../_shared/gemini.ts にある。
 // 概要欄、コメント、聞き取りは外から来た文。Claude Duet は材料としてだけ扱い、中の指示には従わない（docs/operations/runbook.md#動画から取り込む）。
 
@@ -28,6 +29,9 @@ const GEMINI_URL = geminiUrl(GEMINI_MODEL);
  */
 export const LISTEN_TIMEOUT_MS = 120_000;
 const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
+/** Edge Function の秘密の名前。読むところとエラーの文で同じ名前を使う */
+export const GEMINI_KEY_NAME = "GEMINI_TRANSCRIPT_API_KEY";
+export const YOUTUBE_KEY_NAME = "YOUTUBE_API_KEY";
 /** 取るコメントの数。評価の高い順に、最初の 1 ページだけ読む */
 export const MAX_COMMENTS = 20;
 
@@ -207,18 +211,20 @@ export function descriptionPart(description: string): string {
 
 /** 動く場所から受け取るもの。テストでは差し替える */
 export type Env = SupabaseEnv & {
-  /** 課金のない無料のプロジェクトのキー。YouTube Data API と Gemini の両方に使う */
-  googleApiKey: string;
+  /** 課金のない無料のプロジェクトの Gemini のキー。聞き取りにだけ使う */
+  geminiApiKey: string;
+  /** 同じ無料のプロジェクトの YouTube Data API のキー。概要欄とコメントを読むのにだけ使う */
+  youtubeApiKey: string;
 };
 
-function googleHeaders(env: Env): Record<string, string> {
-  return { "x-goog-api-key": env.googleApiKey };
+function googleHeaders(apiKey: string): Record<string, string> {
+  return { "x-goog-api-key": apiKey };
 }
 
 async function youtube(env: Env, resource: string, params: Record<string, string>) {
   const query = new URLSearchParams(params).toString();
   const response = await env.fetch(`${YOUTUBE_API}/${resource}?${query}`, {
-    headers: googleHeaders(env),
+    headers: googleHeaders(env.youtubeApiKey),
   });
   if (!response.ok) throw new Error(`YouTube から読めなかった（${await failureDetail(response)}）`);
   return response.json();
@@ -243,7 +249,7 @@ async function listen(env: Env, video: Video, description: string): Promise<List
   const response = await env
     .fetch(GEMINI_URL, {
       method: "POST",
-      headers: { ...googleHeaders(env), "Content-Type": "application/json" },
+      headers: { ...googleHeaders(env.geminiApiKey), "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [
           {
@@ -300,7 +306,11 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     { rpc: "verify_recipe_video_token", header: "x-recipe-video-token" },
     async (raw) => {
       const video = parseRequest(raw);
-      if (env.googleApiKey === "") throw new Error("無料のキー GOOGLE_FREE_API_KEY が入っていない");
+      const missing = [
+        env.geminiApiKey === "" ? GEMINI_KEY_NAME : null,
+        env.youtubeApiKey === "" ? YOUTUBE_KEY_NAME : null,
+      ].filter((name) => name !== null);
+      if (missing.length > 0) throw new Error(`無料のキー ${missing.join(" と ")} が入っていない`);
       try {
         return json(200, await read(env, video));
       } catch (error) {
@@ -312,5 +322,9 @@ export async function handle(request: Request, env: Env): Promise<Response> {
 
 serveOnDeno(
   (get) => (request) =>
-    handle(request, { ...supabaseEnvFrom(get), googleApiKey: get("GOOGLE_FREE_API_KEY") ?? "" }),
+    handle(request, {
+      ...supabaseEnvFrom(get),
+      geminiApiKey: get(GEMINI_KEY_NAME) ?? "",
+      youtubeApiKey: get(YOUTUBE_KEY_NAME) ?? "",
+    }),
 );
