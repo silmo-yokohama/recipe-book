@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BadRequestError } from "../_shared/edge.ts";
 import {
   type Env,
+  GEMINI_FALLBACK_MODEL,
   GEMINI_MODEL,
   LISTEN_TIMEOUT_MS,
   MAX_COMMENTS,
@@ -216,17 +217,21 @@ describe("extractListening", () => {
       candidates: [{ content: { parts: [{ text: "考え中", thought: true }, { text: " 本文 " }] } }],
       usageMetadata: { totalTokenCount: 10 },
     };
-    expect(extractListening(response)).toEqual({
+    expect(extractListening(response, "model-a")).toEqual({
       text: "本文",
+      model: "model-a",
       usage: { totalTokenCount: 10 },
     });
   });
 
   it("文がなければ、止めた理由を付けて止める", () => {
     expect(() =>
-      extractListening({ candidates: [{ content: { parts: [] }, finishReason: "SAFETY" }] }),
+      extractListening(
+        { candidates: [{ content: { parts: [] }, finishReason: "SAFETY" }] },
+        "model-a",
+      ),
     ).toThrow("Gemini の返事に文がない（SAFETY）");
-    expect(() => extractListening({})).toThrow("Gemini の返事に文がない");
+    expect(() => extractListening({}, "model-a")).toThrow("Gemini の返事に文がない");
   });
 });
 
@@ -263,6 +268,7 @@ describe("handle", () => {
     expect(body.details.description).toBe(DESCRIPTION);
     expect(body.comments).toHaveLength(2);
     expect(body.listening.text).toContain("## コツと補足");
+    expect(body.listening.model).toBe(GEMINI_MODEL);
     expect(body.errors).toEqual([]);
   });
 
@@ -317,6 +323,42 @@ describe("handle", () => {
     expect(body.listening).toBeNull();
     expect(body.comments).toHaveLength(2);
     expect(body.errors[0]).toContain("聞き取り: Gemini が読めなかった（429");
+    // 混雑のほかの理由では試し直さない
+    expect(env.calls.filter(([url]) => url.includes(":generateContent"))).toHaveLength(1);
+  });
+
+  it("Gemini が混んでいて断ったら、別のモデルで 1 回だけ、同じ頼みと同じ待つ上限で試し直す", async () => {
+    const env = makeEnv((url, init) =>
+      url.includes(`/${GEMINI_MODEL}:`)
+        ? jsonResponse(503, { error: { status: "UNAVAILABLE" } })
+        : ok(url, init),
+    );
+    const body = await (await handle(post({ url: `https://youtu.be/${ID}` }), env)).json();
+    expect(body.listening.text).toContain("## 手順");
+    expect(body.listening.model).toBe(GEMINI_FALLBACK_MODEL);
+    expect(body.errors).toEqual([]);
+    const gemini = env.calls.filter(([url]) => url.includes(":generateContent"));
+    expect(gemini.map(([url]) => url)).toEqual([
+      expect.stringContaining(`/${GEMINI_MODEL}:generateContent`),
+      expect.stringContaining(`/${GEMINI_FALLBACK_MODEL}:generateContent`),
+    ]);
+    expect(gemini[1][1].body).toBe(gemini[0][1].body);
+    expect(gemini[1][1].signal).toBe(gemini[0][1].signal);
+  });
+
+  it("試し直したモデルも読めなければ、両方の様子を理由にして返す", async () => {
+    const env = makeEnv((url, init) =>
+      url.includes(":generateContent")
+        ? jsonResponse(503, { error: { status: "UNAVAILABLE" } })
+        : ok(url, init),
+    );
+    const body = await (await handle(post({ url: `https://youtu.be/${ID}` }), env)).json();
+    expect(body.listening).toBeNull();
+    expect(body.comments).toHaveLength(2);
+    expect(body.errors).toHaveLength(1);
+    expect(body.errors[0]).toContain("聞き取り: Gemini が読めなかった（503");
+    expect(body.errors[0]).toContain(`先に試した ${GEMINI_MODEL} も混んでいた`);
+    expect(env.calls.filter(([url]) => url.includes(":generateContent"))).toHaveLength(2);
   });
 
   it("Gemini が上限までに返さなくても、概要欄とコメントを理由と一緒に返す", async () => {

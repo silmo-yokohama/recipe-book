@@ -20,9 +20,16 @@ import {
 } from "../_shared/edge.ts";
 import { geminiUrl, geminiUsage } from "../_shared/gemini.ts";
 
-/** 無料の枠で動画を読めるモデル */
-export const GEMINI_MODEL = "gemini-3.8-flash";
-const GEMINI_URL = geminiUrl(GEMINI_MODEL);
+/**
+ * 無料の枠で動画を読むモデル。
+ * 混んでいて断ったとき（503）だけ、GEMINI_FALLBACK_MODEL で 1 回試し直す。
+ * gemini-3.8-flash は無料の枠で混んでいると断り続けることが多かったため、別のモデルを先にした（決定記録 0041）
+ */
+export const GEMINI_MODEL = "gemini-3-flash-preview";
+/** GEMINI_MODEL が混んでいて断ったときに、1 回だけ試し直すモデル */
+export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+/** 混んでいて断ったときの返事の番号。これのときだけ試し直す */
+const BUSY_STATUS = 503;
 /**
  * Gemini を待つ上限。Edge Function と、呼び出す pg_net は、どちらも 150 秒で打ち切る。
  * 打ち切られると、先に読めた概要欄とコメントも返らないので、YouTube を読む時間と返事を返す時間を残して切る
@@ -115,6 +122,8 @@ export type Comment = {
 export type Listening = {
   /** Gemini が音声と画面から書き出した文。聞き取りで、原文ではない */
   text: string;
+  /** 書き出したモデル。試し直したときは、答えたほうのモデル */
+  model: string;
   usage: unknown;
 };
 
@@ -163,7 +172,7 @@ export function extractComments(response: unknown, channelId: string): Comment[]
 }
 
 /** Gemini の返事から、書き出した文を取り出す。文がなければ理由を付けて止める */
-export function extractListening(response: unknown): Listening {
+export function extractListening(response: unknown, model: string): Listening {
   const candidates =
     isRecord(response) && Array.isArray(response.candidates) ? response.candidates : [];
   const content = isRecord(candidates[0]) ? candidates[0].content : undefined;
@@ -177,7 +186,7 @@ export function extractListening(response: unknown): Listening {
     const reason = isRecord(candidates[0]) ? text(candidates[0].finishReason) : "";
     throw new Error(`Gemini の返事に文がない${reason ? `（${reason}）` : ""}`);
   }
-  return { text: written, usage: geminiUsage(response) };
+  return { text: written, model, usage: geminiUsage(response) };
 }
 
 /**
@@ -246,34 +255,47 @@ async function readComments(env: Env, video: Video, channelId: string): Promise<
 }
 
 async function listen(env: Env, video: Video, description: string): Promise<Listening> {
-  const response = await env
-    .fetch(GEMINI_URL, {
-      method: "POST",
-      headers: { ...googleHeaders(env.geminiApiKey), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { file_data: { file_uri: watchUrl(video.id) } },
-              { text: listeningPrompt() },
-              { text: descriptionPart(description) },
-            ],
-          },
+  const body = JSON.stringify({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { file_data: { file_uri: watchUrl(video.id) } },
+          { text: listeningPrompt() },
+          { text: descriptionPart(description) },
         ],
-        generationConfig: { temperature: 0.2 },
-      }),
-      signal: AbortSignal.timeout(LISTEN_TIMEOUT_MS),
-    })
-    .catch((error: unknown) => {
-      // 上限を過ぎると、AbortSignal.timeout は名前が TimeoutError の DOMException を投げる
-      if (isRecord(error) && error.name === "TimeoutError") {
-        throw new Error(`Gemini が ${LISTEN_TIMEOUT_MS / 1000} 秒で返事をしなかった`);
-      }
-      throw error;
-    });
-  if (!response.ok) throw new Error(`Gemini が読めなかった（${await failureDetail(response)}）`);
-  return extractListening(await response.json());
+      },
+    ],
+    generationConfig: { temperature: 0.2 },
+  });
+  // 待つ上限は、試し直しも含めた全体で 1 つにする。モデルごとに数えると 150 秒の打ち切りを越えるため
+  const signal = AbortSignal.timeout(LISTEN_TIMEOUT_MS);
+  const ask = (model: string) =>
+    env
+      .fetch(geminiUrl(model), {
+        method: "POST",
+        headers: { ...googleHeaders(env.geminiApiKey), "Content-Type": "application/json" },
+        body,
+        signal,
+      })
+      .catch((error: unknown) => {
+        // 上限を過ぎると、AbortSignal.timeout は名前が TimeoutError の DOMException を投げる
+        if (isRecord(error) && error.name === "TimeoutError") {
+          throw new Error(`Gemini が ${LISTEN_TIMEOUT_MS / 1000} 秒で返事をしなかった`);
+        }
+        throw error;
+      });
+  const failed = async (response: Response, note = "") =>
+    new Error(`Gemini が読めなかった（${await failureDetail(response)}）${note}`);
+
+  const first = await ask(GEMINI_MODEL);
+  if (first.ok) return extractListening(await first.json(), GEMINI_MODEL);
+  if (first.status !== BUSY_STATUS) throw await failed(first);
+  // 断られた返事の中身は使わないので、読まずに閉じる
+  await first.body?.cancel();
+  const second = await ask(GEMINI_FALLBACK_MODEL);
+  if (second.ok) return extractListening(await second.json(), GEMINI_FALLBACK_MODEL);
+  throw await failed(second, `。先に試した ${GEMINI_MODEL} も混んでいた`);
 }
 
 /**
