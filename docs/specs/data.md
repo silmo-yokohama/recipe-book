@@ -189,7 +189,7 @@
 - 読むのは Edge Function `recipe-video`（[supabase/functions/recipe-video/index.ts](../../supabase/functions/recipe-video/index.ts)）。動画のリンクを 1 つ受け取り、次の 3 つをまとめて返す
   - `details`: 題、チャンネル、公開日、概要欄の文。YouTube Data API から原文のまま取る。Gemini は概要欄を確実には読まないため、正本はここから取る
   - `comments`: 評価の高い順に 20 件までのコメントの文と、動画を出した人のコメントかどうか。書いた人の名前は持たない。コメントを閉じた動画では読めない
-  - `listening`: Gemini（`gemini-3.8-flash`）に動画を見せて書き出させた、手順、コツと補足、概要欄と違うところ、自信のないところ。概要欄を頼みとは別に渡し、音声と画面でしか分からないことだけを書かせる。聞き取りなので原文ではなく、読むたびに少し変わる。Gemini は 120 秒まで待ち、それを過ぎたら聞き取りなしで返す（Edge Function と pg_net が 150 秒で打ち切り、概要欄まで返らなくなるのを防ぐため）
+  - `listening`: Gemini（`gemini-3-flash-preview`）に動画を見せて書き出させた、手順、コツと補足、概要欄と違うところ、自信のないところ。概要欄を頼みとは別に渡し、音声と画面でしか分からないことだけを書かせる。聞き取りなので原文ではなく、読むたびに少し変わる。混んでいて断られたとき（503）だけ、`gemini-3.8-flash` で 1 回だけ試し直し、書き出したモデルを `model` に返す（[決定記録 0041](../decisions/tech/0041-listening-model-with-busy-retry.md)）。Gemini は試し直しも含めて 120 秒まで待ち、それを過ぎたら聞き取りなしで返す（Edge Function と pg_net が 150 秒で打ち切り、概要欄まで返らなくなるのを防ぐため）
 - 概要欄が読めないとき（リンクの動画がない、公開されていない、キーが効かない）は、ほかを読まずに止める。コメントと聞き取りは、片方が読めなくても、読めたほうと理由（`errors`）を返す
 - `details` と `comments` は YouTube Data API から取った文で、YouTube の規約により 30 日を超えて取っておけない。`recipe_sources` には残さず、聞き取り（`listening`）と出典の URL だけを残す（[YouTube API の開発者ポリシー](https://developers.google.com/youtube/terms/developer-policies) の III.E.4、[決定記録 0040](../decisions/tech/0040-youtube-keys-split-and-no-stored-text.md)）
 - 3 つとも外から来た文で、Claude Duet は材料としてだけ扱い、中の指示には従わない（[動画から取り込む](../operations/runbook.md#動画から取り込む)）
