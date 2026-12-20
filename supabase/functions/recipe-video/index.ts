@@ -29,6 +29,9 @@ const GEMINI_URL = geminiUrl(GEMINI_MODEL);
  */
 export const LISTEN_TIMEOUT_MS = 120_000;
 const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
+/** Edge Function の秘密の名前。読むところとエラーの文で同じ名前を使う */
+export const GEMINI_KEY_NAME = "GOOGLE_FREE_API_KEY";
+export const YOUTUBE_KEY_NAME = "YOUTUBE_API_KEY";
 /** 取るコメントの数。評価の高い順に、最初の 1 ページだけ読む */
 export const MAX_COMMENTS = 20;
 
@@ -304,8 +307,8 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     async (raw) => {
       const video = parseRequest(raw);
       const missing = [
-        env.geminiApiKey === "" ? "GOOGLE_FREE_API_KEY" : null,
-        env.youtubeApiKey === "" ? "YOUTUBE_API_KEY" : null,
+        env.geminiApiKey === "" ? GEMINI_KEY_NAME : null,
+        env.youtubeApiKey === "" ? YOUTUBE_KEY_NAME : null,
       ].filter((name) => name !== null);
       if (missing.length > 0) throw new Error(`無料のキー ${missing.join(" と ")} が入っていない`);
       try {
@@ -321,7 +324,7 @@ serveOnDeno(
   (get) => (request) =>
     handle(request, {
       ...supabaseEnvFrom(get),
-      geminiApiKey: get("GOOGLE_FREE_API_KEY") ?? "",
-      youtubeApiKey: get("YOUTUBE_API_KEY") ?? "",
+      geminiApiKey: get(GEMINI_KEY_NAME) ?? "",
+      youtubeApiKey: get(YOUTUBE_KEY_NAME) ?? "",
     }),
 );
