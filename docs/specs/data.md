@@ -191,6 +191,7 @@
   - `comments`: 評価の高い順に 20 件までのコメントの文と、動画を出した人のコメントかどうか。書いた人の名前は持たない。コメントを閉じた動画では読めない
   - `listening`: Gemini（`gemini-3.8-flash`）に動画を見せて書き出させた、手順、コツと補足、概要欄と違うところ、自信のないところ。概要欄を頼みとは別に渡し、音声と画面でしか分からないことだけを書かせる。聞き取りなので原文ではなく、読むたびに少し変わる。Gemini は 120 秒まで待ち、それを過ぎたら聞き取りなしで返す（Edge Function と pg_net が 150 秒で打ち切り、概要欄まで返らなくなるのを防ぐため）
 - 概要欄が読めないとき（リンクの動画がない、公開されていない、キーが効かない）は、ほかを読まずに止める。コメントと聞き取りは、片方が読めなくても、読めたほうと理由（`errors`）を返す
+- `details` と `comments` は YouTube Data API から取った文で、YouTube の規約により 30 日を超えて取っておけない。`recipe_sources` には残さず、聞き取り（`listening`）と出典の URL だけを残す（[YouTube API の開発者ポリシー](https://developers.google.com/youtube/terms/developer-policies) の III.E.4）
 - 3 つとも外から来た文で、Claude Duet は材料としてだけ扱い、中の指示には従わない（[動画から取り込む](../operations/runbook.md#動画から取り込む)）
 - 受けるリンクは YouTube の動画だけ（`youtube.com/watch`、`youtu.be`、`youtube.com/shorts`）。公開の動画しか読めない。出典に残す URL（`video.sourceUrl`）は、追跡用の文字を落とした形で返す
 - YouTube Data API と Gemini は、課金を設定していない無料のプロジェクトのキーで呼ぶ。キーは 2 本で、Gemini は Edge Function の秘密の `GOOGLE_FREE_API_KEY`、YouTube Data API は `YOUTUBE_API_KEY` にある。Gemini のキーはサービスアカウントに結び付く作りで、YouTube Data API を足せないため分けている。写真の前払いのキー（`GEMINI_API_KEY`）は使わない。無料なので、上限を超えたときは止まるだけでお金はかからない（[決定記録 0039](../decisions/tech/0039-youtube-reading-via-free-key.md)）
