@@ -357,9 +357,9 @@ describe("handle", () => {
   });
 
   it.each([
-    ["Gemini", "", "youtube-key", ["GOOGLE_FREE_API_KEY"]],
+    ["Gemini", "", "youtube-key", ["GEMINI_TRANSCRIPT_API_KEY"]],
     ["YouTube", "gemini-key", "", ["YOUTUBE_API_KEY"]],
-    ["両方", "", "", ["GOOGLE_FREE_API_KEY", "YOUTUBE_API_KEY"]],
+    ["両方", "", "", ["GEMINI_TRANSCRIPT_API_KEY", "YOUTUBE_API_KEY"]],
   ])(
     "%s のキーが入っていなければ、どこにも聞かずに 500 を返す",
     async (_, gemini, youtube, names) => {

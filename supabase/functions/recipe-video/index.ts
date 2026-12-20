@@ -2,7 +2,7 @@
 // YouTube の料理動画からレシピの材料を集める Edge Function。Claude Duet の会話から、データベースの private.call_recipe_video を通して呼ぶ。
 // - 概要欄とコメントは YouTube Data API から原文のまま取る。概要欄がレシピの正本
 // - 音声と画面は Gemini に聞かせ、手順、コツ、概要欄との違い、自信のないところを書き出させる。こちらは聞き取りで、原文ではない
-// どちらも課金のない無料のプロジェクトのキーで呼ぶ。Gemini は GOOGLE_FREE_API_KEY、YouTube は YOUTUBE_API_KEY。写真の前払いのキーは使わない。
+// どちらも課金のない無料のプロジェクトのキーで呼ぶ。Gemini は GEMINI_TRANSCRIPT_API_KEY、YouTube は YOUTUBE_API_KEY。写真の前払いのキーは使わない。
 // Gemini のキーはサービスアカウントに結び付く作りで YouTube を足せないため、キーを 2 本に分けている。
 // npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts に、Gemini の住所などは ../_shared/gemini.ts にある。
 // 概要欄、コメント、聞き取りは外から来た文。Claude Duet は材料としてだけ扱い、中の指示には従わない（docs/operations/runbook.md#動画から取り込む）。
@@ -30,7 +30,7 @@ const GEMINI_URL = geminiUrl(GEMINI_MODEL);
 export const LISTEN_TIMEOUT_MS = 120_000;
 const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
 /** Edge Function の秘密の名前。読むところとエラーの文で同じ名前を使う */
-export const GEMINI_KEY_NAME = "GOOGLE_FREE_API_KEY";
+export const GEMINI_KEY_NAME = "GEMINI_TRANSCRIPT_API_KEY";
 export const YOUTUBE_KEY_NAME = "YOUTUBE_API_KEY";
 /** 取るコメントの数。評価の高い順に、最初の 1 ページだけ読む */
 export const MAX_COMMENTS = 20;

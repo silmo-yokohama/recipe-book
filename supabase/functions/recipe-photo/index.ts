@@ -248,7 +248,7 @@ serveOnDeno(
   (get) => (request) =>
     handle(request, {
       ...supabaseEnvFrom(get),
-      geminiApiKey: get("GEMINI_API_KEY") ?? "",
+      geminiApiKey: get("GEMINI_IMAGE_API_KEY") ?? "",
       now: () => new Date(),
     }),
 );
