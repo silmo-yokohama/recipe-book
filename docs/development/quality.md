@@ -43,7 +43,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## 部品（npm パッケージ）を足すとき
 
-共通の [部品を足すとき（QA-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-11) と [部品の取り込み（DEP）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
+共通の [部品を足すとき（QA-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-11) と [部品の取り込み（DEP）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。文章の検査の部品だけは例外（[部品の更新](workflow.md#部品の更新)）。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
 
 ## 秘密と個人情報
 
