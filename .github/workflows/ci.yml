@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# PR では新しい push で前の実行を止める。main への push はコミットごとに別のグループにして、止めない。
+# 止めると、そのコミットの秘密の混入を調べないままになるため（cancel-in-progress を false にするだけでは、待っている実行が置き換えられる）
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -44,17 +46,53 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # gitleaks は PR のコミットの一覧を読むので、PR を読む権限が要る
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: 秘密の混入
-        # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+      # gitleaks-action は PR の先頭の 30 件のコミットしか調べないので、版を固定した本体をじかに動かす。
+      # 落とした本体は、公式のリリースの checksums.txt にある SHA-256 と同じかを確かめてから使う。
+      # 版の上げ方: docs/development/workflow.md#部品の更新
+      - name: gitleaks を入れる
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.24.3
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          curl -sSfL -o "${RUNNER_TEMP}/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}" gitleaks
+      # PR は base から head まで、main への push は押したコミットを、数に関係なく全部調べる。
+      # -m は、マージのコミットで入った変更も見るため。
+      # ログは公開なので、見つけた場所だけを出し、値は出さない。gitleaks の --verbose は使わない。
+      # --redact を付けても、同じ行にほかの鍵があると、その一部が前後の文字として出るため
+      - name: 秘密の混入
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
+            # ブランチを作り直した push では、前のコミットがない。履歴を全部調べる
+            range="${PUSH_AFTER}"
+          else
+            range="${PUSH_BEFORE}..${PUSH_AFTER}"
+          fi
+          # 調べるコミットがないと gitleaks は合格にするので、先に数えて止める。範囲を読めないときも、ここで止まる
+          count="$(git rev-list --count "${range}")"
+          if [ "${count}" -eq 0 ]; then
+            echo "::error::調べるコミットが 0 件だった（範囲: ${range}）"
+            exit 1
+          fi
+          echo "調べるコミット: ${count} 件"
+          report="${RUNNER_TEMP}/gitleaks.json"
+          if ! "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --report-path="${report}" --log-opts="-m ${range}" .; then
+            echo "::error::秘密の混入の検査に失敗した。見つけた場所があれば、下に並べる"
+            jq -r '.[] | "\(.RuleID)  \(.File):\(.StartLine)  \(.Commit)"' "${report}"
+            exit 1
+          fi

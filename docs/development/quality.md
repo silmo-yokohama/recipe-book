@@ -15,7 +15,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 | 文書のつながり | `npm run check:docs`    | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか。決定記録が [決定記録の決まり](../decisions/README.md#決まり) のとおりか |
 | 文章           | `npm run lint:text`     | PR で変えた文書が読みやすいか（textlint）                                                                                          |
 | 組み立て       | `npm run build`         | 画面を組み立てられるか                                                                                                             |
-| 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml)                             |
+| 秘密の鍵       | （CI だけ）             | gitleaks で、PR や main に増えたコミットの全部に、鍵やトークンが混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml)  |
 
 手元では `npm run check` で、秘密の鍵の検査以外を CI と同じ並びで回せる。
 
