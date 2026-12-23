@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # 文章の検査が、変えた文書を base と比べるため
+          # 文章の検査が、変えた文書を origin/main と比べるため
           fetch-depth: 0
           # 取り込んだ部品から読まれないよう、トークンをディスクに残さない
           persist-credentials: false
@@ -40,11 +40,6 @@ jobs:
       # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない
       - name: 検査
         run: npm run check
-      - name: 文章
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: npx --no-install lint-text --base "$BASE_SHA"
 
   secrets:
     runs-on: ubuntu-latest

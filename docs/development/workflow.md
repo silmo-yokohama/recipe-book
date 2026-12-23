@@ -48,7 +48,7 @@
 
 Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品と GitHub Actions の更新を PR で出す。`app-change` ラベルが付いて出る。扱いは共通の [部品の更新の PR（FLOW-12、FLOW-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12) と [PR に書くこと（APV-10〜APV-12）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-10) のとおり。
 
-文章の検査の部品（`dev-guideline` と `textlint` で始まるもの）は、Dependabot に任せず手の PR で上げる。`textlint` の版は dev-guideline が決めていて、合わせる要があるため。dev-guideline はコミットの SHA で指し、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。
+dev-guideline だけは、Dependabot に任せず手の PR で上げる。コミットの SHA で指していて、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。`textlint` で始まる 3 つは、ほかの部品と同じく Dependabot が出し、1 つの PR にまとまる。使える版は dev-guideline が決めている（`peerDependencies`）。合わない版の PR は、dev-guideline がその版に上がるまでマージしない。
 
 ### 大きい版上げを止めている部品
 

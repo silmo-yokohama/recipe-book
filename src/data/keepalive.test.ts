@@ -13,6 +13,11 @@ describe("keepSupabaseAwake", () => {
     expect(init?.method).toBe("GET");
   });
 
+  it("レシピが 0 件でも成功で終わる", async () => {
+    const fetchImpl = vi.fn<Fetch>(async () => new Response("[]"));
+    await expect(keepSupabaseAwake(fetchImpl)).resolves.toBeUndefined();
+  });
+
   it("読めなかったら止まる（Vercel の記録に失敗として残る）", async () => {
     const fetchImpl = vi.fn<Fetch>(async () => new Response("paused", { status: 540 }));
     await expect(keepSupabaseAwake(fetchImpl)).rejects.toThrow("540");

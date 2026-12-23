@@ -4,22 +4,22 @@
 
 ## 自動の検査
 
-PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が `npm run check` と、CI だけの検査で次を回す。`npm run check` の並びは [package.json](../../package.json) の `check` が正本。
+PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.yml) が `npm run check` と、CI だけの秘密の鍵の検査で次を回す。`npm run check` の並びは [package.json](../../package.json) の `check` が正本。
 
-| 検査           | コマンド                                        | 確かめること                                                                                                                       |
-| -------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| フォーマット   | `npm run format:check`                          | Prettier の書式にそろっているか。直すときは `npm run format`                                                                       |
-| Lint           | `npm run lint`                                  | ESLint（Next.js の推奨設定）の決まりを守っているか                                                                                 |
-| 型             | `npm run typecheck`                             | TypeScript の型が合っているか                                                                                                      |
-| 単体テスト     | `npm run test:coverage`                         | Vitest のテストが通るか。カバレッジ（テストが通った行の割合）を出す                                                                |
-| 文書のつながり | `npm run check:docs`                            | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか。決定記録が [決定記録の決まり](../decisions/README.md#決まり) のとおりか |
-| 組み立て       | `npm run build`                                 | 画面を組み立てられるか                                                                                                             |
-| 秘密の鍵       | （CI だけ）                                     | gitleaks で、鍵やトークンがコミットに混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml)                             |
-| 文章           | `npx --no-install lint-text --base origin/main` | PR で変えた文書が読みやすいか（textlint）。`npm run check` には入らない                                                            |
+| 検査           | コマンド                | 確かめること                                                                                                                       |
+| -------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| フォーマット   | `npm run format:check`  | Prettier の書式にそろっているか。直すときは `npm run format`                                                                       |
+| Lint           | `npm run lint`          | ESLint（Next.js の推奨設定）の決まりを守っているか                                                                                 |
+| 型             | `npm run typecheck`     | TypeScript の型が合っているか                                                                                                      |
+| 単体テスト     | `npm run test:coverage` | Vitest のテストが通るか。カバレッジ（テストが通った行の割合）を出す                                                                |
+| 文書のつながり | `npm run check:docs`    | 文書のリンクと、コードの `仕様:` の行が指す先が実在するか。決定記録が [決定記録の決まり](../decisions/README.md#決まり) のとおりか |
+| 文章           | `npm run lint:text`     | PR で変えた文書が読みやすいか（textlint）                                                                                          |
+| 組み立て       | `npm run build`         | 画面を組み立てられるか                                                                                                             |
+| 秘密の鍵       | （CI だけ）             | gitleaks で、鍵やトークンがコミットに混ざっていないか。決まりは [.gitleaks.toml](../../.gitleaks.toml)                             |
 
-手元では `npm run check` で、秘密の鍵と文章の検査以外を CI と同じ並びで回せる。
+手元では `npm run check` で、秘密の鍵の検査以外を CI と同じ並びで回せる。
 
-文章の検査は、共通の [DOC-23](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-23) のもの。道具と決まりは部品として入れた dev-guideline のものを使い、ここには写さない。変えた文書は全文を見る。決定記録は足したときだけ見て、`docs/archive/` は見ない。
+文章の検査は、共通の [DOC-23](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-23) のもの。道具と決まりは部品として入れた dev-guideline のものを使い、ここには写さない。`origin/main` から分かれたあとにコミットした文書が対象で、変えた文書は全文を見る。決定記録は足したときだけ見て、`docs/archive/` は見ない。
 
 ## テスト
 
@@ -43,7 +43,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 ## 部品（npm パッケージ）を足すとき
 
-共通の [部品を足すとき（QA-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-11) と [部品の取り込み（DEP）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。文章の検査の部品だけは例外（[部品の更新](workflow.md#部品の更新)）。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
+共通の [部品を足すとき（QA-11）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-11) と [部品の取り込み（DEP）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md) のとおり。このリポジトリでは、版を `.npmrc` の `save-exact` で固定し、更新は Dependabot の PR で行う。dev-guideline だけは例外（[部品の更新](workflow.md#部品の更新)）。CI と AI レビューの環境は、どちらも `npm ci --ignore-scripts` で部品を取り込む。インストールスクリプトを動かさないと使えない部品は、今はない（[決定記録 0023](../decisions/process/0023-follow-shared-development-rules.md)）。
 
 ## 秘密と個人情報
 

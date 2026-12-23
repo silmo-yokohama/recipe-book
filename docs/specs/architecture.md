@@ -5,7 +5,7 @@
 ## ページの作り方
 
 - ページはすべて、Vercel が組み立てるときに Supabase からまとめて読み、静的なページとして書き出す。開くたびには Supabase を読まない
-- サーバーで動くのは、Supabase を止めないための関数（`src/app/api/keepalive/route.ts`）だけ。Vercel の決まった時刻の実行だけが呼べて、外から開ける住所はない（[Supabase を止めない](../operations/runbook.md#supabase-を止めない)）
+- サーバーで動くのは、Supabase を止めないための関数（`src/app/api/keepalive/route.ts`）だけ。Vercel の決まった時刻の実行から呼ぶ（[Supabase を止めない](../operations/runbook.md#supabase-を止めない)）
 - そのため、Supabase のレシピを直しても、組み立て直すまで画面は前のままになる。登録や修正で保存したあとは、保存した AI が Vercel のコネクタで本番を組み立て直す（[レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)）。理由は [決定記録 0024](../decisions/tech/0024-rebuild-after-save-by-connector.md) にある
 - 検索、絞り込み、並び替えは、書き出しておいたレシピをもとに画面の中で行う
 - 画面の中で動かすのは次の部分だけにし、ほかは組み立てのときに作り切る

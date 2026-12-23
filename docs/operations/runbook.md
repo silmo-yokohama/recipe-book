@@ -128,8 +128,8 @@ YouTube の動画のリンクを渡されたときに、[登録の流れ](../spe
 
 無料プランは、1 週間ほどデータベースへのアクセスが少ないと止まる。閲覧数の関数が呼ばれるほか、Vercel の決まった時刻の実行（Schedules）が 1 日 3 回、公開用の鍵でレシピを 1 件読む。3 回にするのは、Supabase が止まらない目安を「1 日に数回」としているため。GitHub Actions に置かない理由は [決定記録 0042](../decisions/ops/0042-keepalive-on-vercel-schedules.md) にある。
 
-- **時刻:** [vercel.json](../../vercel.json) の `schedules` に書く。日本時間の 6 時、14 時、22 時の、それぞれ 17 分から 15 分ほどのあいだに動く（Hobby では幅が 15 分と決まっている）
-- **中身:** [src/app/api/keepalive/route.ts](../../src/app/api/keepalive/route.ts)。Vercel の実行だけが呼べる関数で、外から開ける住所はない
+- **時刻:** [vercel.json](../../vercel.json) の `schedules` が正本。Hobby では、書いた時刻から 15 分ほどのあいだのどこかで動く
+- **中身:** [src/app/api/keepalive/route.ts](../../src/app/api/keepalive/route.ts)。Vercel の文書では、このきっかけ（`schedule/v1beta`）を付けた関数は [外から呼べない](https://vercel.com/docs/schedules/configuration)。関数の側では呼び手を確かめていないので、読む以外のことを足さない
 - **動くのは本番だけ:** プレビューでは止まった状態で作られる。本番を前のデプロイに戻すと、そのデプロイの `vercel.json` の形に戻る
 - **確かめる、手で動かす:** Vercel のプロジェクトの Observability > Schedules で `supabase-keepalive` を開く。毎回の成否が並び、**Run Schedule** で今すぐ動かせる。失敗しても、やり直しと知らせはない
 
