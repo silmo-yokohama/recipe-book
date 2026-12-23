@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check:docs": "node scripts/check-doc-links.mjs && node scripts/check-decisions.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run check:docs && npm run build"
+    "lint:text": "lint-text --base origin/main",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run check:docs && npm run lint:text && npm run build"
   },
   "dependencies": {
     "next": "16.5.2",
@@ -26,10 +27,14 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
+    "dev-guideline": "github:silmo-yokohama/dev-guideline#93390e4e6e1d10dfec06c9c91cbf3face594d2e1",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.2",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
+    "textlint": "16.1.4",
+    "textlint-rule-preset-ai-writing": "1.1.0",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },

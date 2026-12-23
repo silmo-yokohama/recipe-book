@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # 文章の検査が、変えた文書を origin/main と比べるため
+          fetch-depth: 0
           # 取り込んだ部品から読まれないよう、トークンをディスクに残さない
           persist-credentials: false
       - uses: actions/setup-node@v7

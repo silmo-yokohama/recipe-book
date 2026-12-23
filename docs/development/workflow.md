@@ -17,7 +17,7 @@
 
 ## コミット
 
-共通の [コミット（FLOW-04〜FLOW-06）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-04) のとおり。このリポジトリでは、作者が違うと Vercel にデプロイが載らないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
+共通の [コミット（FLOW-04〜FLOW-06）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-04) のとおり。このリポジトリでは、作者が違うコミットを Vercel がデプロイに載せないことがある（[使っているサービス](../operations/environments.md#使っているサービス)）。
 
 ## PR の流れ
 
@@ -31,7 +31,7 @@
 
 共通の [OK が要る変更（APV-01〜APV-08）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#ok-required) が、このリポジトリでどれに当たるか。読み方は共通の [各リポジトリが書くこと（APV-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-13) のとおり（足すものだけで、ゆるめられない）。
 
-ファイルの場所と部品の版で決まるもの（画面を描く部品、migration、依存の定義と lock、取り込みの設定、CI のワークフロー、検査の設定、アプリの設定、AI レビューへの案内、守りが書いてある仕様書とレビューの前提）は、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。ここには、ファイルの場所で決まらないものだけを書く。
+ファイルの場所と部品の版で決まるものは、[担当と OK の一覧](../../.github/ai-review-rules.yml) が正本で、AI レビューが機械で判定する。画面を描く部品、migration、依存の定義と lock、CI と検査の設定、守りが書いてある仕様書などが当たる。ここには、ファイルの場所で決まらないものだけを書く。
 
 - **PR のひな形の OK の欄:** [PR のひな形](../../.github/pull_request_template.md) の「SilMo さんの OK」の欄を変える変更
 - **検査の強さと対象:** 一覧に書いたファイルのほかでも、検査の強さや対象を変えるものは当たる。項目どうしは重なってよく、どれかに当たれば OK が要る
@@ -47,6 +47,8 @@
 ## 部品の更新
 
 Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品と GitHub Actions の更新を PR で出す。`app-change` ラベルが付いて出る。扱いは共通の [部品の更新の PR（FLOW-12、FLOW-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12) と [PR に書くこと（APV-10〜APV-12）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-10) のとおり。
+
+dev-guideline だけは、Dependabot に任せず手の PR で上げる。コミットの SHA で指していて、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。`textlint` で始まる部品は、ほかの部品と同じく Dependabot が出し、1 つの PR にまとまる。使える版は dev-guideline が決めている（`peerDependencies`）。合わない版の PR は、dev-guideline がその版に上がるまでマージしない。
 
 ### 大きい版上げを止めている部品
 
