@@ -21,6 +21,9 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+      # 文章の検査の部品。textlint の版は dev-guideline が決めるので、手の PR で一緒に上げる
+      - dependency-name: dev-guideline
+      - dependency-name: "textlint*"
 
   - package-ecosystem: github-actions
     directory: /
