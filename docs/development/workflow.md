@@ -50,7 +50,7 @@ Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品�
 
 dev-guideline は、Dependabot に任せず手の PR で上げる。コミットの SHA で指していて、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。`textlint` で始まる部品は、ほかの部品と同じく Dependabot が出し、1 つの PR にまとまる。使える版は dev-guideline が決めている（`peerDependencies`）。合わない版の PR は、dev-guideline がその版に上がるまでマージしない。
 
-秘密の鍵の検査で使う gitleaks も、手の PR で上げる。[ci.yml](../../.github/workflows/ci.yml) が本体をじかに落とすので、Dependabot からは見えないため。出てから 7 日たった版を選び、`GITLEAKS_VERSION` と `GITLEAKS_SHA256` を一緒に変える。SHA-256 は、公式のリリースの `checksums.txt` にある `linux_x64.tar.gz` の値を使う。
+秘密の鍵の検査で使う gitleaks も、共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり手の PR で上げる。[ci.yml](../../.github/workflows/ci.yml) が本体をじかに落とすので、Dependabot からは見えないため。出てから 7 日たった版を選び、`GITLEAKS_VERSION` と `GITLEAKS_SHA256` を一緒に変える。SHA-256 は、公式のリリースの `checksums.txt` にある `linux_x64.tar.gz` の値を使う。
 
 ### 大きい版上げを止めている部品
 
