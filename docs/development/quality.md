@@ -19,7 +19,7 @@ PR を出すたびに、GitHub Actions の [ci.yml](../../.github/workflows/ci.y
 
 手元では `npm run check` で、秘密の鍵の検査以外を CI と同じ並びで回せる。
 
-文章の検査は、共通の [DOC-23](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-23) のもの。道具と決まりは部品として入れた dev-guideline のものを使い、ここには写さない。`origin/main` から分かれたあとにコミットした文書が対象で、変えた文書は全文を見る。決定記録は足したときだけ見て、`docs/archive/` は見ない。
+文章の検査は、共通の [DOC-23](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-23) のもの。道具と決まりは部品として入れた dev-guideline のものを使い、ここには写さない。比べる元は [package.json](../../package.json) の `lint:text` にある。
 
 ## テスト
 

@@ -11,7 +11,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # 文章の検査の部品は、dev-guideline が求める版と見比べやすいよう 1 つの PR にまとめる
+      # 文章の検査の部品は 1 つの PR にまとめる
       textlint:
         patterns: ["textlint*"]
       minor-and-patch:
@@ -24,7 +24,7 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
-      # コミットの SHA で指しているので、手の PR で上げる（共通の DEP-01 の例外）
+      # 手の PR で上げる（共通の DEP-01 の例外）
       - dependency-name: dev-guideline
 
   - package-ecosystem: github-actions
