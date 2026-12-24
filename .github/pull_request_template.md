@@ -8,21 +8,14 @@
 
 ## 目的と背景
 
-<!-- なぜ変えるのか。AI レビューはここを読んで判断する。決定記録があればリンク -->
-
-## 計画
-
 <!--
-issue に書いた計画を写す。出したあとの直し方も、共通の ROLE-10（https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/roles.md#role-10）のとおり。
-AI レビューは issue を読まないので、ここを見る。
+なぜ変えるのか。AI レビューはここを読んで判断する。決定記録があればリンク。
+計画は issue だけに置き、ここへ写さない（計画の OK で兼ねる所だけは、下の「SilMo さんの OK」に写す）。決まりは共通の ROLE-10（https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/roles.md#role-10）にある。
+issue があれば「Closes #」に番号を書き、なければその行を消す。
 公開リポジトリの、まだ知られていない脆弱性の直しは、中身を書かない（共通の ROLE-10）。
 -->
 
 Closes #
-
-- **影響範囲:**
-- **受け入れ条件:**
-- **やらないこと:**
 
 ## 確かめたこと
 
