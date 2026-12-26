@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "release/*": true
+    }
+  },
   "functions": {
     "src/app/api/keepalive/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
