@@ -35,3 +35,6 @@ updates:
     labels: [app-change, dependencies]
     cooldown:
       default-days: 7
+    ignore:
+      # 版とリリースノートの部品。公開の権限で動くので、npm の dev-guideline と一緒に、手の PR で上げる
+      - dependency-name: "silmo-yokohama/dev-guideline*"
