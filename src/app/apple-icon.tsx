@@ -4,18 +4,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { LOGO_BOWL_PATH, LOGO_FOOT_PATH } from "@/components/icons";
+import { LOGO_BOWL_PATH, LOGO_FOOT_PATH, LOGO_VIEW_BOX } from "@/components/icons";
+import { themeColor } from "@/domain/theme";
 
 // iPhone が使う大きさ（180px 四方）へは、iPhone が縮める
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
-
-/** 画像の中では CSS の変数を読めないので、色の値を globals.css から取り出す。なければ組み立てを止める */
-function themeColor(css: string, name: string): string {
-  const value = css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))?.[1];
-  if (!value) throw new Error(`globals.css に色 ${name} がない`);
-  return value;
-}
 
 export default function AppleIcon() {
   const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
@@ -25,7 +19,7 @@ export default function AppleIcon() {
       <svg
         width={size.width}
         height={size.height}
-        viewBox="0 0 44 44"
+        viewBox={LOGO_VIEW_BOX}
         stroke={ink}
         strokeWidth={2}
         strokeLinecap="round"

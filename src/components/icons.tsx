@@ -51,7 +51,9 @@ export function ShuffleIcon(props: IconProps) {
   );
 }
 
-/** サイトの印のおわんの形（44 四方の箱に描く）。ホーム画面のアイコンも同じ形で描く */
+/** サイトの印を描く箱。下の 2 つのパスは、この箱の中の座標で書く */
+export const LOGO_VIEW_BOX = "0 0 44 44";
+/** サイトの印のおわんの形。ホーム画面のアイコンも同じ形で描く */
 export const LOGO_BOWL_PATH = "M6 20h32a16 14 0 0 1-32 0z";
 /** おわんの下の台（高台） */
 export const LOGO_FOOT_PATH = "M18 34h8v4h-8z";
@@ -68,7 +70,7 @@ export function LogoIcon({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 44 44"
+      viewBox={LOGO_VIEW_BOX}
       strokeWidth={2.5}
       strokeLinejoin="round"
       aria-hidden="true"
