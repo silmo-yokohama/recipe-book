@@ -1,17 +1,6 @@
 // 仕様: docs/specs/architecture.md#層の分け方
 // 部品どうしで同じにする見た目。太い枠、影、押したときの動きはここで決め、部品はこれを使う。
 
-/**
- * 画像に描くときの色。画像の中では CSS の変数を読めないので、値で持つ。
- * globals.css の同じ名前の色と同じ値であることは、テストで確かめる
- */
-export const IMAGE_COLORS = {
-  ink: "#2a1e16",
-  mustard: "#ffc94a",
-  paper: "#fff7e8",
-  tomato: "#c93a22",
-} as const;
-
 /** 太い枠 */
 export const BORDER = "border-2 border-ink";
 
