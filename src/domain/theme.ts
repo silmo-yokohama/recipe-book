@@ -1,4 +1,5 @@
 // 仕様: docs/specs/screens.md#ホーム画面に置いたとき
+// 仕様: docs/specs/screens.md#ページの題とタブの絵
 
 /**
  * globals.css の文から、色の値を取り出す。CSS の変数を読めない画像の中で、画面と同じ色を使うため。

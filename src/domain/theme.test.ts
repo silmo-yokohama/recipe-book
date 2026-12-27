@@ -1,4 +1,5 @@
 // 仕様: docs/specs/screens.md#ホーム画面に置いたとき
+// 仕様: docs/specs/screens.md#ページの題とタブの絵
 import { describe, expect, it } from "vitest";
 import { themeColor } from "./theme";
 
