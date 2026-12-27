@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CATEGORIES, categoryColor, type Category } from "@/domain/categories";
 import { FOOD_COMPOSITION_TABLE, INTAKE_STANDARD } from "@/domain/nutrition-reference";
 import { LIST_PATH, listPath, TOP_PATH } from "@/domain/paths";
+import { SITE_NAME } from "@/domain/site";
 import { LogoIcon } from "./icons";
 import { HEADING, PRESSABLE_ON_INK } from "./styles";
 
@@ -39,7 +40,7 @@ export function SiteFooter({ counts }: { counts: Record<Category, number> }) {
       <div className="flex flex-col items-center gap-5 bg-ink px-5 pt-5 pb-7 text-center text-paper">
         <Link href={TOP_PATH} className="flex items-center gap-2 text-paper no-underline">
           <LogoIcon size={28} strokeClassName="stroke-paper" />
-          <span className={`text-xl tracking-[0.04em] ${HEADING}`}>レシピ帳</span>
+          <span className={`text-xl tracking-[0.04em] ${HEADING}`}>{SITE_NAME}</span>
         </Link>
         <nav aria-label="ページ" className="flex flex-wrap justify-center gap-2.5">
           {PAGE_LINKS.map(({ label, href }) => (
@@ -77,7 +78,7 @@ export function SiteFooter({ counts }: { counts: Record<Category, number> }) {
           {CREDITS.map((credit) => (
             <li key={credit}>{credit}</li>
           ))}
-          <li className="mt-1.5">© 2026 レシピ帳</li>
+          <li className="mt-1.5">© 2026 {SITE_NAME}</li>
         </ul>
       </div>
     </footer>
