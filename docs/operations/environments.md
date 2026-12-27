@@ -6,7 +6,7 @@
 
 | サービス                   | プラン                                   | 使いみち                                                                                                                                                                                        |
 | -------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub                     | 無料プラン（公開）                       | リポジトリ、PR、自動の検査と AI レビュー（Actions）、部品の更新（Dependabot）                                                                                                                   |
+| GitHub                     | 無料プラン（公開）                       | リポジトリ、PR、自動の検査と AI レビュー（Actions）、版のタグとリリースノート、部品の更新（Dependabot）                                                                                         |
 | Vercel                     | Hobby                                    | 画面を載せる。プロジェクト recipe-book。main に入ると本番を、release のブランチではプレビューを作る（[自動で動くもの](#自動で動くもの)）。決まった時刻の実行（Schedules）で Supabase を毎日読む |
 | Supabase                   | 無料プラン（東京）                       | データベース。プロジェクト recipe-book（[データの仕様](../specs/data.md)）                                                                                                                      |
 | AWS                        | 無料の範囲                               | AI レビューのトークンを置く。作りは infra リポジトリで管理する                                                                                                                                  |
@@ -35,13 +35,15 @@
 
 ## 自動で動くもの
 
-| もの                                                                           | いつ動くか                                                                                                   | 中身                                                                              |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [ci.yml](../../.github/workflows/ci.yml)                                       | PR と main への push                                                                                         | 検査と秘密の混入の検査（[自動の検査](../development/quality.md#自動の検査)）      |
-| [ai-review.yml](../../.github/workflows/ai-review.yml)                         | `app-change` ラベルの付いた下書きでない PR。手で流す再レビュー（PR の番号を渡す）                            | AI レビュー（[AI レビュー](../development/review.md)）                            |
-| Vercel の決まった時刻の実行（[vercel.json](../../vercel.json) の `schedules`） | 毎日                                                                                                         | Supabase を止めないための読み出し（[運用の手順](runbook.md#supabase-を止めない)） |
-| [dependabot.yml](../../.github/dependabot.yml)                                 | 毎週                                                                                                         | 部品の更新の PR（[部品の更新](../development/workflow.md#部品の更新)）            |
-| Vercel のデプロイ                                                              | main と release のブランチへの push。ほかのブランチでは動かない（[vercel.json](../../vercel.json) の `git`） | 本番とプレビューを作る                                                            |
+| もの                                                                           | いつ動くか                                                                                                   | 中身                                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [ci.yml](../../.github/workflows/ci.yml)                                       | PR と main への push                                                                                         | 検査と秘密の混入の検査（[自動の検査](../development/quality.md#自動の検査)）                          |
+| [ai-review.yml](../../.github/workflows/ai-review.yml)                         | `app-change` ラベルの付いた下書きでない PR。手で流す再レビュー（PR の番号を渡す）                            | AI レビュー（[AI レビュー](../development/review.md)）                                                |
+| [version.yml](../../.github/workflows/version.yml)                             | main へ出す PR。題を直したときも動く                                                                         | PR の題の形の検査（[自動の検査](../development/quality.md#自動の検査)）                               |
+| [release.yml](../../.github/workflows/release.yml)                             | main への push                                                                                               | 版のタグとリリースノートの公開（[版とリリースノート](../development/workflow.md#版とリリースノート)） |
+| Vercel の決まった時刻の実行（[vercel.json](../../vercel.json) の `schedules`） | 毎日                                                                                                         | Supabase を止めないための読み出し（[運用の手順](runbook.md#supabase-を止めない)）                     |
+| [dependabot.yml](../../.github/dependabot.yml)                                 | 毎週                                                                                                         | 部品の更新の PR（[部品の更新](../development/workflow.md#部品の更新)）                                |
+| Vercel のデプロイ                                                              | main と release のブランチへの push。ほかのブランチでは動かない（[vercel.json](../../vercel.json) の `git`） | 本番とプレビューを作る                                                                                |
 
 ## お金の決まり
 
