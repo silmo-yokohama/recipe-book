@@ -1,5 +1,5 @@
 # 仕様: docs/development/workflow.md#版とリリースノート
-# PR の題の形と、更新履歴に足した番号を確かめる。中身は共通の部品にある
+# PR の題の形を確かめる。版ごとの更新履歴の画面はないので、部品に changelog は渡さない。中身は共通の部品にある
 name: Version
 
 on:
