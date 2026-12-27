@@ -51,6 +51,13 @@ export function ShuffleIcon(props: IconProps) {
   );
 }
 
+/** サイトの印を描く箱。下の 2 つのパスは、この箱の中の座標で書く */
+export const LOGO_VIEW_BOX = "0 0 44 44";
+/** サイトの印のおわんの形。ホーム画面のアイコンも同じ形で描く */
+export const LOGO_BOWL_PATH = "M6 20h32a16 14 0 0 1-32 0z";
+/** おわんの下の台（高台） */
+export const LOGO_FOOT_PATH = "M18 34h8v4h-8z";
+
 /** サイトの印のおわん。濃い地に置くときは、線の色を stroke-paper に変える */
 export function LogoIcon({
   size = 30,
@@ -63,14 +70,14 @@ export function LogoIcon({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 44 44"
+      viewBox={LOGO_VIEW_BOX}
       strokeWidth={2.5}
       strokeLinejoin="round"
       aria-hidden="true"
       className={`fill-mustard ${strokeClassName}`}
     >
-      <path d="M6 20h32a16 14 0 0 1-32 0z" />
-      <path d="M18 34h8v4h-8z" />
+      <path d={LOGO_BOWL_PATH} />
+      <path d={LOGO_FOOT_PATH} />
     </svg>
   );
 }

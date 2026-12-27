@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Zen_Maru_Gothic } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getAllRecipes } from "@/data/catalog";
+import { SITE_NAME } from "@/domain/site";
 import { categoryCounts } from "@/domain/top";
 import "./globals.css";
 
@@ -23,7 +24,7 @@ const body = Zen_Maru_Gothic({
 });
 
 export const metadata: Metadata = {
-  title: { default: "recipe-book", template: "%s | recipe-book" },
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: "自分用のレシピのノート",
   // 誰でも開けるが、検索には出さない
   robots: {
