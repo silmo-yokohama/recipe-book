@@ -1,4 +1,5 @@
 // 仕様: docs/specs/architecture.md#同じことを-2-か所に書かない
+// 仕様: docs/specs/screens.md#ページの題とタブの絵
 import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Zen_Maru_Gothic } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
