@@ -26,7 +26,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
-    "dev-guideline": "github:silmo-yokohama/dev-guideline#38b8adfdcf373f301ab712923dc6a6970087d2ff",
+    "dev-guideline": "github:silmo-yokohama/dev-guideline#238ccb67f91be7689f296021e8dcaac8c4997869",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.2",
     "prettier": "3.10.2",
