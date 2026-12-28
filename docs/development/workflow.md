@@ -45,6 +45,12 @@ FLOW-16 を始めた。main が変わるたびに、[release.yml](../../.github/
 - **PR の題:** `種類: 変えたこと` の形にする。そのままリリースノートになるので、あとで読んで分かる文にする。形が違うと [version.yml](../../.github/workflows/version.yml) の検査で落ちる
 - **更新履歴:** 版ごとの更新履歴の画面はない。トップの「更新履歴」は料理の登録と調整の記録なので、版の番号とは関わらない
 
+## 使い終わったブランチ
+
+PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) がそのブランチを消す。消すものと戻し方は、共通の [使い終わったブランチを消す部品](https://github.com/silmo-yokohama/dev-guideline/blob/v1/branches/README.md) にある。
+
+- **残すブランチ:** なし
+
 ## データベースの変更
 
 1. [supabase/migrations/](../../supabase/migrations/) に新しいファイルを足す。名前は `年月日時分秒_内容.sql`。適用済みのファイルは書き換えない
@@ -56,7 +62,7 @@ FLOW-16 を始めた。main が変わるたびに、[release.yml](../../.github/
 
 Dependabot（[設定](../../.github/dependabot.yml)）が毎週、npm の部品と GitHub Actions の更新を PR で出す。`app-change` ラベルが付いて出る。扱いは共通の [部品の更新の PR（FLOW-12、FLOW-13）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12) と [PR に書くこと（APV-10〜APV-12）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-10) のとおり。
 
-dev-guideline は、Dependabot に任せず手の PR で上げる。コミットの SHA で指していて、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。[版とリリースノート](#版とリリースノート) の 2 つのワークフローで呼ぶ Actions の部品も dev-guideline にあるので、同じ PR で同じ SHA に上げる。`textlint` で始まる部品は、ほかの部品と同じく Dependabot が出し、1 つの PR にまとまる。使える版は dev-guideline が決めている（`peerDependencies`）。合わない版の PR は、dev-guideline がその版に上がるまでマージしない。
+dev-guideline は、Dependabot に任せず手の PR で上げる。コミットの SHA で指していて、上げ方は共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり。[版とリリースノート](#版とリリースノート) の 2 つと、[使い終わったブランチ](#使い終わったブランチ) の 1 つのワークフローで呼ぶ Actions の部品も dev-guideline にあるので、同じ PR で同じ SHA に上げる。`textlint` で始まる部品は、ほかの部品と同じく Dependabot が出し、1 つの PR にまとまる。使える版は dev-guideline が決めている（`peerDependencies`）。合わない版の PR は、dev-guideline がその版に上がるまでマージしない。
 
 秘密の鍵の検査で使う gitleaks も、共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01) のとおり手の PR で上げる。[ci.yml](../../.github/workflows/ci.yml) が本体をじかに落とすので、Dependabot からは見えないため。出てから 7 日たった版を選び、`GITLEAKS_VERSION` と `GITLEAKS_SHA256` を一緒に変える。SHA-256 は、公式のリリースの `checksums.txt` にある `linux_x64.tar.gz` の値を使う。
 
