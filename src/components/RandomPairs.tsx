@@ -6,7 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { PAIR_COUNT, pickPairs } from "@/domain/pairs";
 import type { PairedRecipe } from "@/domain/recipe";
 import { PairCard } from "./PairCard";
-import { HEADING, PILL_BUTTON_SHAPE } from "./styles";
+import { MORE_BUTTON } from "./styles";
 
 const subscribeNothing = () => () => {};
 
@@ -17,8 +17,8 @@ export function RandomPairs({ pairs }: { pairs: PairedRecipe[] }) {
     () => true,
     () => false,
   );
-  // 前に開いたページは隠して残してあり、そのまま出すと同じ顔ぶれになる。リンクで開き直したら選び直し、
-  // ブラウザの戻るで戻ったときは、さっき見た料理が消えないよう前の顔ぶれのままにする。この番号がちょうどそう変わる
+  // 前に開いたページは隠して残してあり、そのまま出すと同じ顔ぶれになる。リンクで開いたら選び直し、
+  // ブラウザの戻るで戻ったときだけ前の顔ぶれのままにする。この番号がちょうどそう変わる
   const { bfcacheId } = useRouter();
 
   if (!onDevice) {
@@ -48,7 +48,7 @@ function PickedPairs({ pairs }: { pairs: PairedRecipe[] }) {
         <button
           type="button"
           onClick={() => setShowsRest(true)}
-          className={`mx-auto mt-1 bg-white px-6 text-[17px] text-ink ${PILL_BUTTON_SHAPE} ${HEADING}`}
+          className={`mx-auto mt-1 ${MORE_BUTTON}`}
         >
           ほか{rest.length}品を見る
         </button>
