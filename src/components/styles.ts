@@ -17,7 +17,7 @@ export const PRESSABLE_ON_INK = `${PRESS_MOVE} active:shadow-pop-paper-1`;
 /** 押したままの状態（選んでいるチップなど）。押したときの動きと同じ見た目にする */
 export const PRESSED = "translate-x-0.5 translate-y-0.5 shadow-pop-1";
 
-/** 大きいまるいボタンの形（トップのおまかせ、一覧のもっと見る）。色、字、横の余白は部品ごとに足す */
+/** 大きいまるいボタンの形（トップのおまかせ、一覧のもっと見る、詳細のほかの品を見る）。色、字、横の余白は部品ごとに足す */
 export const PILL_BUTTON_SHAPE = `flex h-12.5 items-center gap-2 rounded-[25px] shadow-pop-3 ${BORDER} ${PRESSABLE}`;
 
 /** 小さい札（食材の候補、タグ）の形 */
