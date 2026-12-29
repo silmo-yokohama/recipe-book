@@ -26,7 +26,7 @@ import { knownTags, tagGroups } from "@/domain/tags";
 import { BackIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./icons";
 import { ListEntryReader } from "./ListEntryReader";
 import { RecipeCard } from "./RecipeCard";
-import { BORDER, HEADING, PILL_BUTTON_SHAPE, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
+import { BORDER, HEADING, MORE_BUTTON, PRESSABLE, SMALL_CHIP_SHAPE } from "./styles";
 import { TagSheet } from "./TagSheet";
 import { chipClass, ToggleChip } from "./ToggleChip";
 import { useOpenedAt } from "./useOpenedAt";
@@ -260,7 +260,7 @@ export function RecipeList({ items }: { items: readonly ListItem[] }) {
           <button
             type="button"
             onClick={() => setShowLimit(showMore(keptLimit, queryKey))}
-            className={`col-span-full mx-auto mt-2 bg-white px-6 text-[17px] text-ink ${PILL_BUTTON_SHAPE} ${HEADING}`}
+            className={`col-span-full mx-auto mt-2 ${MORE_BUTTON}`}
           >
             もっと見る
             <span className="font-sans text-[13px] font-bold text-muted">あと{rest}品</span>

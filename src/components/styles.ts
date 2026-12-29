@@ -17,7 +17,7 @@ export const PRESSABLE_ON_INK = `${PRESS_MOVE} active:shadow-pop-paper-1`;
 /** 押したままの状態（選んでいるチップなど）。押したときの動きと同じ見た目にする */
 export const PRESSED = "translate-x-0.5 translate-y-0.5 shadow-pop-1";
 
-/** 大きいまるいボタンの形（トップのおまかせ、一覧のもっと見る）。色、字、横の余白は部品ごとに足す */
+/** 大きいまるいボタンの形（トップのおまかせ、続きを足すボタン）。色、字、横の余白は部品ごとに足す */
 export const PILL_BUTTON_SHAPE = `flex h-12.5 items-center gap-2 rounded-[25px] shadow-pop-3 ${BORDER} ${PRESSABLE}`;
 
 /** 小さい札（食材の候補、タグ）の形 */
@@ -36,3 +36,6 @@ export const HERO_FRAME = `aspect-4/3 w-full rounded-[26px] shadow-pop-5 ${BORDE
 
 /** 見出しの文字 */
 export const HEADING = "font-heading font-extrabold";
+
+/** 並びの下で続きを足すボタン（一覧のもっと見る、詳細のほかの品を見る）。置く位置は部品ごとに足す */
+export const MORE_BUTTON = `bg-white px-6 text-[17px] text-ink ${PILL_BUTTON_SHAPE} ${HEADING}`;
