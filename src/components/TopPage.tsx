@@ -7,6 +7,7 @@ import { CATEGORIES, categoryColor } from "@/domain/categories";
 import type { ListItem } from "@/domain/list";
 import { LIST_PATH, listPath, recipeDetailPath, TOP_PATH } from "@/domain/paths";
 import { pickRecent } from "@/domain/recent";
+import { SITE_NAME } from "@/domain/site";
 import { categoryCounts, freshItems, moodTags, RECENT_COUNT, type LogEntry } from "@/domain/top";
 import { DishCover } from "./DishCover";
 import { CategoryIcon, LogoIcon, SearchIcon } from "./icons";
@@ -34,7 +35,7 @@ export function TopPage({ items, log }: { items: readonly ListItem[]; log: reado
       <header className="flex h-15 items-center justify-between pr-4 pl-5">
         <Link href={TOP_PATH} className="flex items-center gap-2 no-underline">
           <LogoIcon />
-          <span className={`text-[21px] tracking-[0.04em] ${HEADING}`}>レシピ帳</span>
+          <span className={`text-[21px] tracking-[0.04em] ${HEADING}`}>{SITE_NAME}</span>
         </Link>
         <Link
           href={LIST_PATH}

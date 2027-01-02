@@ -1,0 +1,24 @@
+# 仕様: docs/development/workflow.md#版とリリースノート
+# main が変わるたびに、次の版のタグとリリースノートを公開する。中身は共通の部品にある
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# 1 つずつ順番に動かす。queue の既定では、待っている実行が次の実行に置き換えられ、2 つの PR が 1 つの版にまとまる
+concurrency:
+  group: release
+  queue: max
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # タグとリリースを作るため。ブランチへの push もできる権限なので、このジョブにほかのステップを足さない
+      contents: write
+    steps:
+      - uses: silmo-yokohama/dev-guideline/release@238ccb67f91be7689f296021e8dcaac8c4997869 # v1.0.19

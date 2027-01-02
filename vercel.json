@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "release/*": true
+    }
+  },
+  "functions": {
+    "src/app/api/keepalive/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "supabase-keepalive": {
+      "schedule": "17 6,14,22 * * *",
+      "timezone": "Asia/Tokyo",
+      "function": "api/keepalive"
+    }
+  }
+}

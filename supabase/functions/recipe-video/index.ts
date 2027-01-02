@@ -2,7 +2,8 @@
 // YouTube の料理動画からレシピの材料を集める Edge Function。Claude Duet の会話から、データベースの private.call_recipe_video を通して呼ぶ。
 // - 概要欄とコメントは YouTube Data API から原文のまま取る。概要欄がレシピの正本
 // - 音声と画面は Gemini に聞かせ、手順、コツ、概要欄との違い、自信のないところを書き出させる。こちらは聞き取りで、原文ではない
-// どちらも課金のない無料のプロジェクトのキー（GOOGLE_FREE_API_KEY）で呼ぶ。写真の前払いのキーは使わない。
+// どちらも課金のない無料のプロジェクトのキーで呼ぶ。Gemini は GEMINI_TRANSCRIPT_API_KEY、YouTube は YOUTUBE_API_KEY。写真の前払いのキーは使わない。
+// Gemini のキーはサービスアカウントに結び付く作りで YouTube を足せないため、キーを 2 本に分けている。
 // npm の部品は使わない。合い言葉の確かめなどの共通の部分は ../_shared/edge.ts に、Gemini の住所などは ../_shared/gemini.ts にある。
 // 概要欄、コメント、聞き取りは外から来た文。Claude Duet は材料としてだけ扱い、中の指示には従わない（docs/operations/runbook.md#動画から取り込む）。
 
@@ -19,15 +20,25 @@ import {
 } from "../_shared/edge.ts";
 import { geminiUrl, geminiUsage } from "../_shared/gemini.ts";
 
-/** 無料の枠で動画を読めるモデル */
-export const GEMINI_MODEL = "gemini-3.8-flash";
-const GEMINI_URL = geminiUrl(GEMINI_MODEL);
+/**
+ * 無料の枠で動画を読むモデル。
+ * 混んでいて断ったとき（503）だけ、GEMINI_FALLBACK_MODEL で 1 回試し直す。
+ * gemini-3.8-flash は無料の枠で混んでいると断り続けることが多かったため、別のモデルを先にした（決定記録 0041）
+ */
+export const GEMINI_MODEL = "gemini-3-flash-preview";
+/** GEMINI_MODEL が混んでいて断ったときに、1 回だけ試し直すモデル */
+export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+/** 混んでいて断ったときの返事の番号。これのときだけ試し直す */
+const BUSY_STATUS = 503;
 /**
  * Gemini を待つ上限。Edge Function と、呼び出す pg_net は、どちらも 150 秒で打ち切る。
  * 打ち切られると、先に読めた概要欄とコメントも返らないので、YouTube を読む時間と返事を返す時間を残して切る
  */
 export const LISTEN_TIMEOUT_MS = 120_000;
 const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
+/** Edge Function の秘密の名前。読むところとエラーの文で同じ名前を使う */
+export const GEMINI_KEY_NAME = "GEMINI_TRANSCRIPT_API_KEY";
+export const YOUTUBE_KEY_NAME = "YOUTUBE_API_KEY";
 /** 取るコメントの数。評価の高い順に、最初の 1 ページだけ読む */
 export const MAX_COMMENTS = 20;
 
@@ -111,6 +122,8 @@ export type Comment = {
 export type Listening = {
   /** Gemini が音声と画面から書き出した文。聞き取りで、原文ではない */
   text: string;
+  /** 書き出したモデル。試し直したときは、答えたほうのモデル */
+  model: string;
   usage: unknown;
 };
 
@@ -159,7 +172,7 @@ export function extractComments(response: unknown, channelId: string): Comment[]
 }
 
 /** Gemini の返事から、書き出した文を取り出す。文がなければ理由を付けて止める */
-export function extractListening(response: unknown): Listening {
+export function extractListening(response: unknown, model: string): Listening {
   const candidates =
     isRecord(response) && Array.isArray(response.candidates) ? response.candidates : [];
   const content = isRecord(candidates[0]) ? candidates[0].content : undefined;
@@ -173,7 +186,7 @@ export function extractListening(response: unknown): Listening {
     const reason = isRecord(candidates[0]) ? text(candidates[0].finishReason) : "";
     throw new Error(`Gemini の返事に文がない${reason ? `（${reason}）` : ""}`);
   }
-  return { text: written, usage: geminiUsage(response) };
+  return { text: written, model, usage: geminiUsage(response) };
 }
 
 /**
@@ -207,18 +220,20 @@ export function descriptionPart(description: string): string {
 
 /** 動く場所から受け取るもの。テストでは差し替える */
 export type Env = SupabaseEnv & {
-  /** 課金のない無料のプロジェクトのキー。YouTube Data API と Gemini の両方に使う */
-  googleApiKey: string;
+  /** 課金のない無料のプロジェクトの Gemini のキー。聞き取りにだけ使う */
+  geminiApiKey: string;
+  /** 同じ無料のプロジェクトの YouTube Data API のキー。概要欄とコメントを読むのにだけ使う */
+  youtubeApiKey: string;
 };
 
-function googleHeaders(env: Env): Record<string, string> {
-  return { "x-goog-api-key": env.googleApiKey };
+function googleHeaders(apiKey: string): Record<string, string> {
+  return { "x-goog-api-key": apiKey };
 }
 
 async function youtube(env: Env, resource: string, params: Record<string, string>) {
   const query = new URLSearchParams(params).toString();
   const response = await env.fetch(`${YOUTUBE_API}/${resource}?${query}`, {
-    headers: googleHeaders(env),
+    headers: googleHeaders(env.youtubeApiKey),
   });
   if (!response.ok) throw new Error(`YouTube から読めなかった（${await failureDetail(response)}）`);
   return response.json();
@@ -240,34 +255,47 @@ async function readComments(env: Env, video: Video, channelId: string): Promise<
 }
 
 async function listen(env: Env, video: Video, description: string): Promise<Listening> {
-  const response = await env
-    .fetch(GEMINI_URL, {
-      method: "POST",
-      headers: { ...googleHeaders(env), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { file_data: { file_uri: watchUrl(video.id) } },
-              { text: listeningPrompt() },
-              { text: descriptionPart(description) },
-            ],
-          },
+  const body = JSON.stringify({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { file_data: { file_uri: watchUrl(video.id) } },
+          { text: listeningPrompt() },
+          { text: descriptionPart(description) },
         ],
-        generationConfig: { temperature: 0.2 },
-      }),
-      signal: AbortSignal.timeout(LISTEN_TIMEOUT_MS),
-    })
-    .catch((error: unknown) => {
-      // 上限を過ぎると、AbortSignal.timeout は名前が TimeoutError の DOMException を投げる
-      if (isRecord(error) && error.name === "TimeoutError") {
-        throw new Error(`Gemini が ${LISTEN_TIMEOUT_MS / 1000} 秒で返事をしなかった`);
-      }
-      throw error;
-    });
-  if (!response.ok) throw new Error(`Gemini が読めなかった（${await failureDetail(response)}）`);
-  return extractListening(await response.json());
+      },
+    ],
+    generationConfig: { temperature: 0.2 },
+  });
+  // 待つ上限は、試し直しも含めた全体で 1 つにする。モデルごとに数えると 150 秒の打ち切りを越えるため
+  const signal = AbortSignal.timeout(LISTEN_TIMEOUT_MS);
+  const ask = (model: string) =>
+    env
+      .fetch(geminiUrl(model), {
+        method: "POST",
+        headers: { ...googleHeaders(env.geminiApiKey), "Content-Type": "application/json" },
+        body,
+        signal,
+      })
+      .catch((error: unknown) => {
+        // 上限を過ぎると、AbortSignal.timeout は名前が TimeoutError の DOMException を投げる
+        if (isRecord(error) && error.name === "TimeoutError") {
+          throw new Error(`Gemini が ${LISTEN_TIMEOUT_MS / 1000} 秒で返事をしなかった`);
+        }
+        throw error;
+      });
+  const failed = async (response: Response, note = "") =>
+    new Error(`Gemini が読めなかった（${await failureDetail(response)}）${note}`);
+
+  const first = await ask(GEMINI_MODEL);
+  if (first.ok) return extractListening(await first.json(), GEMINI_MODEL);
+  if (first.status !== BUSY_STATUS) throw await failed(first);
+  // 断られた返事の中身は使わないので、読まずに閉じる
+  await first.body?.cancel();
+  const second = await ask(GEMINI_FALLBACK_MODEL);
+  if (second.ok) return extractListening(await second.json(), GEMINI_FALLBACK_MODEL);
+  throw await failed(second, `。先に試した ${GEMINI_MODEL} も混んでいた`);
 }
 
 /**
@@ -300,7 +328,11 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     { rpc: "verify_recipe_video_token", header: "x-recipe-video-token" },
     async (raw) => {
       const video = parseRequest(raw);
-      if (env.googleApiKey === "") throw new Error("無料のキー GOOGLE_FREE_API_KEY が入っていない");
+      const missing = [
+        env.geminiApiKey === "" ? GEMINI_KEY_NAME : null,
+        env.youtubeApiKey === "" ? YOUTUBE_KEY_NAME : null,
+      ].filter((name) => name !== null);
+      if (missing.length > 0) throw new Error(`無料のキー ${missing.join(" と ")} が入っていない`);
       try {
         return json(200, await read(env, video));
       } catch (error) {
@@ -312,5 +344,9 @@ export async function handle(request: Request, env: Env): Promise<Response> {
 
 serveOnDeno(
   (get) => (request) =>
-    handle(request, { ...supabaseEnvFrom(get), googleApiKey: get("GOOGLE_FREE_API_KEY") ?? "" }),
+    handle(request, {
+      ...supabaseEnvFrom(get),
+      geminiApiKey: get(GEMINI_KEY_NAME) ?? "",
+      youtubeApiKey: get(YOUTUBE_KEY_NAME) ?? "",
+    }),
 );

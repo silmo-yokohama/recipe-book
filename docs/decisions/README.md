@@ -1,6 +1,6 @@
 # 決定記録
 
-なぜそう決めたかを、1 つの決定につき 1 つのファイルで残す。書く基準、置き方、決まり、書き方は、共通の [決定記録（DOC-10〜DOC-14）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-10) にある。
+なぜそう決めたかを、1 つの決定につき 1 つのファイルで残す。書く基準、置き方、書き方などの決まりは、共通の [決定記録（DOC-10〜DOC-14）](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-10) にある。
 
 共通の決まりの決定は [dev-guideline の決定記録](https://github.com/silmo-yokohama/dev-guideline/blob/main/docs/decisions/README.md)、AI レビューの仕組みの決定は [ai-review の決定記録](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions/README.md) に書く（共通の [DOC-11](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-11)）。ここには、このリポジトリだけの決定だけを書く。
 
@@ -17,7 +17,7 @@
 - 分野を変えたいときも、ファイルは動かさない。リンクが切れるため。新しい分野で新しい記録を書き、古い記録を置き換えにする
 - `状態` の（）に番号を 2 つ以上書くときは、`一部変更（0022、0023）` のように「、」で区切る。共通の決まりに区切りの書き方がないため、ここで決める
 - 一覧の「状態」は、記録の先頭の `状態` と同じ文字にする
-- 置き場所、先頭の書き方、番号、`状態` と `変えた記録` の両側のつながり、一覧が食い違っていないかは、`npm run check:docs`（[scripts/check-decisions.mjs](../../scripts/check-decisions.mjs)）が確かめる
+- `npm run check:docs`（[scripts/check-decisions.mjs](../../scripts/check-decisions.mjs)）が、置き場所、先頭の書き方、番号、一覧との食い違いを確かめる。`状態` と `変えた記録` の両側のつながりも見る
 - 例外として、[0022](process/0022-decision-records-by-category.md) ですべての記録を今の置き場所に、[0023](process/0023-follow-shared-development-rules.md) で先頭を今の書き方に移した。中身は変えていない。ただし、0001 の日付の注釈だけは、新しい先頭に書けないので本文に移した（0023 を参照）
 - 例外として、2026-12-16 に、0014、0021、0029 の背景にあった SilMo さんの発言の引用を、SilMo さんの了承を得て言い換えた（[SilMo さんの言葉を書くとき](../development/ai-conduct.md#silmo-さんの言葉を書くとき)）。決めた中身は変えていない
 
@@ -50,26 +50,29 @@
 
 使うサービスや部品、データの形、検査の道具など、どう作るかの決定。
 
-| 番号                                                 | 題                                                                                                        | 状態             | 今の形                                                                                                   |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| [0001](tech/0001-supabase-and-static-pages.md)       | レシピは Supabase に置き、画面は書き出しで作る                                                            | 一部変更（0014） | [全体の構成](../specs/overview.md#全体の構成)、[ページの作り方](../specs/architecture.md#ページの作り方) |
-| [0005](tech/0005-checks-and-tools.md)                | 自動の検査と、そのための道具                                                                              | 決定             | [自動の検査](../development/quality.md#自動の検査)                                                       |
-| [0006](tech/0006-kitchen-log-is-reference-only.md)   | kitchen-log は参考にとどめる                                                                              | 決定             | [kitchen-log との関係](../specs/architecture.md#kitchen-log-との関係)                                    |
-| [0010](tech/0010-unit-notation-in-units-table.md)    | 分量の書き方は単位ごとに units テーブルで決める                                                           | 決定             | [単位](../specs/data.md#単位)                                                                            |
-| [0012](tech/0012-phase-stage-and-step-tip.md)        | 区切りはフェーズの stage に、手順の補足は tip に持つ                                                      | 決定             | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
-| [0024](tech/0024-rebuild-after-save-by-connector.md) | レシピを保存したら、保存した AI が Vercel のコネクタで画面を組み立て直す                                  | 決定             | [レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)                        |
-| [0027](tech/0027-free-svg-allowlist-rewrite.md)      | 自由な図の SVG は、自前の許可リストで書き直してから埋め込む                                               | 決定             | [自由な図の SVG](../specs/data.md#自由な図の-svg)                                                        |
-| [0030](tech/0030-nutrition-from-food-table.md)       | 栄養の概算は、リポジトリに置いた食品成分表からスクリプトで計算する                                        | 決定             | [食品成分表](../specs/data.md#食品成分表)、[栄養の出し方](../specs/overview.md#栄養の出し方)             |
-| [0037](tech/0037-recipe-photos-via-edge-function.md) | 料理の写真は、Supabase の Edge Function から Gemini の Nano Banana 3 で描く                               | 決定             | [写真](../specs/data.md#写真)、[写真を付ける](../operations/runbook.md#写真を付ける)                     |
-| [0039](tech/0039-youtube-reading-via-free-key.md)    | YouTube の動画は、無料のキーで Edge Function から読む。概要欄とコメントは YouTube Data API から原文で取る | 決定             | [動画を読む](../specs/data.md#動画を読む)、[動画から取り込む](../operations/runbook.md#動画から取り込む) |
+| 番号                                                       | 題                                                                                                        | 状態                   | 今の形                                                                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| [0001](tech/0001-supabase-and-static-pages.md)             | レシピは Supabase に置き、画面は書き出しで作る                                                            | 一部変更（0014、0042） | [全体の構成](../specs/overview.md#全体の構成)、[ページの作り方](../specs/architecture.md#ページの作り方) |
+| [0005](tech/0005-checks-and-tools.md)                      | 自動の検査と、そのための道具                                                                              | 決定                   | [自動の検査](../development/quality.md#自動の検査)                                                       |
+| [0006](tech/0006-kitchen-log-is-reference-only.md)         | kitchen-log は参考にとどめる                                                                              | 決定                   | [kitchen-log との関係](../specs/architecture.md#kitchen-log-との関係)                                    |
+| [0010](tech/0010-unit-notation-in-units-table.md)          | 分量の書き方は単位ごとに units テーブルで決める                                                           | 決定                   | [単位](../specs/data.md#単位)                                                                            |
+| [0012](tech/0012-phase-stage-and-step-tip.md)              | 区切りはフェーズの stage に、手順の補足は tip に持つ                                                      | 決定                   | [材料と手順の形](../specs/data.md#材料と手順の形)                                                        |
+| [0024](tech/0024-rebuild-after-save-by-connector.md)       | レシピを保存したら、保存した AI が Vercel のコネクタで画面を組み立て直す                                  | 決定                   | [レシピを保存して画面に出す](../operations/runbook.md#レシピを保存して画面に出す)                        |
+| [0027](tech/0027-free-svg-allowlist-rewrite.md)            | 自由な図の SVG は、自前の許可リストで書き直してから埋め込む                                               | 決定                   | [自由な図の SVG](../specs/data.md#自由な図の-svg)                                                        |
+| [0030](tech/0030-nutrition-from-food-table.md)             | 栄養の概算は、リポジトリに置いた食品成分表からスクリプトで計算する                                        | 決定                   | [食品成分表](../specs/data.md#食品成分表)、[栄養の出し方](../specs/overview.md#栄養の出し方)             |
+| [0037](tech/0037-recipe-photos-via-edge-function.md)       | 料理の写真は、Supabase の Edge Function から Gemini の Nano Banana 3 で描く                               | 決定                   | [写真](../specs/data.md#写真)、[写真を付ける](../operations/runbook.md#写真を付ける)                     |
+| [0039](tech/0039-youtube-reading-via-free-key.md)          | YouTube の動画は、無料のキーで Edge Function から読む。概要欄とコメントは YouTube Data API から原文で取る | 一部変更（0040、0041） | [動画を読む](../specs/data.md#動画を読む)、[動画から取り込む](../operations/runbook.md#動画から取り込む) |
+| [0040](tech/0040-youtube-keys-split-and-no-stored-text.md) | 動画を読むキーを Gemini 用と YouTube 用の 2 本に分け、YouTube から取った文は残さない                      | 決定                   | [動画を読む](../specs/data.md#動画を読む)、[動画から取り込む](../operations/runbook.md#動画から取り込む) |
+| [0041](tech/0041-listening-model-with-busy-retry.md)       | 動画の聞き取りは gemini-3-flash-preview を先に使い、混んでいたら gemini-3.8-flash で 1 回だけ試し直す     | 決定                   | [動画を読む](../specs/data.md#動画を読む)                                                                |
 
 ### 運用（`ops/`）
 
 動かし続けるための決定（部品の版上げなど）。
 
-| 番号                                   | 題                                           | 状態 | 今の形                                                                                  |
-| -------------------------------------- | -------------------------------------------- | ---- | --------------------------------------------------------------------------------------- |
-| [0009](ops/0009-hold-major-updates.md) | 対応が追いつかない部品の大きい版上げは止める | 決定 | [大きい版上げを止めている部品](../development/workflow.md#大きい版上げを止めている部品) |
+| 番号                                              | 題                                                                           | 状態 | 今の形                                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------- |
+| [0009](ops/0009-hold-major-updates.md)            | 対応が追いつかない部品の大きい版上げは止める                                 | 決定 | [大きい版上げを止めている部品](../development/workflow.md#大きい版上げを止めている部品) |
+| [0042](ops/0042-keepalive-on-vercel-schedules.md) | Supabase を止めないための毎日の読み出しを、GitHub Actions から Vercel に移す | 決定 | [Supabase を止めない](../operations/runbook.md#supabase-を止めない)                     |
 
 ### 開発の進め方（`process/`）
 
@@ -87,7 +90,7 @@
 
 ### AI レビュー（`review/`）
 
-AI レビューの決定。共通の部分の今の形は [ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md) にあり、そのあとの決定は [ai-review の決定記録](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions/README.md) に書く。ここにある記録は、共通のリポジトリに移す前に、このリポジトリで決めたもの。
+AI レビューの決定。共通の部分の今の形は [ai-review](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md) が正本で、そのあとの決定は [ai-review の決定記録](https://github.com/silmo-yokohama/ai-review/blob/main/docs/decisions/README.md) に書く。ここにあるのは、共通のリポジトリに移す前の記録。
 
 | 番号                                                     | 題                                                                  | 状態                                     | 今の形                                                                                                                                                                                                                           |
 | -------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

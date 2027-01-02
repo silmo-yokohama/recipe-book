@@ -1,0 +1,3 @@
+# 仕様: docs/development/quality.md#止めている検査の決まり
+# next dev が英語の決まった文を書き足し、消しても戻す。日本語の決まりでは直せないので見ない
+AGENTS.md
