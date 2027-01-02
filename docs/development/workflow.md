@@ -56,7 +56,8 @@ PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) 
 1. [supabase/migrations/](../../supabase/migrations/) に新しいファイルを足す。名前は `年月日時分秒_内容.sql`。適用済みのファイルは書き換えない
 2. 今の main の画面を壊さない形（足す変更）にする。列やテーブルを消す、名前を変えるときは、画面を先に直す PR と分ける
 3. 同じ PR で [data.md](../specs/data.md) と [ER 図](../../supabase/er-diagram.md) を直す
-4. マージの条件がそろったら、マージの前に Claude がコネクタで Supabase に適用し、Supabase から作る型の定義を作り直して同じ PR に足す。検査と AI レビューがもう一度通ってからマージする
+4. テーブルを足す・消すときは、バックアップの置き場（[環境とサービス](../operations/environments.md#使っているサービス)）の `sql/backup.sql`、`scripts/save.py`、`scripts/restore.sh` も直す。直さないと、次のバックアップが止まる
+5. マージの条件がそろったら、マージの前に Claude がコネクタで Supabase に適用し、Supabase から作る型の定義を作り直して同じ PR に足す。検査と AI レビューがもう一度通ってからマージする
 
 ## 部品の更新
 
