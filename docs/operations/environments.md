@@ -14,6 +14,7 @@
 | Gemini                     | Google AI Pro の API クレジット          | 写真の生成（AI Studio のプロジェクト Recipe Book Image）                                                                                                                                        |
 | Gemini と YouTube Data API | 無料の枠（課金を設定しないプロジェクト） | 動画のレシピの読み取り（[動画を読む](../specs/data.md#動画を読む)）                                                                                                                             |
 
+- レシピのデータと写真のバックアップは、非公開のリポジトリ `silmo-yokohama/recipe-book-backup` に置く。取り方と戻し方は、そこの README が正本
 - Vercel のプレビューは、Vercel にログインした状態でないと開けない
 - Vercel の Hobby プランは、コミットの作者が違うとき、デプロイを載せないことがある。作者の決まりは [コミット](../development/workflow.md#コミット) にある
 
